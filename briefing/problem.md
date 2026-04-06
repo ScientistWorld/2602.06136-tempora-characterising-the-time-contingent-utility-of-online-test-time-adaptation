@@ -2,16 +2,19 @@
 
 What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Test-time adaptation (TTA) methods aim to improve a pre-trained model's accuracy on corrupted/unseen test data by adapting it on-the-fly using only unlabelled target samples. The key research question is: **when real-time constraints exist (latency deadlines, throughput budgets, or interactivity requirements), which TTA method delivers the best accuracy-time trade-off?** Conventional TTA evaluation ignores temporal overhead, ranking methods purely by offline accuracy — but in latency-sensitive deployments, a correct prediction arriving too late is useless.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Real-world ML deployments — autonomous vehicles, video surveillance, on-device classification — operate under strict temporal constraints. A method that achieves higher accuracy but introduces 200ms overhead may be worse than a simpler method with lower accuracy but minimal overhead, depending on the deployment context. Current evaluation methodology cannot distinguish which methods are practical for real-world deployment because it ignores the accuracy-latency trade-off.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful TTA method for time-constrained deployment should:
+1. Maintain or improve accuracy over standard (non-adaptive) inference on corrupted data
+2. Keep processing overhead low enough to meet deployment temporal constraints
+3. Deliver meaningful accuracy gains that justify the temporal cost
+
+The evaluation must compare methods not just by accuracy, but by **operational utility** — a metric that combines accuracy with temporal performance (availability, responsiveness, or budget efficiency).

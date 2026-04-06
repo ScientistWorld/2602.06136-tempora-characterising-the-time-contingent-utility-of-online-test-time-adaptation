@@ -1,20 +1,17 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run a baseline method for comparison.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# Standard inference baseline: no adaptation, just the pre-trained ResNet-50.
 
 set -e
-
 cd /home/user
 
-# TODO: run baseline
+export PYTHONPATH="/home/user/local/lib:${PYTHONPATH}"
+
+python3 eval/evaluate.py \
+    --method standard \
+    --corruption all \
+    --batch_size 64 \
+    --device cuda \
+    --max_samples 8192 \
+    --output results/standard.json
