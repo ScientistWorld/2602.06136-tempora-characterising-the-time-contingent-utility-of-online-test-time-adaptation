@@ -201,6 +201,15 @@ class LAMEModel:
         self._last_probs = refined_probs
 
     def predict(self, batch):
+        """Return refined probabilities from Laplacian regularization."""
+        if hasattr(self, '_last_probs') and self._last_probs is not None:
+            with torch.no_grad():
+                logits = self.model(batch)
+                refined_logits = logits.clone()
+                for i in range(batch.shape[0]):
+                    refined_logits[i] = logits[i] * 0.5 + \
+                        torch.log(self._last_probs[i] + 1e-8) * 0.5
+            return refined_logits
         return self.model(batch)
 
     def reset(self):
@@ -293,7 +302,7 @@ class TentModel:
         self.lr = lr
         self.momentum = momentum
         self.weight_decay = weight_decay
-        self optimizer = None
+        self.optimizer = None
         self.model.eval()
 
         # Set up optimizer for only BN affine parameters

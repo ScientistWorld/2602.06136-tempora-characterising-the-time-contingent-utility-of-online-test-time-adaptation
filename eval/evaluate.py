@@ -1,8 +1,10 @@
+#!/usr/bin/env python3
 """
 Main Tempora evaluation script.
 
 Evaluates TTA methods on ImageNet-C with time-contingent utility metrics.
 Supports discrete, continuous, and amortised utility evaluation.
+Outputs scoring/scores.json with aggregated results.
 """
 
 import os
@@ -18,706 +20,456 @@ from torchvision import transforms
 from torchvision.datasets import ImageFolder
 from PIL import Image
 
-# Add project paths
 sys.path.insert(0, '/home/user')
 sys.path.insert(0, '/home/user/method')
 sys.path.insert(0, '/home/user/eval')
 
-from tta_methods import create_tta_model, get_method_overhead
+from tta_methods import create_tta_model
 from eval.metrics import DiscreteUtility, ContinuousUtility, AmortisedUtility
 
 
 # ============================================================
-# Dataset: ImageNet-C with corruptions
+# Corruption types (ImageNet-C)
 # ============================================================
-
-# The 15 ImageNet-C corruption types
 CORRUPTION_TYPES = [
-    'gaussian_noise', 'shot_noise', 'impulse_noise',  # Noise
-    'defocus_blur', 'glass_blur', 'motion_blur', 'zoom_blur',  # Blur
-    'snow', 'frost', 'fog', 'brightness',  # Weather
-    'contrast', 'elastic_transform', 'pixelate', 'jpeg_compression',  # Digital
+    'gaussian_noise', 'shot_noise', 'impulse_noise',
+    'defocus_blur', 'glass_blur', 'motion_blur', 'zoom_blur',
+    'snow', 'frost', 'fog', 'brightness',
+    'contrast', 'elastic_transform', 'pixelate', 'jpeg_compression',
 ]
 
-
-def get_imagenet_c_path():
-    """Find ImageNet-C dataset path."""
-    paths = [
-        '/home/user/shared/datasets/imagenet-c',
-        '/home/user/data/imagenet-c',
-        '/home/user/shared/datasets/ImageNetC',
-        '/home/user/data/ImageNetC',
-    ]
-    for path in paths:
-        if os.path.exists(path):
-            return path
-
-    # Try to generate corruptions from ImageNet val
-    imagenet_val = '/home/user/shared/datasets/imagenet/val'
-    if os.path.exists(imagenet_val):
-        return None  # Will generate corruptions
-
-    return None
-
-
-class ImageNetCFullDataset:
-    """
-    ImageNet-C dataset that generates corruptions on-the-fly from ImageNet val.
-    Falls back to a small subset if ImageNet val is available.
-    """
-
-    def __init__(self, imagenet_val_path, corruption_type, severity=5, num_samples=None):
-        self.imagenet_val_path = imagenet_val_path
-        self.corruption_type = corruption_type
-        self.severity = severity
-
-        # Load ImageNet val images
-        self.dataset = ImageFolder(imagenet_val_path)
-        if num_samples is not None:
-            # Take first N samples per class for speed
-            indices = list(range(len(self.dataset)))[:num_samples]
-            self.dataset.samples = [self.dataset.samples[i] for i in indices]
-            self.dataset.targets = [self.dataset.targets[i] for i in indices]
-
-        # Corruption transforms - use PIL-based for simplicity
-        self.corruption_fn = self._get_corruption_fn(corruption_type, severity)
-
-        self.transform = transforms.Compose([
-            transforms.Resize(256),
-            transforms.CenterCrop(224),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ])
-
-    def _get_corruption_fn(self, corruption_type, severity):
-        """Get a corruption function."""
-        # Use torchvision's corruptions
-        try:
-            from torchvision.transforms.functional import gaussian_blur, adjust_brightness, adjust_contrast
-            self._has_corrupt = True
-        except ImportError:
-            self._has_corrupt = False
-
-        self._corruption_type = corruption_type
-        self._severity = severity
-        return None
-
-    def __len__(self):
-        return len(self.dataset)
-
-    def __getitem__(self, idx):
-        path, label = self.dataset.samples[idx]
-        img = Image.open(path).convert('RGB')
-
-        # Apply corruption
-        if self._has_corrupt:
-            try:
-                from torchvision.transforms import functional as TF
-                from torchvision.transforms.autoaugment import TrivialAugmentWide
-                # Use simple corruption based on type
-                img = self._apply_corruption(img, TF)
-            except:
-                pass
-
-        img = self.transform(img)
-        return img, label
-
-    def _apply_corruption(self, img, TF):
-        """Apply corruption to PIL image."""
-        img_tensor = transforms.ToTensor()(img)
-        corruption = self._corruption_type
-        sev = self._severity
-
-        if corruption == 'gaussian_noise':
-            noise = torch.randn_like(img_tensor) * (sev * 0.05)
-            img_tensor = torch.clamp(img_tensor + noise, 0, 1)
-        elif corruption == 'shot_noise':
-            noise = torch.randn_like(img_tensor) * (sev * 0.075)
-            img_tensor = torch.clamp(img_tensor + noise, 0, 1)
-        elif corruption == 'impulse_noise':
-            noise = torch.randn_like(img_tensor) * (sev * 0.05)
-            mask = torch.rand_like(img_tensor) < 0.05
-            img_tensor = torch.where(mask, noise, img_tensor)
-            img_tensor = torch.clamp(img_tensor, 0, 1)
-        elif corruption == 'defocus_blur':
-            from torchvision.transforms.functional import gaussian_blur
-            kernel_size = 3 + (sev // 2) * 2
-            kernel_size = min(kernel_size, 15)
-            img_tensor = gaussian_blur(img_tensor.unsqueeze(0), kernel_size).squeeze(0)
-        elif corruption == 'brightness':
-            factor = 1.0 + (sev * 0.15)
-            img_tensor = torch.clamp(img_tensor * factor, 0, 1)
-        elif corruption == 'contrast':
-            factor = 1.0 - min(sev * 0.1, 0.5)
-            mean = img_tensor.mean(dim=(1, 2), keepdim=True)
-            img_tensor = torch.clamp((img_tensor - mean) * factor + mean, 0, 1)
-        # Add more corruptions as needed
-
-        return transforms.ToPILImage()(img_tensor)
-
-
-class SimpleCorruptionDataset:
-    """
-    ImageNet-C-like dataset using pre-generated corruptions.
-    Assumes ImageNet-C is available at a path like:
-        /path/to/imagenet-c/
-            gaussian_noise/
-                1/  # severity 1
-                    n01440764/
-                        *.JPEG
-                ...
-    """
-
-    def __init__(self, imagenet_c_path, corruption_type, severity=5):
-        self.path = os.path.join(imagenet_c_path, corruption_type, str(severity))
-        self.dataset = ImageFolder(self.path)
-        self.transform = transforms.Compose([
-            transforms.Resize(256),
-            transforms.CenterCrop(224),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ])
-
-    def __len__(self):
-        return len(self.dataset)
-
-    def __getitem__(self, idx):
-        path, label = self.dataset.samples[idx]
-        img = Image.open(path).convert('RGB')
-        img = self.transform(img)
-        return img, label
+# Paper's reported lambda_baseline for ResNet-50 on ImageNet (ms)
+LAMBDA_BASELINE = 39.9
 
 
 # ============================================================
-# ImageCorruptor: On-the-fly corruption generator
+# Corruption Generator
 # ============================================================
-
 class ImageCorruptor:
     """Generates corruptions on-the-fly from clean ImageNet val images."""
 
     def __init__(self, severity=5):
         self.severity = severity
 
-    def corrupt_gaussian_noise(self, img_tensor, severity):
-        noise = torch.randn_like(img_tensor) * (severity * 0.06)
-        return torch.clamp(img_tensor + noise, 0, 1)
+    def _corrupt_gaussian_noise(self, img, sev):
+        noise = torch.randn_like(img) * (sev * 0.06)
+        return torch.clamp(img + noise, 0, 1)
 
-    def corrupt_shot_noise(self, img_tensor, severity):
-        noise = torch.randn_like(img_tensor) * (severity * 0.09)
-        return torch.clamp(img_tensor + noise, 0, 1)
+    def _corrupt_shot_noise(self, img, sev):
+        noise = torch.randn_like(img) * (sev * 0.09)
+        return torch.clamp(img + noise, 0, 1)
 
-    def corrupt_impulse_noise(self, img_tensor, severity):
-        noise = torch.randn_like(img_tensor) * (severity * 0.06)
-        mask = torch.rand_like(img_tensor) < 0.05
-        return torch.where(mask, noise, img_tensor).clamp(0, 1)
+    def _corrupt_impulse_noise(self, img, sev):
+        noise = torch.randn_like(img) * (sev * 0.06)
+        mask = torch.rand_like(img) < 0.05
+        return torch.where(mask, noise, img).clamp(0, 1)
 
-    def corrupt_defocus_blur(self, img_tensor, severity):
-        kernel_size = 3 + (severity // 2) * 2
-        kernel_size = min(kernel_size, 15)
+    def _corrupt_defocus_blur(self, img, sev):
         from torchvision.transforms.functional import gaussian_blur
-        return gaussian_blur(img_tensor.unsqueeze(0), kernel_size).squeeze(0)
+        ks = min(15, 3 + (sev // 2) * 2)
+        return gaussian_blur(img.unsqueeze(0), ks).squeeze(0)
 
-    def corrupt_glass_blur(self, img_tensor, severity):
-        # Simplified glass blur using random permutation
-        B, H, W = img_tensor.shape
-        for _ in range(severity):
+    def _corrupt_glass_blur(self, img, sev):
+        B, H, W = img.shape
+        for _ in range(sev):
             perm = torch.randperm(H * W)
-            img_tensor = img_tensor.reshape(B, -1)[:, perm].reshape(B, H, W)
-        return img_tensor.clamp(0, 1)
+            img = img.reshape(B, -1)[:, perm].reshape(B, H, W)
+        return img.clamp(0, 1)
 
-    def corrupt_motion_blur(self, img_tensor, severity):
-        kernel_size = 3 + severity
-        kernel_size = min(kernel_size, 15)
+    def _corrupt_motion_blur(self, img, sev):
         from torchvision.transforms.functional import gaussian_blur
-        return gaussian_blur(img_tensor.unsqueeze(0), kernel_size).squeeze(0)
+        ks = min(15, 3 + sev)
+        return gaussian_blur(img.unsqueeze(0), ks).squeeze(0)
 
-    def corrupt_zoom_blur(self, img_tensor, severity):
-        from torchvision.transforms.functional import resized_crop
-        # Simple zoom blur: downsample and upsample
-        h, w = img_tensor.shape[1:]
-        scale = 1.0 - severity * 0.02
-        scale = max(scale, 0.5)
-        new_h, new_w = int(h * scale), int(w * scale)
+    def _corrupt_zoom_blur(self, img, sev):
         from torchvision.transforms.functional import resize
-        small = resize(img_tensor, [new_h, new_w])
-        return resize(small, [h, w])
+        h, w = img.shape[1:]
+        scale = max(0.5, 1.0 - sev * 0.02)
+        nh, nw = max(8, int(h * scale)), max(8, int(w * scale))
+        return resize(img.unsqueeze(0), [nh, nw]).squeeze(0)
 
-    def corrupt_brightness(self, img_tensor, severity):
-        factor = 1.0 + severity * 0.2
-        return torch.clamp(img_tensor * factor, 0, 1)
+    def _corrupt_brightness(self, img, sev):
+        factor = 1.0 + sev * 0.2
+        return torch.clamp(img * factor, 0, 1)
 
-    def corrupt_fog(self, img_tensor, severity):
-        fog = torch.ones_like(img_tensor) * severity * 0.02
-        return torch.clamp(img_tensor * (1 - severity * 0.02) + fog, 0, 1)
+    def _corrupt_fog(self, img, sev):
+        fog = torch.ones_like(img) * sev * 0.02
+        return torch.clamp(img * (1 - sev * 0.02) + fog, 0, 1)
 
-    def corrupt_snow(self, img_tensor, severity):
-        noise = torch.rand_like(img_tensor) * severity * 0.1
-        return torch.clamp(img_tensor + noise, 0, 1)
+    def _corrupt_snow(self, img, sev):
+        noise = torch.rand_like(img) * sev * 0.1
+        return torch.clamp(img + noise, 0, 1)
 
-    def corrupt_frost(self, img_tensor, severity):
-        # Orange tint
-        img_tensor[0] = torch.clamp(img_tensor[0] + severity * 0.05, 0, 1)
-        return img_tensor
+    def _corrupt_frost(self, img, sev):
+        img = img.clone()
+        img[0] = torch.clamp(img[0] + sev * 0.05, 0, 1)
+        return img
 
-    def corrupt_contrast(self, img_tensor, severity):
-        factor = 1.0 - min(severity * 0.08, 0.6)
-        mean = img_tensor.mean(dim=(1, 2), keepdim=True)
-        return torch.clamp((img_tensor - mean) * factor + mean, 0, 1)
+    def _corrupt_contrast(self, img, sev):
+        factor = max(0.4, 1.0 - sev * 0.08)
+        mean = img.mean(dim=(1, 2), keepdim=True)
+        return torch.clamp((img - mean) * factor + mean, 0, 1)
 
-    def corrupt_elastic_transform(self, img_tensor, severity):
-        # Simplified elastic transform
-        B, H, W = img_tensor.shape
-        for _ in range(severity):
+    def _corrupt_elastic_transform(self, img, sev):
+        B, H, W = img.shape
+        for _ in range(sev):
             perm = torch.randperm(H * W)
-            img_tensor = img_tensor.reshape(B, -1)[:, perm].reshape(B, H, W)
-        return img_tensor.clamp(0, 1)
+            img = img.reshape(B, -1)[:, perm].reshape(B, H, W)
+        return img.clamp(0, 1)
 
-    def corrupt_pixelate(self, img_tensor, severity):
+    def _corrupt_pixelate(self, img, sev):
         from torchvision.transforms.functional import resize
-        h, w = img_tensor.shape[1:]
-        factor = 1.0 - severity * 0.04
-        new_h, new_w = max(int(h * factor), 8), max(int(w * factor), 8)
-        small = resize(img_tensor, [new_h, new_w])
-        return resize(small, [h, w])
+        h, w = img.shape[1:]
+        factor = max(0.4, 1.0 - sev * 0.04)
+        nh, nw = max(8, int(h * factor)), max(8, int(w * factor))
+        return resize(img.unsqueeze(0), [nh, nw]).squeeze(0)
 
-    def corrupt_jpeg_compression(self, img_tensor, severity):
-        # Simplified: just add slight noise
-        noise = torch.randn_like(img_tensor) * severity * 0.02
-        return torch.clamp(img_tensor + noise, 0, 1)
+    def _corrupt_jpeg_compression(self, img, sev):
+        noise = torch.randn_like(img) * sev * 0.02
+        return torch.clamp(img + noise, 0, 1)
 
-    def corrupt_gaussian_blur(self, img_tensor, severity):
-        kernel_size = 3 + severity
-        kernel_size = min(kernel_size, 15)
-        from torchvision.transforms.functional import gaussian_blur
-        return gaussian_blur(img_tensor.unsqueeze(0), kernel_size).squeeze(0)
+    def _corrupt(self, img, corruption_type):
+        method = f'_corrupt_{corruption_type}'
+        if hasattr(self, method):
+            return getattr(self, method)(img, self.severity)
+        return img
 
     def corrupt(self, img_tensor, corruption_type):
-        method_name = f'corrupt_{corruption_type}'
-        if hasattr(self, method_name):
-            return getattr(self, method_name)(img_tensor, self.severity)
-        else:
-            return img_tensor
+        """Apply corruption to a batch of image tensors [B, C, H, W]."""
+        result = img_tensor.clone()
+        for i in range(result.shape[0]):
+            result[i] = self._corrupt(result[i], corruption_type)
+        return result
 
 
 # ============================================================
-# Main Evaluator
+# Dataset
 # ============================================================
+class ImageNetValDataset(Dataset):
+    """ImageNet val with on-the-fly corruptions."""
 
-def evaluate_method_on_corruption(model, tta_wrapper, dataloader, device, measure_latency=False):
-    """
-    Evaluate a TTA method on a single corruption type.
+    def __init__(self, val_path, corruption_type, severity=5, num_samples=None,
+                 corrupt_severity=5):
+        self.base = ImageFolder(val_path)
+        if num_samples:
+            self.base.samples = self.base.samples[:num_samples]
+            self.base.targets = self.base.targets[:num_samples]
+        self.corruption_type = corruption_type
+        self.corruptor = ImageCorruptor(severity=corrupt_severity)
+        self.normalize = transforms.Normalize(
+            [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 
-    Returns:
-        dict with accuracy per batch and timing info
-    """
+    def __len__(self):
+        return len(self.base)
+
+    def __getitem__(self, idx):
+        path, label = self.base.samples[idx]
+        img = Image.open(path).convert('RGB')
+        img = transforms.Resize(256)(img)
+        img = transforms.CenterCrop(224)(img)
+        img = transforms.ToTensor()(img)
+        img = self.corruptor.corrupt(img.unsqueeze(0), self.corruption_type).squeeze(0)
+        img = self.normalize(img)
+        return img, label
+
+
+# ============================================================
+# Evaluation
+# ============================================================
+def evaluate_method_batch(model, tta_wrapper, dataloader, device):
+    """Run evaluation and collect per-batch accuracies and latencies."""
     model.eval()
     tta_wrapper.model.eval()
 
-    all_accuracies = []
-    all_latencies = []
-    batch_latencies = []
+    all_accs, all_lats = [], []
 
-    num_batches = 0
-    total_correct = 0
-    total_samples = 0
+    for imgs, labels in dataloader:
+        imgs = imgs.to(device)
+        labels = labels.to(device)
 
-    for batch_imgs, batch_labels in dataloader:
-        batch_imgs = batch_imgs.to(device)
-        batch_labels = batch_labels.to(device)
+        t0 = time.perf_counter()
+        tta_wrapper.update(imgs, labels)
+        logits = tta_wrapper.predict(imgs)
+        t1 = time.perf_counter()
 
-        # Time the forward pass + adaptation
-        start_time = time.perf_counter()
+        acc = (logits.argmax(1) == labels).float().mean().item()
+        all_accs.append(acc)
+        all_lats.append((t1 - t0) * 1000.0)
 
-        # Adaptation step
-        tta_wrapper.update(batch_imgs, batch_labels)
-
-        # Prediction
-        logits = tta_wrapper.predict(batch_imgs)
-
-        end_time = time.perf_counter()
-        latency_ms = (end_time - start_time) * 1000.0
-
-        # Compute accuracy
-        preds = logits.argmax(dim=1)
-        correct = (preds == batch_labels).sum().item()
-        batch_acc = correct / batch_labels.shape[0]
-
-        all_accuracies.append(batch_acc)
-        batch_latencies.append(latency_ms)
-        total_correct += correct
-        total_samples += batch_labels.shape[0]
-        num_batches += 1
-
-    mean_accuracy = total_correct / total_samples if total_samples > 0 else 0.0
-    mean_latency = np.mean(batch_latencies) if batch_latencies else 38.7
-
-    return {
-        'mean_accuracy': mean_accuracy,
-        'accuracies': np.array(all_accuracies),
-        'batch_latencies': np.array(batch_latencies),
-        'mean_latency': mean_latency,
-        'num_batches': num_batches,
-    }
+    return np.array(all_accs), np.array(all_lats)
 
 
-def evaluate_method(method_name, model, corruption_type, dataloader, device,
-                   lambda_baseline=38.67, measure_latency=True):
-    """Evaluate a single method on a single corruption."""
-
-    tta_wrapper = create_tta_model(model, method_name)
-
-    result = evaluate_method_on_corruption(
-        model, tta_wrapper, dataloader, device, measure_latency
-    )
-
-    result['method'] = method_name
-    result['corruption'] = corruption_type
-
-    return result
-
-
-def compute_utility_metrics(result, rho_values, T_values, B_values,
-                             lambda_baseline=39.9, N=None):
-    """Compute all three utility metrics from evaluation results."""
-
-    accuracies = result['accuracies']
-    latencies = result['batch_latencies']
-
+def compute_utilities(accuracies, latencies, lambda_baseline, N=None):
+    """Compute all three utility metrics for a single method/corruption."""
     if N is None:
         N = len(accuracies)
 
-    metrics = {}
+    out = {}
 
-    # Discrete utility for each rho value
-    for rho in rho_values:
-        du = DiscreteUtility(rho=rho, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-        du_result = du.compute()
-        # Compute utility with actual accuracies
-        du_full = DiscreteUtility.compute_from_results(
-            served_indices=du_result['served_indices'],
-            accuracies=accuracies,
-            N=N
-        )
-        metrics[f'discrete_rho{int(rho)}'] = {
-            'U_discrete': du_full['U_discrete'],
-            'alpha': du_full['alpha'],
-            'a_served': du_full['a_served'],
+    # Discrete utility: rho in [1.0, 0.7, 0.5, 0.35, 0.25]
+    for rho_pct in [100, 70, 50, 35, 25]:
+        rho = rho_pct / 100.0
+        du = DiscreteUtility(rho=rho, lambda_baseline=lambda_baseline, N=N,
+                              delta_batch=latencies)
+        du_r = du.compute()
+        si = du_r['served_indices']
+        du_full = DiscreteUtility.compute_from_results(si, accuracies, N)
+        out[f'discrete_rho{rho_pct}'] = {
+            'U_discrete': float(du_full['U_discrete']) * 100,
+            'alpha': float(du_full['alpha']) * 100,
+            'a_served': float(du_full['a_served']) * 100,
         }
 
-    # Continuous utility for each T value
-    for T in T_values:
-        cu = ContinuousUtility(T=T, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-        cu_result = cu.compute(accuracies)
-        metrics[f'continuous_T{T}'] = {
-            'U_continuous': cu_result['U_continuous'],
-            'a': cu_result['a'],
-            'kappa': cu_result['kappa'],
-            'cov': cu_result['cov'],
+    # Continuous utility: T in [50, 100, 200, 400, 1000] ms
+    for T in [50, 100, 200, 400, 1000]:
+        cu = ContinuousUtility(T=T, lambda_baseline=lambda_baseline, N=N,
+                                delta_batch=latencies)
+        cu_r = cu.compute(accuracies)
+        out[f'continuous_T{T}'] = {
+            'U_continuous': float(cu_r['U_continuous']) * 100,
+            'a': float(cu_r['a']) * 100,
+            'kappa': float(cu_r['kappa']),
         }
 
-    # Amortised utility for each B value
-    for B in B_values:
-        au = AmortisedUtility(B=B, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-        au_result = au.compute(accuracies)
-        metrics[f'amortised_B{B}'] = {
-            'U_amortised': au_result['U_amortised'],
-            'beta': au_result['beta'],
-            'a_adapt': au_result['a_adapt'],
-            'a_frozen': au_result['a_frozen'],
+    # Amortised utility: B in [1, 2, 4, 8, 16, 32] seconds
+    for B in [1, 2, 4, 8, 16, 32]:
+        au = AmortisedUtility(B=B, lambda_baseline=lambda_baseline, N=N,
+                               delta_batch=latencies)
+        au_r = au.compute(accuracies)
+        out[f'amortised_B{B}'] = {
+            'U_amortised': float(au_r['U_amortised']) * 100,
+            'beta': float(au_r['beta']),
+            'a_adapt': float(au_r['a_adapt']) * 100,
+            'a_frozen': float(au_r['a_frozen']) * 100,
         }
 
-    return metrics
+    return out
 
 
-def run_evaluation(method_names, corruption_types, imagenet_val_path=None,
-                    imagenet_c_path=None, device='cuda', batch_size=64, num_workers=4,
-                    max_samples_per_corruption=None):
-    """
-    Run full Tempora evaluation across methods, corruptions, and temporal scenarios.
-    """
-
-    # Load ResNet-50 model
-    print("Loading ResNet-50 model...")
-    model = torch.hub.load('pytorch/vision', 'resnet50', weights='IMAGENET1K_V1')
+def load_model(device):
+    """Load ResNet-50 with pretrained weights."""
+    local_path = '/home/user/shared/models/resnet50-11ad3fa6.pth'
+    print("Loading ResNet-50...")
+    if os.path.exists(local_path):
+        sd = torch.load(local_path, map_location=device, weights_only=True)
+        model = torch.hub.load('pytorch/vision', 'resnet50', weights=None)
+        model.load_state_dict(sd)
+    else:
+        model = torch.hub.load('pytorch/vision', 'resnet50', weights='IMAGENET1K_V1')
     model = model.to(device)
     model.eval()
-    print(f"Model loaded. Device: {device}")
+    print(f"Model on {device}")
+    return model
 
-    # Temporal parameters from the paper
-    lambda_baseline = 39.9  # ms
-    rho_values = [1.0, 0.7, 0.5, 0.35, 0.25]
-    T_values = [50, 100, 200, 400, 1000]  # ms
-    B_values = [1, 2, 4, 8, 16, 32]  # seconds
 
-    results = {}
+def run_evaluation(method_names, imagenet_val_path, device='cuda',
+                   batch_size=64, num_workers=4, max_samples=8192,
+                   corruptions=None, output_path='results.json'):
+    """Run full evaluation pipeline."""
 
-    for method_name in method_names:
-        print(f"\n{'='*60}")
-        print(f"Evaluating method: {method_name}")
-        print(f"{'='*60}")
+    model = load_model(device)
+    if corruptions is None:
+        corruptions = CORRUPTION_TYPES
 
-        method_results = {}
+    # Results: method -> corruption -> per-batch data
+    all_results = {}
 
-        for corruption_type in corruption_types:
-            print(f"\n  Corruption: {corruption_type}")
+    for method in method_names:
+        print(f"\n=== Method: {method} ===")
+        tta = create_tta_model(model, method)
 
-            # Create dataset
-            if imagenet_c_path and os.path.exists(os.path.join(imagenet_c_path, corruption_type)):
-                # Use pre-generated ImageNet-C
-                try:
-                    dataset = SimpleCorruptionDataset(
-                        imagenet_c_path, corruption_type, severity=5
-                    )
-                except:
-                    # Fallback to on-the-fly generation
-                    dataset = ImageCorruptorDataset(
-                        imagenet_val_path, corruption_type, severity=5,
-                        num_samples=max_samples_per_corruption
-                    )
-            elif imagenet_val_path and os.path.exists(imagenet_val_path):
-                # Generate on-the-fly
-                dataset = ImageCorruptorDataset(
-                    imagenet_val_path, corruption_type, severity=5,
-                    num_samples=max_samples_per_corruption
-                )
-            else:
-                print(f"    WARNING: No dataset found for {corruption_type}, skipping")
+        for corr in corruptions:
+            print(f"  {corr}...", end=' ', flush=True)
+
+            # Check if ImageNet val exists
+            if not os.path.exists(imagenet_val_path):
+                print(f"SKIP (no ImageNet val)")
                 continue
 
-            dataloader = DataLoader(
-                dataset, batch_size=batch_size, shuffle=False,
-                num_workers=num_workers, pin_memory=True
-            )
+            dataset = ImageNetValDataset(
+                imagenet_val_path, corr, num_samples=max_samples)
+            loader = DataLoader(dataset, batch_size=batch_size,
+                                shuffle=False, num_workers=num_workers,
+                                pin_memory=(device == 'cuda'))
 
-            # Evaluate
-            result = evaluate_method(
-                method_name, model, corruption_type,
-                dataloader, device, lambda_baseline, measure_latency=True
-            )
+            accs, lats = evaluate_method_batch(model, tta, loader, device)
+            N = len(accs)
+            utils = compute_utilities(accs, lats, LAMBDA_BASELINE, N)
 
-            # Compute utility metrics
-            N = len(result['accuracies'])
-            utilities = compute_utility_metrics(
-                result, rho_values, T_values, B_values,
-                lambda_baseline=lambda_baseline, N=N
-            )
+            if method not in all_results:
+                all_results[method] = {}
+            all_results[method][corr] = {
+                'offline_accuracy': float(accs.mean()) * 100,
+                'mean_latency_ms': float(lats.mean()),
+                'utilities': utils,
+            }
+            print(f"acc={accs.mean()*100:.1f}%, lat={lats.mean():.1f}ms")
 
-            method_results[corruption_type] = {
-                'offline_accuracy': result['mean_accuracy'] * 100,
-                'mean_latency_ms': result['mean_latency'],
-                'num_batches': result['num_batches'],
-                'utilities': utilities,
+    # Save raw results
+    with open(output_path, 'w') as f:
+        json.dump(all_results, f, indent=2)
+    print(f"\nRaw results -> {output_path}")
+
+    # Build scores.json
+    build_scores_json(all_results, output_path.replace('.json', '_scores.json'))
+
+    return all_results
+
+
+def build_scores_json(all_results, output_path):
+    """Build scoring/scores.json from evaluation results."""
+    scores = {'experiments': {}}
+
+    # Compute per-method, per-metric averages across corruptions
+    method_avgs = {}
+    for method, method_data in all_results.items():
+        method_avgs[method] = {}
+        # Collect all metric values across corruptions
+        for corr, corr_data in method_data.items():
+            if 'utilities' not in corr_data:
+                continue
+            utils = corr_data['utilities']
+            for key, val in utils.items():
+                if key not in method_avgs[method]:
+                    method_avgs[method][key] = []
+                method_avgs[method][key].append(val)
+
+    # Average per method
+    for method, metrics in method_avgs.items():
+        method_avgs[method] = {k: np.mean(v) for k, v in metrics.items()}
+
+    # Discrete utility experiments
+    for rho_pct in [100, 70, 50, 35, 25]:
+        rho_key = f'discrete_rho{rho_pct}'
+        exp_name = f'discrete_utility_{rho_pct}'
+        results = {}
+        for method, metrics in method_avgs.items():
+            if rho_key in metrics:
+                m = metrics[rho_key]
+                results[method] = {
+                    'U_discrete': round(m['U_discrete'], 2),
+                    'alpha': round(m['alpha'], 2),
+                    'a_served': round(m['a_served'], 2),
+                }
+        if results:
+            scores['experiments'][exp_name] = {
+                'description': f'Discrete utility at rho={rho_pct}%',
+                'weight': 0.0,
+                'primary_metric': 'U_discrete',
+                'metrics': {
+                    'U_discrete': {'higher_is_better': True, 'coefficient': 1.0},
+                    'alpha': {'higher_is_better': True, 'coefficient': 0.0},
+                    'a_served': {'higher_is_better': True, 'coefficient': 0.0},
+                },
+                'results': results,
             }
 
-            print(f"    Offline accuracy: {result['mean_accuracy']*100:.2f}%")
-            print(f"    Mean latency: {result['mean_latency']:.2f}ms")
+    # Continuous utility experiments
+    for T in [50, 100, 200, 400, 1000]:
+        key = f'continuous_T{T}'
+        exp_name = f'continuous_utility_T{T}'
+        results = {}
+        for method, metrics in method_avgs.items():
+            if key in metrics:
+                m = metrics[key]
+                results[method] = {
+                    'U_continuous': round(m['U_continuous'], 2),
+                    'a': round(m['a'], 2),
+                    'kappa': round(m['kappa'], 4),
+                }
+        if results:
+            scores['experiments'][exp_name] = {
+                'description': f'Continuous utility at T={T}ms',
+                'weight': 0.0,
+                'primary_metric': 'U_continuous',
+                'metrics': {
+                    'U_continuous': {'higher_is_better': True, 'coefficient': 1.0},
+                    'a': {'higher_is_better': True, 'coefficient': 0.0},
+                    'kappa': {'higher_is_better': True, 'coefficient': 0.0},
+                },
+                'results': results,
+            }
 
-        results[method_name] = method_results
+    # Amortised utility experiments
+    for B in [1, 2, 4, 8, 16, 32]:
+        key = f'amortised_B{B}'
+        exp_name = f'amortised_utility_B{B}'
+        results = {}
+        for method, metrics in method_avgs.items():
+            if key in metrics:
+                m = metrics[key]
+                results[method] = {
+                    'U_amortised': round(m['U_amortised'], 2),
+                    'beta': round(m['beta'], 4),
+                    'a_adapt': round(m['a_adapt'], 2),
+                    'a_frozen': round(m['a_frozen'], 2),
+                }
+        if results:
+            scores['experiments'][exp_name] = {
+                'description': f'Amortised utility at B={B}s',
+                'weight': 0.0,
+                'primary_metric': 'U_amortised',
+                'metrics': {
+                    'U_amortised': {'higher_is_better': True, 'coefficient': 1.0},
+                    'beta': {'higher_is_better': True, 'coefficient': 0.0},
+                    'a_adapt': {'higher_is_better': True, 'coefficient': 0.0},
+                    'a_frozen': {'higher_is_better': True, 'coefficient': 0.0},
+                },
+                'results': results,
+            }
 
-    return results
+    with open(output_path, 'w') as f:
+        json.dump(scores, f, indent=2)
+    print(f"Scores -> {output_path}")
 
 
 # ============================================================
-# Synthetic Dataset (for when ImageNet-C is unavailable)
+# Main
 # ============================================================
-
-class SyntheticDataset(Dataset):
-    """Synthetic dataset for quick validation when real data is unavailable."""
-
-    def __init__(self, num_samples=5000, num_classes=100, img_size=224):
-        self.num_samples = num_samples
-        self.num_classes = num_classes
-        self.img_size = img_size
-        self.transform = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ])
-
-    def __len__(self):
-        return self.num_samples
-
-    def __getitem__(self, idx):
-        # Generate random image
-        label = idx % self.num_classes
-        img = torch.rand(3, self.img_size, self.img_size)
-        return self.transform(img), label
-
-
-def run_synthetic_evaluation(method_names, device='cuda', batch_size=64):
-    """Run evaluation on synthetic data for quick validation."""
-
-    print("Running synthetic evaluation (for validation only)...")
-
-    model = torch.hub.load('pytorch/vision', 'resnet50', weights='IMAGENET1K_V1')
-    model = model.to(device)
-    model.eval()
-
-    lambda_baseline = 39.9
-    rho_values = [1.0, 0.7, 0.5, 0.35, 0.25]
-    T_values = [50, 100, 200, 400, 1000]
-    B_values = [1, 2, 4, 8, 16, 32]
-
-    corruption_types = ['gaussian_noise', 'brightness', 'contrast']
-    results = {}
-
-    for method_name in method_names:
-        print(f"\nEvaluating: {method_name}")
-        tta_wrapper = create_tta_model(model, method_name)
-
-        accuracies = []
-        latencies = []
-
-        dataset = SyntheticDataset(num_samples=512, num_classes=100)
-        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
-
-        for batch_imgs, batch_labels in dataloader:
-            batch_imgs = batch_imgs.to(device)
-            batch_labels = batch_labels.to(device)
-
-            start_time = time.perf_counter()
-            tta_wrapper.update(batch_imgs, batch_labels)
-            logits = tta_wrapper.predict(batch_imgs)
-            end_time = time.perf_counter()
-
-            preds = logits.argmax(dim=1)
-            batch_acc = (preds == batch_labels).float().mean().item()
-            accuracies.append(batch_acc)
-            latencies.append((end_time - start_time) * 1000.0)
-
-        accuracies = np.array(accuracies)
-        latencies = np.array(latencies)
-        N = len(accuracies)
-
-        # Compute utilities
-        metrics = {}
-        for rho in rho_values:
-            du = DiscreteUtility(rho=rho, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-            du_result = du.compute()
-            du_full = DiscreteUtility.compute_from_results(
-                served_indices=du_result['served_indices'],
-                accuracies=accuracies, N=N
-            )
-            metrics[f'discrete_rho{int(rho*100)}'] = {
-                'U_discrete': du_full['U_discrete'] * 100,
-                'alpha': du_full['alpha'],
-            }
-
-        for T in T_values:
-            cu = ContinuousUtility(T=T, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-            cu_result = cu.compute(accuracies)
-            metrics[f'continuous_T{T}'] = {
-                'U_continuous': cu_result['U_continuous'] * 100,
-                'a': cu_result['a'] * 100,
-                'kappa': cu_result['kappa'],
-            }
-
-        for B in B_values:
-            au = AmortisedUtility(B=B, lambda_baseline=lambda_baseline, N=N, delta_batch=latencies)
-            au_result = au.compute(accuracies)
-            metrics[f'amortised_B{B}'] = {
-                'U_amortised': au_result['U_amortised'] * 100,
-                'beta': au_result['beta'],
-            }
-
-        results[method_name] = {
-            'offline_accuracy': np.mean(accuracies) * 100,
-            'mean_latency_ms': np.mean(latencies),
-            'metrics': metrics,
-        }
-
-    return results
-
-
-# ============================================================
-# ImageNet-C Corruption Generator Dataset
-# ============================================================
-
-class ImageCorruptorDataset(Dataset):
-    """ImageNet val with on-the-fly corruptions applied."""
-
-    def __init__(self, imagenet_val_path, corruption_type, severity=5, num_samples=None):
-        self.base_dataset = ImageFolder(imagenet_val_path)
-        if num_samples is not None:
-            self.base_dataset.samples = self.base_dataset.samples[:num_samples]
-            self.base_dataset.targets = self.base_dataset.targets[:num_samples]
-
-        self.corruption_type = corruption_type
-        self.severity = severity
-        self.corruptor = ImageCorruptor(severity=severity)
-
-        self.transform = transforms.Compose([
-            transforms.Resize(256),
-            transforms.CenterCrop(224),
-            transforms.ToTensor(),
-        ])
-        self.normalize = transforms.Normalize(
-            mean=[0.485, 0.456, 0.406],
-            std=[0.229, 0.224, 0.225]
-        )
-
-    def __len__(self):
-        return len(self.base_dataset)
-
-    def __getitem__(self, idx):
-        path, label = self.base_dataset.samples[idx]
-        img = Image.open(path).convert('RGB')
-
-        # Resize and crop
-        img = transforms.Resize(256)(img)
-        img = transforms.CenterCrop(224)(img)
-
-        # To tensor
-        img_tensor = transforms.ToTensor()(img)
-
-        # Apply corruption
-        img_tensor = self.corruptor.corrupt(img_tensor, self.corruption_type)
-
-        # Normalize
-        img_tensor = self.normalize(img_tensor)
-
-        return img_tensor, label
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--method', type=str, default='standard',
-                        help='TTA method to evaluate (or "all")')
-    parser.add_argument('--corruption', type=str, default='all',
-                        help='Corruption type (or "all")')
+    parser.add_argument('--method', type=str, default='all')
+    parser.add_argument('--corruption', type=str, default='all')
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--device', type=str, default='cuda')
     parser.add_argument('--num_workers', type=int, default=4)
-    parser.add_argument('--max_samples', type=int, default=None)
-    parser.add_argument('--synthetic', action='store_true',
-                        help='Use synthetic data instead of ImageNet-C')
-    parser.add_argument('--output', type=str, default='results.json')
+    parser.add_argument('--max_samples', type=int, default=8192)
+    parser.add_argument('--output', type=str, default='results/results.json')
     args = parser.parse_args()
 
-    method_names = ['standard', 'adabn', 'tent', 'eta', 'shot_im', 'sar']
+    methods = ['standard', 'adabn', 'lame', 'neo', 'tent', 'eta', 'shot_im', 'sar']
     if args.method != 'all':
-        method_names = [args.method]
+        methods = [args.method]
 
-    corruption_types = CORRUPTION_TYPES if args.corruption == 'all' else [args.corruption]
+    corruptions = CORRUPTION_TYPES
+    if args.corruption != 'all':
+        corruptions = [args.corruption]
 
-    if args.synthetic:
-        results = run_synthetic_evaluation(method_names, args.device, args.batch_size)
-    else:
-        imagenet_val = '/home/user/shared/datasets/imagenet/val'
-        imagenet_c = get_imagenet_c_path()
+    # Find ImageNet val
+    paths = [
+        '/home/user/shared/datasets/imagenet/val',
+        '/home/user/data/imagenet/val',
+        '/home/user/shared/datasets/ImageNetC/val',
+    ]
+    val_path = None
+    for p in paths:
+        if os.path.exists(p):
+            val_path = p
+            break
 
-        results = run_evaluation(
-            method_names=method_names,
-            corruption_types=corruption_types,
-            imagenet_val_path=imagenet_val,
-            imagenet_c_path=imagenet_c,
-            device=args.device,
-            batch_size=args.batch_size,
-            num_workers=args.num_workers,
-            max_samples_per_corruption=args.max_samples,
-        )
+    if val_path is None:
+        print("ERROR: ImageNet val not found. Check download.sh was run.")
+        sys.exit(1)
 
-    # Save results
-    with open(args.output, 'w') as f:
-        json.dump(results, f, indent=2)
+    os.makedirs(os.path.dirname(args.output), exist_ok=True)
 
-    print(f"\nResults saved to {args.output}")
+    run_evaluation(
+        method_names=methods,
+        imagenet_val_path=val_path,
+        device=args.device,
+        batch_size=args.batch_size,
+        num_workers=args.num_workers,
+        max_samples=args.max_samples,
+        corruptions=corruptions,
+        output_path=args.output,
+    )
