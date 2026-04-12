@@ -11,7 +11,7 @@ cd /home/user
 # Verify torch is importable
 echo "Checking torch installation..."
 python3 -c "import torch; print('torch:', torch.__version__); print('CUDA:', torch.cuda.is_available())" 2>&1 || {
-    echo "Torch import failed. Check setup.sh was run."
+    echo "Torch import failed."
     exit 1
 }
 
@@ -45,3 +45,13 @@ python3 eval/evaluate.py \
 
 echo "=== Done ==="
 ls -la "$OUTPUT_DIR/"
+
+# Format scores
+if [ -f "$OUTPUT_DIR/results_scores.json" ]; then
+    cp "$OUTPUT_DIR/results_scores.json" scoring/scores.json
+    echo "Scores copied to scoring/scores.json"
+elif [ -f "$OUTPUT_DIR/results.json" ]; then
+    bash scripts/evaluate.sh "$OUTPUT_DIR/results.json" scoring/scores.json 2>&1 || {
+        echo "Score formatting failed."
+    }
+fi

@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "First GPU run: evaluate all 7 TTA methods on ImageNet-C (15 corruptions) with time-contingent utility metrics. Tests the core rank instability claim. Uses on-the-fly corruptions from ImageNet val."
+milestone: none
+notes: ""
