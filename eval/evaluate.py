@@ -310,8 +310,10 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
         json.dump(all_results, f, indent=2)
     print(f"\nRaw results -> {output_path}")
 
-    # Build scores.json
-    build_scores_json(all_results, output_path.replace('.json', '_scores.json'))
+    # Build scores.json directly into scoring/
+    scores_output = '/home/user/scoring/scores.json'
+    build_scores_json(all_results, scores_output)
+    print(f"Scores -> {scores_output}")
 
     return all_results
 
@@ -324,8 +326,11 @@ def build_scores_json(all_results, output_path):
     method_avgs = {}
     for method, method_data in all_results.items():
         method_avgs[method] = {}
+        offline_accs = []
         # Collect all metric values across corruptions
         for corr, corr_data in method_data.items():
+            if 'offline_accuracy' in corr_data:
+                offline_accs.append(corr_data['offline_accuracy'])
             if 'utilities' not in corr_data:
                 continue
             utils = corr_data['utilities']
@@ -334,9 +339,28 @@ def build_scores_json(all_results, output_path):
                     method_avgs[method][key] = []
                 method_avgs[method][key].append(val)
 
+        # Store offline accuracy
+        if offline_accs:
+            method_avgs[method]['_offline_acc'] = np.mean(offline_accs)
+
     # Average per method
     for method, metrics in method_avgs.items():
-        method_avgs[method] = {k: np.mean(v) for k, v in metrics.items()}
+        method_avgs[method] = {k: np.mean(v) if isinstance(v, list) else v
+                               for k, v in metrics.items()}
+
+    # Offline accuracy experiment
+    offline_results = {}
+    for method, metrics in method_avgs.items():
+        if '_offline_acc' in metrics:
+            offline_results[method] = {'mean_accuracy': round(metrics['_offline_acc'], 2)}
+    if offline_results:
+        scores['experiments']['offline_accuracy'] = {
+            'description': 'Offline accuracy (no temporal constraints)',
+            'weight': 0.15,
+            'primary_metric': 'mean_accuracy',
+            'metrics': {'mean_accuracy': {'higher_is_better': True, 'coefficient': 1.0}},
+            'results': offline_results,
+        }
 
     # Discrete utility experiments
     for rho_pct in [100, 70, 50, 35, 25]:

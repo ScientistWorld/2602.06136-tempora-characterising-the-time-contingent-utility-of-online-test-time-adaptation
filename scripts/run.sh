@@ -8,6 +8,9 @@
 set -e
 cd /home/user
 
+# Add local packages to path
+export PYTHONPATH="/home/user/local:${PYTHONPATH}"
+
 # Verify torch is importable
 echo "Checking torch installation..."
 python3 -c "import torch; print('torch:', torch.__version__); print('CUDA:', torch.cuda.is_available())" 2>&1 || {
@@ -22,9 +25,9 @@ BATCH_SIZE="${BATCH_SIZE:-64}"
 DEVICE="${DEVICE:-cuda}"
 MAX_SAMPLES="${MAX_SAMPLES:-8192}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
-OUTPUT_DIR="${OUTPUT_DIR:-results}"
 
-mkdir -p "$OUTPUT_DIR"
+# Create output directory
+mkdir -p results scoring
 
 echo "=== Tempora Evaluation ==="
 echo "Method: $METHOD"
@@ -34,6 +37,7 @@ echo "Device: $DEVICE"
 echo "Max samples: $MAX_SAMPLES"
 
 # Run evaluation
+# evaluate.py outputs to results/results.json and results/scores.json
 python3 eval/evaluate.py \
     --method "$METHOD" \
     --corruption "$CORRUPTION" \
@@ -41,17 +45,18 @@ python3 eval/evaluate.py \
     --device "$DEVICE" \
     --num_workers "$NUM_WORKERS" \
     --max_samples "$MAX_SAMPLES" \
-    --output "$OUTPUT_DIR/results.json" 2>&1
+    --output results/results.json 2>&1
 
 echo "=== Done ==="
-ls -la "$OUTPUT_DIR/"
+ls -la results/
 
-# Format scores
-if [ -f "$OUTPUT_DIR/results_scores.json" ]; then
-    cp "$OUTPUT_DIR/results_scores.json" scoring/scores.json
+# Copy the scores to scoring/scores.json
+if [ -f results/scores.json ]; then
+    cp results/scores.json scoring/scores.json
     echo "Scores copied to scoring/scores.json"
-elif [ -f "$OUTPUT_DIR/results.json" ]; then
-    bash scripts/evaluate.sh "$OUTPUT_DIR/results.json" scoring/scores.json 2>&1 || {
-        echo "Score formatting failed."
-    }
+fi
+
+# Also copy the raw results
+if [ -f results/results.json ]; then
+    echo "Raw results available at results/results.json"
 fi
