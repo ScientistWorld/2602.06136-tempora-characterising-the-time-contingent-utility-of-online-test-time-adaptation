@@ -8,8 +8,8 @@
 set -e
 cd /home/user
 
-# Add local packages to path
-export PYTHONPATH="/home/user/local:${PYTHONPATH}"
+# Add local packages to path (torch installed here on login node)
+export PYTHONPATH="/home/user/local:/home/user:${PYTHONPATH}"
 
 # Verify torch is importable
 echo "Checking torch installation..."
@@ -37,7 +37,7 @@ echo "Device: $DEVICE"
 echo "Max samples: $MAX_SAMPLES"
 
 # Run evaluation
-# evaluate.py outputs to results/results.json and results/scores.json
+# evaluate.py outputs to results/results.json and scores to /home/user/scoring/scores.json
 python3 eval/evaluate.py \
     --method "$METHOD" \
     --corruption "$CORRUPTION" \
@@ -50,13 +50,15 @@ python3 eval/evaluate.py \
 echo "=== Done ==="
 ls -la results/
 
-# Copy the scores to scoring/scores.json
-if [ -f results/scores.json ]; then
-    cp results/scores.json scoring/scores.json
-    echo "Scores copied to scoring/scores.json"
-fi
-
-# Also copy the raw results
-if [ -f results/results.json ]; then
-    echo "Raw results available at results/results.json"
+# scores.json should be at scoring/scores.json (written by evaluate.py)
+if [ -f scoring/scores.json ]; then
+    echo "Scores at scoring/scores.json"
+    python3 -c "
+import json
+with open('scoring/scores.json') as f:
+    scores = json.load(f)
+print(f'Experiments: {len(scores[\"experiments\"])}')
+for exp, data in scores['experiments'].items():
+    print(f'  {exp}: {list(data[\"results\"].keys())}')
+"
 fi
