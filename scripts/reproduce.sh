@@ -4,21 +4,17 @@
 # Runs all TTA methods on ImageNet-C across all 15 corruptions and
 # 16 temporal scenarios (5 discrete + 5 continuous + 6 amortised).
 # Computes all three time-contingent utility metrics.
+# Each method runs in a separate process to prevent GPU OOM.
 
 set -e
 cd /home/user
 
-export PYTHONPATH="/home/user/local/lib:${PYTHONPATH}"
+export PYTHONPATH="/home/user:${PYTHONPATH}"
 
 echo "=== Tempora End-to-End Reproduction ==="
 
-# Run baseline first
-echo "[1/2] Running standard inference baseline..."
-bash scripts/baseline.sh
-
-# Run all TTA methods
-echo "[2/2] Running TTA method evaluation..."
-bash scripts/method.sh
+# Run all methods (each in its own process for memory isolation)
+bash scripts/run.sh
 
 echo "=== Done ==="
 echo "Results written to scoring/scores.json"

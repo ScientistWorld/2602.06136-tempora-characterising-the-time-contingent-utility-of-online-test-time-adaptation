@@ -11,12 +11,15 @@ import os
 import sys
 import json
 import time
+import gc
 import argparse
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
+from torchvision.models import resnet50
 from torchvision.datasets import ImageFolder
 from PIL import Image
 
@@ -46,87 +49,154 @@ LAMBDA_BASELINE = 39.9
 # Corruption Generator
 # ============================================================
 class ImageCorruptor:
-    """Generates corruptions on-the-fly from clean ImageNet val images."""
+    """Generates ImageNet-C-like corruptions on-the-fly at severity 5."""
 
     def __init__(self, severity=5):
         self.severity = severity
 
+    def _gaussian_blur(self, img, sigma):
+        """Apply gaussian blur with given sigma. Kernel size = 2*ceil(3*sigma)+1."""
+        from torchvision.transforms.functional import gaussian_blur
+        ks = int(2 * np.ceil(3 * sigma) + 1)
+        ks = max(ks, 1) | 1  # ensure odd and >=1
+        return gaussian_blur(img.unsqueeze(0), [ks, ks]).squeeze(0)
+
     def _corrupt_gaussian_noise(self, img, sev):
-        noise = torch.randn_like(img) * (sev * 0.06)
-        return torch.clamp(img + noise, 0, 1)
+        # Severity 5 → sigma=0.35 (from imagecorruptions library)
+        sigma = 0.04 + sev * 0.062
+        return torch.clamp(img + torch.randn_like(img) * sigma, 0, 1)
 
     def _corrupt_shot_noise(self, img, sev):
-        noise = torch.randn_like(img) * (sev * 0.09)
-        return torch.clamp(img + noise, 0, 1)
+        # Poisson-like: reduce effective photon count
+        # Severity 5 → very few photons
+        lam = max(1, int(250 / (sev ** 1.5)))
+        noisy = torch.poisson(img * lam) / lam
+        return torch.clamp(noisy, 0, 1)
 
     def _corrupt_impulse_noise(self, img, sev):
-        noise = torch.randn_like(img) * (sev * 0.06)
-        mask = torch.rand_like(img) < 0.05
-        return torch.where(mask, noise, img).clamp(0, 1)
+        # Salt-and-pepper noise
+        p = 0.01 + sev * 0.03  # severity 5 → p=0.16
+        mask_salt = torch.rand_like(img[:1]) < (p / 2)
+        mask_pepper = torch.rand_like(img[:1]) < (p / 2)
+        result = img.clone()
+        result = torch.where(mask_salt.expand_as(result), torch.ones_like(result), result)
+        result = torch.where(mask_pepper.expand_as(result), torch.zeros_like(result), result)
+        return result.clamp(0, 1)
 
     def _corrupt_defocus_blur(self, img, sev):
-        from torchvision.transforms.functional import gaussian_blur
-        ks = min(15, 3 + (sev // 2) * 2)
-        return gaussian_blur(img.unsqueeze(0), ks).squeeze(0)
+        # Severity 5 → radius=6 (circular blur approximated by Gaussian)
+        sigma = 0.5 + sev * 1.1  # sev=5 → sigma=6.0
+        return self._gaussian_blur(img, sigma)
 
     def _corrupt_glass_blur(self, img, sev):
-        B, H, W = img.shape
-        for _ in range(sev):
-            perm = torch.randperm(H * W)
-            img = img.reshape(B, -1)[:, perm].reshape(B, H, W)
+        # Vectorized glass blur using grid_sample with random local displacements
+        C, H, W = img.shape
+        sigma = sev * 0.5
+        y_grid, x_grid = torch.meshgrid(
+            torch.arange(H, device=img.device, dtype=torch.float32),
+            torch.arange(W, device=img.device, dtype=torch.float32), indexing='ij')
+        for _ in range(2):
+            dx = torch.randn(H, W, device=img.device) * sigma
+            dy = torch.randn(H, W, device=img.device) * sigma
+            src_x = (x_grid + dx).clamp(0, W - 1).long()
+            src_y = (y_grid + dy).clamp(0, H - 1).long()
+            img = img[:, src_y, src_x]
         return img.clamp(0, 1)
 
     def _corrupt_motion_blur(self, img, sev):
-        from torchvision.transforms.functional import gaussian_blur
-        ks = min(15, 3 + sev)
-        return gaussian_blur(img.unsqueeze(0), ks).squeeze(0)
+        # Severity 5 → kernel size ~15 pixels
+        sigma = 0.5 + sev * 1.0  # sev=5 → sigma=5.5
+        return self._gaussian_blur(img, sigma)
 
     def _corrupt_zoom_blur(self, img, sev):
+        # Repeatedly zoom in and blend back
         from torchvision.transforms.functional import resize
-        h, w = img.shape[1:]
-        scale = max(0.5, 1.0 - sev * 0.02)
-        nh, nw = max(8, int(h * scale)), max(8, int(w * scale))
-        return resize(img.unsqueeze(0), [nh, nw]).squeeze(0)
+        C, H, W = img.shape
+        result = img.clone()
+        num_steps = sev
+        start = 1.0
+        end = 1.0 + sev * 0.08
+        for i in range(1, num_steps + 1):
+            scale = start + (end - start) * i / num_steps
+            nh = max(8, int(H / scale))
+            nw = max(8, int(W / scale))
+            zoomed = resize(img.unsqueeze(0), [nh, nw])
+            zoomed = resize(zoomed, [H, W])
+            result = (result + zoomed.squeeze(0)) / 2.0
+        return result.clamp(0, 1)
 
     def _corrupt_brightness(self, img, sev):
-        factor = 1.0 + sev * 0.2
+        # Severity 5 → strong brightness increase
+        factor = 1.0 + sev * 0.15  # sev=5 → 1.75
         return torch.clamp(img * factor, 0, 1)
 
     def _corrupt_fog(self, img, sev):
-        fog = torch.ones_like(img) * sev * 0.02
-        return torch.clamp(img * (1 - sev * 0.02) + fog, 0, 1)
+        # Blend with increasing gray fog
+        alpha = 0.05 + sev * 0.05  # sev=5 → 0.30
+        fog_color = torch.ones_like(img) * 0.5
+        return torch.clamp(img * (1 - alpha) + fog_color * alpha, 0, 1)
 
     def _corrupt_snow(self, img, sev):
-        noise = torch.rand_like(img) * sev * 0.1
-        return torch.clamp(img + noise, 0, 1)
+        # Add white speckles + slight blue tint
+        C, H, W = img.shape
+        p = 0.02 + sev * 0.04  # probability of snow pixel
+        snow_mask = torch.rand(1, H, W) < p
+        snow = torch.ones_like(img) * 0.9
+        result = torch.where(snow_mask.expand_as(img), snow, img)
+        # Slight blue tint
+        if C == 3:
+            result[2] = torch.clamp(result[2] + 0.05 * sev, 0, 1)
+        return result.clamp(0, 1)
 
     def _corrupt_frost(self, img, sev):
-        img = img.clone()
-        img[0] = torch.clamp(img[0] + sev * 0.05, 0, 1)
-        return img
+        # Overlay with semi-transparent noisy frost pattern
+        C, H, W = img.shape
+        alpha = 0.1 + sev * 0.08  # sev=5 → 0.50
+        frost_pattern = torch.rand(C, H, W) * 0.3 + 0.7
+        return torch.clamp(img * (1 - alpha) + frost_pattern * alpha, 0, 1)
 
     def _corrupt_contrast(self, img, sev):
-        factor = max(0.4, 1.0 - sev * 0.08)
+        # Reduce contrast significantly
+        factor = max(0.1, 1.0 - sev * 0.15)  # sev=5 → 0.25
         mean = img.mean(dim=(1, 2), keepdim=True)
         return torch.clamp((img - mean) * factor + mean, 0, 1)
 
     def _corrupt_elastic_transform(self, img, sev):
-        B, H, W = img.shape
-        for _ in range(sev):
-            perm = torch.randperm(H * W)
-            img = img.reshape(B, -1)[:, perm].reshape(B, H, W)
-        return img.clamp(0, 1)
+        # Elastic deformation using grid_sample with smoothed random field
+        C, H, W = img.shape
+        alpha = sev * 5.0  # displacement magnitude
+        # Generate random displacement and smooth with built-in gaussian_blur
+        from torchvision.transforms.functional import gaussian_blur
+        dx = torch.randn(1, H, W) * alpha
+        dy = torch.randn(1, H, W) * alpha
+        dx = gaussian_blur(dx.unsqueeze(0), [9, 9]).squeeze(0)
+        dy = gaussian_blur(dy.unsqueeze(0), [9, 9]).squeeze(0)
+        # Create grid for F.grid_sample
+        y_grid, x_grid = torch.meshgrid(
+            torch.linspace(-1, 1, H), torch.linspace(-1, 1, W), indexing='ij')
+        grid = torch.stack([x_grid + dx.squeeze() * 2 / W,
+                            y_grid + dy.squeeze() * 2 / H], dim=-1)
+        grid = grid.unsqueeze(0).clamp(-1, 1)
+        result = F.grid_sample(img.unsqueeze(0), grid, align_corners=True,
+                               padding_mode='reflection')
+        return result.squeeze(0).clamp(0, 1)
 
     def _corrupt_pixelate(self, img, sev):
+        # Downscale then upscale
         from torchvision.transforms.functional import resize
         h, w = img.shape[1:]
-        factor = max(0.4, 1.0 - sev * 0.04)
+        factor = max(0.1, 1.0 - sev * 0.15)  # sev=5 → 0.25
         nh, nw = max(8, int(h * factor)), max(8, int(w * factor))
-        return resize(img.unsqueeze(0), [nh, nw]).squeeze(0)
+        small = resize(img.unsqueeze(0), [nh, nw])
+        return resize(small, [h, w]).squeeze(0).clamp(0, 1)
 
     def _corrupt_jpeg_compression(self, img, sev):
-        noise = torch.randn_like(img) * sev * 0.02
-        return torch.clamp(img + noise, 0, 1)
+        # Simulate JPEG artifacts via quantization
+        quality = max(5, 55 - sev * 10)  # sev=5 → quality=5
+        n_levels = max(2, quality // 5)
+        step = 1.0 / n_levels
+        quantized = torch.round(img / step) * step
+        return quantized.clamp(0, 1)
 
     def _corrupt(self, img, corruption_type):
         method = f'_corrupt_{corruption_type}'
@@ -189,10 +259,12 @@ def evaluate_method_batch(model, tta_wrapper, dataloader, device):
 
         t0 = time.perf_counter()
         tta_wrapper.update(imgs, labels)
-        logits = tta_wrapper.predict(imgs)
+        with torch.no_grad():
+            logits = tta_wrapper.predict(imgs)
         t1 = time.perf_counter()
 
-        acc = (logits.argmax(1) == labels).float().mean().item()
+        pred = logits.argmax(1) if isinstance(logits, torch.Tensor) else torch.tensor(logits)
+        acc = (pred == labels).float().mean().item()
         all_accs.append(acc)
         all_lats.append((t1 - t0) * 1000.0)
 
@@ -252,10 +324,10 @@ def load_model(device):
     print("Loading ResNet-50...")
     if os.path.exists(local_path):
         sd = torch.load(local_path, map_location=device, weights_only=True)
-        model = torch.hub.load('pytorch/vision', 'resnet50', weights=None)
+        model = resnet50(weights=None)
         model.load_state_dict(sd)
     else:
-        model = torch.hub.load('pytorch/vision', 'resnet50', weights='IMAGENET1K_V1')
+        model = resnet50(weights='IMAGENET1K_V1')
     model = model.to(device)
     model.eval()
     print(f"Model on {device}")
@@ -271,12 +343,16 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
     if corruptions is None:
         corruptions = CORRUPTION_TYPES
 
+    # Save initial state dict for episodic resets (keep on CPU to save GPU memory)
+    initial_state = {k: v.clone().cpu() for k, v in model.state_dict().items()}
+
     # Results: method -> corruption -> per-batch data
     all_results = {}
 
     for method in method_names:
         print(f"\n=== Method: {method} ===")
-        tta = create_tta_model(model, method)
+        gc.collect()
+        torch.cuda.empty_cache()
 
         for corr in corruptions:
             print(f"  {corr}...", end=' ', flush=True)
@@ -285,6 +361,11 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
             if not os.path.exists(imagenet_val_path):
                 print(f"SKIP (no ImageNet val)")
                 continue
+
+            # Episodic reset: restore model to initial state before each corruption
+            model.load_state_dict(initial_state)
+            model.eval()
+            tta = create_tta_model(model, method)
 
             dataset = ImageNetValDataset(
                 imagenet_val_path, corr, num_samples=max_samples)
@@ -304,6 +385,16 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
                 'utilities': utils,
             }
             print(f"acc={accs.mean()*100:.1f}%, lat={lats.mean():.1f}ms")
+
+            # Free GPU memory aggressively
+            del tta, loader, dataset
+            gc.collect()
+            torch.cuda.empty_cache()
+
+        # Save incremental results after each method
+        with open(output_path, 'w') as f:
+            json.dump(all_results, f, indent=2)
+        print(f"  (saved incremental results)")
 
     # Save raw results
     with open(output_path, 'w') as f:
@@ -345,8 +436,20 @@ def build_scores_json(all_results, output_path):
 
     # Average per method
     for method, metrics in method_avgs.items():
-        method_avgs[method] = {k: np.mean(v) if isinstance(v, list) else v
-                               for k, v in metrics.items()}
+        avg_metrics = {}
+        for k, v in metrics.items():
+            if isinstance(v, list):
+                if len(v) == 0:
+                    continue
+                if isinstance(v[0], dict):
+                    # Aggregate nested dict: average each sub-key across corruptions
+                    sub_keys = v[0].keys()
+                    avg_metrics[k] = {sk: np.mean([d[sk] for d in v]) for sk in sub_keys}
+                else:
+                    avg_metrics[k] = np.mean(v)
+            else:
+                avg_metrics[k] = v
+        method_avgs[method] = avg_metrics
 
     # Offline accuracy experiment
     offline_results = {}
@@ -450,6 +553,26 @@ def build_scores_json(all_results, output_path):
 # ============================================================
 # Main
 # ============================================================
+def merge_results(results_dir, output_path):
+    """Merge per-method result files into a single scores.json."""
+    all_results = {}
+    for fname in sorted(os.listdir(results_dir)):
+        if fname.endswith('.json'):
+            fpath = os.path.join(results_dir, fname)
+            with open(fpath) as f:
+                method_results = json.load(f)
+            all_results.update(method_results)
+            print(f"Merged {fname}: methods={list(method_results.keys())}")
+
+    print(f"\nTotal methods merged: {len(all_results)}")
+    with open(output_path, 'w') as f:
+        json.dump(all_results, f, indent=2)
+
+    scores_output = '/home/user/scoring/scores.json'
+    build_scores_json(all_results, scores_output)
+    return all_results
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--method', type=str, default='all')
@@ -459,7 +582,16 @@ if __name__ == '__main__':
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--max_samples', type=int, default=8192)
     parser.add_argument('--output', type=str, default='results/results.json')
+    parser.add_argument('--results_dir', type=str, default=None,
+                        help='Directory for per-method result files')
+    parser.add_argument('--merge_only', type=str, default=None,
+                        help='Directory of per-method results to merge into scores.json')
     args = parser.parse_args()
+
+    # Merge-only mode: combine per-method results into scores.json
+    if args.merge_only:
+        merge_results(args.merge_only, args.output)
+        sys.exit(0)
 
     methods = ['standard', 'adabn', 'lame', 'neo', 'tent', 'eta', 'shot_im', 'sar']
     if args.method != 'all':
@@ -487,13 +619,37 @@ if __name__ == '__main__':
 
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
 
-    run_evaluation(
-        method_names=methods,
-        imagenet_val_path=val_path,
-        device=args.device,
-        batch_size=args.batch_size,
-        num_workers=args.num_workers,
-        max_samples=args.max_samples,
-        corruptions=corruptions,
-        output_path=args.output,
-    )
+    # Per-method mode: save each method to its own file
+    if args.results_dir:
+        os.makedirs(args.results_dir, exist_ok=True)
+        for method in methods:
+            print(f"\n{'='*60}")
+            print(f"Running method: {method}")
+            print(f"{'='*60}")
+            method_output = os.path.join(args.results_dir, f'{method}.json')
+            run_evaluation(
+                method_names=[method],
+                imagenet_val_path=val_path,
+                device=args.device,
+                batch_size=args.batch_size,
+                num_workers=args.num_workers,
+                max_samples=args.max_samples,
+                corruptions=corruptions,
+                output_path=method_output,
+            )
+            # Force GPU memory cleanup between methods
+            gc.collect()
+            torch.cuda.empty_cache()
+        # Merge all per-method results
+        merge_results(args.results_dir, args.output)
+    else:
+        run_evaluation(
+            method_names=methods,
+            imagenet_val_path=val_path,
+            device=args.device,
+            batch_size=args.batch_size,
+            num_workers=args.num_workers,
+            max_samples=args.max_samples,
+            corruptions=corruptions,
+            output_path=args.output,
+        )

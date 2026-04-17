@@ -7,7 +7,7 @@
 set -e
 cd /home/user
 
-export PYTHONPATH="/home/user/local/lib:${PYTHONPATH}"
+export PYTHONPATH="/home/user:${PYTHONPATH}"
 
 # Run the main evaluation
 python3 eval/evaluate.py \

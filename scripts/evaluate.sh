@@ -52,7 +52,19 @@ for method, method_data in results.items():
             method_avgs[method][key].append(val)
 
 for method, metrics in method_avgs.items():
-    method_avgs[method] = {k: {'mean': np.mean(v), 'std': np.std(v)} for k, v in metrics.items()}
+    avg_metrics = {}
+    for k, v in metrics.items():
+        if len(v) == 0:
+            continue
+        if isinstance(v[0], dict):
+            sub_keys = v[0].keys()
+            avg_metrics[k] = {
+                'mean': {sk: np.mean([d[sk] for d in v]) for sk in sub_keys},
+                'std': {sk: np.std([d[sk] for d in v]) for sk in sub_keys}
+            }
+        else:
+            avg_metrics[k] = {'mean': np.mean(v), 'std': np.std(v)}
+    method_avgs[method] = avg_metrics
 
 # Discrete experiments
 for rho_pct in [100, 70, 50, 35, 25]:

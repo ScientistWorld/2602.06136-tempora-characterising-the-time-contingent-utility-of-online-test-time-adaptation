@@ -1,29 +1,15 @@
 #!/bin/bash
-# Install Python packages into /home/user/local for the Tempora evaluation framework.
-#
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
-#
-# IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
-# Use: uv pip install --system <packages>
+# Setup script for Tempora evaluation framework.
+# Installs Python packages via uv pip.
+# Runs inside the container overlay after container build.
 
 set -e
+cd /home/user
 
-# Install core ML packages to /home/user/local
-# The uv tool downloads packages from cache when available
-mkdir -p /home/user/local
+# Install Python packages using uv (pre-installed in container)
+uv pip install --system \
+    torch==2.5.1 torchvision==0.20.1 \
+    numpy pillow scipy tqdm timm
 
-# Install torch, torchvision, and dependencies
-# Use existing cached cp312 wheels for torch 2.5.1 and torchvision 0.20.1
-uv pip install --target /home/user/local \
-    torch==2.5.1 \
-    torchvision==0.20.1 \
-    numpy \
-    pillow \
-    scipy \
-    tqdm \
-    timm
-
-# Verify torch imports work
-PYTHONPATH="/home/user/local:$PYTHONPATH" python3 -c "import torch; print('torch:', torch.__version__)" || true
+# Verify torch is importable
+python3 -c "import torch; print('torch:', torch.__version__); print('CUDA available:', torch.cuda.is_available())"
