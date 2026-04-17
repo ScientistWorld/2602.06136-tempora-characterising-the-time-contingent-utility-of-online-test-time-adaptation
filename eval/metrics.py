@@ -180,11 +180,16 @@ class ContinuousUtility:
         d_i = np.zeros(N)
 
         for i in range(N):
-            e_i = delta_batch[i]  # Intrinsic time for batch i
+            # Decompose delta_i into intrinsic (e_i) and extrinsic (l_i)
+            # e_i ≈ lambda_baseline (forward pass time, roughly constant)
+            # l_i = delta_i - lambda_baseline (adaptation overhead)
+            e_i = lambda_baseline
+            l_i = max(0.0, delta_batch[i] - lambda_baseline)
+
             if i == 0:
-                l_prev = 0.0  # No extrinsic overhead before first batch
+                l_prev = 0.0
             else:
-                l_prev = delta_batch[i - 1] - lambda_baseline  # Extrinsic = delta - lambda
+                l_prev = max(0.0, delta_batch[i - 1] - lambda_baseline)
 
             w_i = l_prev + e_i  # User wait time
             d_i[i] = max(0.0, w_i - lambda_baseline)
