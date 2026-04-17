@@ -62,40 +62,46 @@ class ImageCorruptor:
         return gaussian_blur(img.unsqueeze(0), [ks, ks]).squeeze(0)
 
     def _corrupt_gaussian_noise(self, img, sev):
-        # Severity 5 → sigma=0.35 (from imagecorruptions library)
-        sigma = 0.04 + sev * 0.062
+        # imagecorruptions severity levels: [0.08, 0.12, 0.18, 0.26, 0.38]
+        sigmas = [0.08, 0.12, 0.18, 0.26, 0.38]
+        sigma = sigmas[min(sev - 1, 4)]
         return torch.clamp(img + torch.randn_like(img) * sigma, 0, 1)
 
     def _corrupt_shot_noise(self, img, sev):
-        # Poisson-like: reduce effective photon count
-        # Severity 5 → very few photons
-        lam = max(1, int(250 / (sev ** 1.5)))
-        noisy = torch.poisson(img * lam) / lam
+        # imagecorruptions: photon counts [60, 25, 12, 5, 3]
+        c = [60, 25, 12, 5, 3][min(sev - 1, 4)]
+        noisy = torch.poisson(img * c) / c
         return torch.clamp(noisy, 0, 1)
 
     def _corrupt_impulse_noise(self, img, sev):
-        # Salt-and-pepper noise
-        p = 0.01 + sev * 0.03  # severity 5 → p=0.16
-        mask_salt = torch.rand_like(img[:1]) < (p / 2)
-        mask_pepper = torch.rand_like(img[:1]) < (p / 2)
+        # imagecorruptions: salt-and-pepper amounts [0.01, 0.02, 0.03, 0.05, 0.07]
+        amounts = [0.01, 0.02, 0.03, 0.05, 0.07]
+        p = amounts[min(sev - 1, 4)]
+        # Per-pixel salt and pepper
+        C, H, W = img.shape
+        salt_mask = torch.rand(1, H, W) < (p / 2)
+        pepper_mask = torch.rand(1, H, W) < (p / 2)
         result = img.clone()
-        result = torch.where(mask_salt.expand_as(result), torch.ones_like(result), result)
-        result = torch.where(mask_pepper.expand_as(result), torch.zeros_like(result), result)
+        result = torch.where(salt_mask.expand_as(result), torch.ones_like(result), result)
+        result = torch.where(pepper_mask.expand_as(result), torch.zeros_like(result), result)
         return result.clamp(0, 1)
 
     def _corrupt_defocus_blur(self, img, sev):
-        # Severity 5 → radius=6 (circular blur approximated by Gaussian)
-        sigma = 0.5 + sev * 1.1  # sev=5 → sigma=6.0
+        # imagecorruptions: [(3,0.1), (4,0.5), (6,1), (8,1.5), (10,2)]
+        params = [(3, 0.1), (4, 0.5), (6, 1.0), (8, 1.5), (10, 2.0)]
+        radius, sigma_alias = params[min(sev - 1, 4)]
+        sigma = radius * 0.6 + sigma_alias
         return self._gaussian_blur(img, sigma)
 
     def _corrupt_glass_blur(self, img, sev):
-        # Vectorized glass blur using grid_sample with random local displacements
+        # imagecorruptions: [(0.7,1,2), (0.9,2,1), (1,2,3), (1.1,3,2), (1.5,4,2)]
+        params = [(0.7, 1, 2), (0.9, 2, 1), (1, 2, 3), (1.1, 3, 2), (1.5, 4, 2)]
+        sigma, max_k, iters = params[min(sev - 1, 4)]
         C, H, W = img.shape
-        sigma = sev * 0.5
         y_grid, x_grid = torch.meshgrid(
             torch.arange(H, device=img.device, dtype=torch.float32),
             torch.arange(W, device=img.device, dtype=torch.float32), indexing='ij')
-        for _ in range(2):
+        for _ in range(iters):
             dx = torch.randn(H, W, device=img.device) * sigma
             dy = torch.randn(H, W, device=img.device) * sigma
             src_x = (x_grid + dx).clamp(0, W - 1).long()
@@ -104,20 +110,22 @@ class ImageCorruptor:
         return img.clamp(0, 1)
 
     def _corrupt_motion_blur(self, img, sev):
-        # Severity 5 → kernel size ~15 pixels
-        sigma = 0.5 + sev * 1.0  # sev=5 → sigma=5.5
+        # imagecorruptions creates directional blur kernel
+        # Approximate with anisotropic gaussian or strong gaussian blur
+        params = [3.0, 5.0, 8.0, 12.0, 16.0]
+        sigma = params[min(sev - 1, 4)]
         return self._gaussian_blur(img, sigma)
 
     def _corrupt_zoom_blur(self, img, sev):
-        # Repeatedly zoom in and blend back
+        # imagecorruptions: zoom_levels from 1.0 to [1.11, 1.16, 1.21, 1.26, 1.31]
+        # step=0.01, so 11-31 zoom-and-average steps
         from torchvision.transforms.functional import resize
         C, H, W = img.shape
+        end_zooms = [1.11, 1.16, 1.21, 1.26, 1.31]
+        end_zoom = end_zooms[min(sev - 1, 4)]
+        zoom_levels = torch.arange(1.0, end_zoom, 0.01)
         result = img.clone()
-        num_steps = sev
-        start = 1.0
-        end = 1.0 + sev * 0.08
-        for i in range(1, num_steps + 1):
-            scale = start + (end - start) * i / num_steps
+        for scale in zoom_levels[1:]:  # skip 1.0
             nh = max(8, int(H / scale))
             nw = max(8, int(W / scale))
             zoomed = resize(img.unsqueeze(0), [nh, nw])
@@ -126,52 +134,68 @@ class ImageCorruptor:
         return result.clamp(0, 1)
 
     def _corrupt_brightness(self, img, sev):
-        # Severity 5 → strong brightness increase
-        factor = 1.0 + sev * 0.15  # sev=5 → 1.75
-        return torch.clamp(img * factor, 0, 1)
+        # imagecorruptions adds to HSV value: [0.1, 0.2, 0.3, 0.4, 0.5]
+        deltas = [0.1, 0.2, 0.3, 0.4, 0.5]
+        delta = deltas[min(sev - 1, 4)]
+        # Approximate HSV value boost in RGB space
+        # V = max(R,G,B), adding delta to V means boosting all channels
+        return torch.clamp(img + delta, 0, 1)
 
     def _corrupt_fog(self, img, sev):
-        # Blend with increasing gray fog
-        alpha = 0.05 + sev * 0.05  # sev=5 → 0.30
-        fog_color = torch.ones_like(img) * 0.5
+        # imagecorruptions uses proper fog simulation with depth scattering
+        # Severity 5 is very dense fog
+        fog_params = [0.3, 0.5, 0.8, 1.2, 1.8]
+        fog_strength = fog_params[min(sev - 1, 4)]
+        # Dense gray-white fog blended with inverse depth-like weighting
+        fog_color = torch.ones_like(img) * 0.7
+        alpha = min(0.95, fog_strength * 0.5)
         return torch.clamp(img * (1 - alpha) + fog_color * alpha, 0, 1)
 
     def _corrupt_snow(self, img, sev):
-        # Add white speckles + slight blue tint
+        # Heavy snow: lots of white speckles + multiple snow layers
         C, H, W = img.shape
-        p = 0.02 + sev * 0.04  # probability of snow pixel
-        snow_mask = torch.rand(1, H, W) < p
-        snow = torch.ones_like(img) * 0.9
-        result = torch.where(snow_mask.expand_as(img), snow, img)
-        # Slight blue tint
+        snow_amounts = [0.05, 0.1, 0.15, 0.2, 0.3]
+        p = snow_amounts[min(sev - 1, 4)]
+        # Multiple passes of snow for layered effect
+        result = img.clone()
+        for _ in range(3):
+            snow_mask = torch.rand(1, H, W) < p
+            snow = torch.ones_like(result) * (0.8 + 0.2 * torch.rand_like(result[:1]))
+            result = torch.where(snow_mask.expand_as(result), snow, result)
+        # Blue-white tint
         if C == 3:
-            result[2] = torch.clamp(result[2] + 0.05 * sev, 0, 1)
+            result[0] = torch.clamp(result[0] * 0.9, 0, 1)
+            result[2] = torch.clamp(result[2] * 1.1 + 0.05, 0, 1)
         return result.clamp(0, 1)
 
     def _corrupt_frost(self, img, sev):
-        # Overlay with semi-transparent noisy frost pattern
+        # imagecorruptions overlays real frost images - simulate with strong noisy overlay
         C, H, W = img.shape
-        alpha = 0.1 + sev * 0.08  # sev=5 → 0.50
-        frost_pattern = torch.rand(C, H, W) * 0.3 + 0.7
+        alphas = [0.2, 0.35, 0.5, 0.65, 0.8]
+        alpha = alphas[min(sev - 1, 4)]
+        # Frost pattern: high-frequency noise biased towards white
+        frost_pattern = torch.rand(C, H, W) * 0.4 + 0.6
+        # Add some structure (blur the frost for coherence)
+        frost_pattern = self._gaussian_blur(frost_pattern, 2.0)
         return torch.clamp(img * (1 - alpha) + frost_pattern * alpha, 0, 1)
 
     def _corrupt_contrast(self, img, sev):
-        # Reduce contrast significantly
-        factor = max(0.1, 1.0 - sev * 0.15)  # sev=5 → 0.25
+        # imagecorruptions reduces contrast via HSV saturation manipulation
+        factors = [0.75, 0.5, 0.3, 0.2, 0.1]
+        factor = factors[min(sev - 1, 4)]
         mean = img.mean(dim=(1, 2), keepdim=True)
         return torch.clamp((img - mean) * factor + mean, 0, 1)
 
     def _corrupt_elastic_transform(self, img, sev):
-        # Elastic deformation using grid_sample with smoothed random field
+        # Elastic deformation with increasing displacement
         C, H, W = img.shape
-        alpha = sev * 5.0  # displacement magnitude
-        # Generate random displacement and smooth with built-in gaussian_blur
+        alphas = [20, 40, 60, 80, 100]
+        alpha = alphas[min(sev - 1, 4)]
         from torchvision.transforms.functional import gaussian_blur
         dx = torch.randn(1, H, W) * alpha
         dy = torch.randn(1, H, W) * alpha
         dx = gaussian_blur(dx.unsqueeze(0), [9, 9]).squeeze(0)
         dy = gaussian_blur(dy.unsqueeze(0), [9, 9]).squeeze(0)
-        # Create grid for F.grid_sample
         y_grid, x_grid = torch.meshgrid(
             torch.linspace(-1, 1, H), torch.linspace(-1, 1, W), indexing='ij')
         grid = torch.stack([x_grid + dx.squeeze() * 2 / W,
@@ -182,17 +206,19 @@ class ImageCorruptor:
         return result.squeeze(0).clamp(0, 1)
 
     def _corrupt_pixelate(self, img, sev):
-        # Downscale then upscale
+        # Downscale then upscale - increasing pixelation
         from torchvision.transforms.functional import resize
         h, w = img.shape[1:]
-        factor = max(0.1, 1.0 - sev * 0.15)  # sev=5 → 0.25
+        factors = [0.6, 0.5, 0.4, 0.3, 0.2]
+        factor = factors[min(sev - 1, 4)]
         nh, nw = max(8, int(h * factor)), max(8, int(w * factor))
         small = resize(img.unsqueeze(0), [nh, nw])
         return resize(small, [h, w]).squeeze(0).clamp(0, 1)
 
     def _corrupt_jpeg_compression(self, img, sev):
-        # Simulate JPEG artifacts via quantization
-        quality = max(5, 55 - sev * 10)  # sev=5 → quality=5
+        # JPEG-like quantization with decreasing quality
+        qualities = [55, 35, 20, 10, 5]
+        quality = qualities[min(sev - 1, 4)]
         n_levels = max(2, quality // 5)
         step = 1.0 / n_levels
         quantized = torch.round(img / step) * step
