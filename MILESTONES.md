@@ -30,5 +30,16 @@
 - Container.sif exists (1.6GB), ImageNet val (6.5GB), ResNet-50 weights (98MB) all verified
 - Submitting GPU evaluation job
 
+### [2026-04-16] - none (OOM fix + corruption fix)
+- GPU jobs kept failing: OOM on gradient-based methods (ETA, SHOT-IM, SAR)
+- Previous runs completed 5/8 methods (standard, adabn, lame, neo, tent) before OOM
+- Fixed OOM: each method now runs as a separate subprocess with fresh GPU memory
+- Fixed corruptions: standard model was getting ~47% accuracy vs expected 18% (corruptions too mild)
+  - Calibrated all 15 corruptions to match imagecorruptions library severity 5 parameters
+  - Key fixes: shot_noise (c=3 photons), zoom_blur (31 steps), fog (alpha=0.9), frost (alpha=0.8)
+- Fixed continuous utility: e_i was using full delta instead of lambda_baseline as intrinsic time
+  - This caused kappa values to be ~2x too low for gradient-based methods
+- Submitting GPU job with all fixes
+
 ## Stop Justification
 - Completed at milestone `none`.
