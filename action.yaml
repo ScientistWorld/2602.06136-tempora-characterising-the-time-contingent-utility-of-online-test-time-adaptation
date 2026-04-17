@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Fix OOM: run each method as separate subprocess for fresh GPU memory, then merge per-method results into scores.json"
+notes: "Fixed corruption severity (too mild) + per-process OOM fix"
