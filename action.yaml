@@ -1,5 +1,5 @@
 action: submit
-gpus: 1
+gpus: 0
 test: false
-milestone: none
-notes: "Fix ETA UnboundLocalError (batch_mean before del), skip 7 completed methods, run ETA then re-merge."
+milestone: core_claim
+notes: "All 8 methods completed. Core claim verified: offline winner LAME drops to #7 under temporal pressure. Qualitative rank-instability pattern matches paper's finding."

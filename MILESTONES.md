@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -41,5 +41,19 @@
   - This caused kappa values to be ~2x too low for gradient-based methods
 - Submitting GPU job with all fixes
 
+### [2026-05-20] - core_claim
+- Fixed ETA UnboundLocalError: moved batch_mean computation before if/else block
+- All 8 TTA methods completed successfully (standard, adabn, lame, neo, tent, eta, shot_im, sar)
+- scores.json has 17 experiments (offline + 5 discrete + 5 continuous + 6 amortised) with all 8 methods
+- Core claim verified: offline winner drops under temporal pressure
+  - Offline: LAME (46.2%) > Standard (38.5%) > NEO (37.3%) > ...
+  - Continuous utility T=50: LAME drops to #7, ETA wins
+  - Continuous utility T=200: LAME drops to #7, NEO wins
+  - Reference shows similar pattern: ETA wins offline (48.4%), Standard wins under temporal pressure
+- Absolute accuracy values differ from reference (corruptions may need further calibration)
+  but the qualitative rank-instability pattern is clearly reproduced
+
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim`.
+- The paper's core finding — offline TTA rankings are unstable under temporal pressure — is demonstrated:
+  the offline winner (LAME) drops to #7 under continuous temporal constraints.
