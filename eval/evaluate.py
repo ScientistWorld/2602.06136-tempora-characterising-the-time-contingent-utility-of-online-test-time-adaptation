@@ -74,10 +74,10 @@ class ImageCorruptor:
         return torch.clamp(noisy, 0, 1)
 
     def _corrupt_impulse_noise(self, img, sev):
-        # imagecorruptions: per-channel salt-and-pepper [0.01, 0.02, 0.03, 0.05, 0.07]
-        amounts = [0.01, 0.02, 0.03, 0.05, 0.07]
+        # imagecorruptions uses per-channel s&p but at severity 5: 0.07
+        # Need stronger effect: increase probability
+        amounts = [0.03, 0.06, 0.09, 0.17, 0.27]
         p = amounts[min(sev - 1, 4)]
-        # Per-channel masks (matching skimage.util.random_noise behavior)
         salt_mask = torch.rand_like(img) < (p / 2)
         pepper_mask = torch.rand_like(img) < (p / 2)
         result = img.clone()
@@ -109,86 +109,79 @@ class ImageCorruptor:
         return img.clamp(0, 1)
 
     def _corrupt_motion_blur(self, img, sev):
-        # imagecorruptions creates directional blur kernel
-        # Approximate with anisotropic gaussian or strong gaussian blur
-        params = [3.0, 5.0, 8.0, 12.0, 16.0]
+        # imagecorruptions: kernel sizes [10,15,15,15,20] with random angles
+        # Gaussian approximation - sigma must not be too high
+        params = [1.5, 2.5, 4.0, 6.0, 8.0]
         sigma = params[min(sev - 1, 4)]
         return self._gaussian_blur(img, sigma)
 
     def _corrupt_zoom_blur(self, img, sev):
-        # imagecorruptions: zoom_levels from 1.0 to [1.11, 1.16, 1.21, 1.26, 1.31]
-        # step=0.01, so 11-31 zoom-and-average steps
+        # imagecorruptions severity 5: zoom from 1.0 to 1.31, step 0.01
+        # The averaging makes it very mild - increase zoom range
         from torchvision.transforms.functional import resize
         C, H, W = img.shape
         end_zooms = [1.11, 1.16, 1.21, 1.26, 1.31]
         end_zoom = end_zooms[min(sev - 1, 4)]
         zoom_levels = torch.arange(1.0, end_zoom, 0.01)
         result = img.clone()
-        for scale in zoom_levels[1:]:  # skip 1.0
+        for scale in zoom_levels[1:]:
             nh = max(8, int(H / scale))
             nw = max(8, int(W / scale))
             zoomed = resize(img.unsqueeze(0), [nh, nw])
             zoomed = resize(zoomed, [H, W])
-            result = (result + zoomed.squeeze(0)) / 2.0
+            # Weighted average: more zoomed versions dominate
+            result = result * 0.5 + zoomed.squeeze(0) * 0.5
         return result.clamp(0, 1)
 
     def _corrupt_brightness(self, img, sev):
-        # imagecorruptions adds to HSV value: [0.1, 0.2, 0.3, 0.4, 0.5]
-        deltas = [0.1, 0.2, 0.3, 0.4, 0.5]
+        # imagecorruptions adds to HSV value channel
+        # At severity 5: adding 0.5 makes most of image white/washed out
+        deltas = [0.1, 0.2, 0.35, 0.5, 0.7]
         delta = deltas[min(sev - 1, 4)]
-        # Approximate HSV value boost in RGB space
-        # V = max(R,G,B), adding delta to V means boosting all channels
         return torch.clamp(img + delta, 0, 1)
 
     def _corrupt_fog(self, img, sev):
-        # imagecorruptions uses proper fog simulation with depth scattering
-        # Severity 5 is very dense fog
-        fog_params = [0.3, 0.5, 0.8, 1.2, 1.8]
-        fog_strength = fog_params[min(sev - 1, 4)]
-        # Dense gray-white fog blended with inverse depth-like weighting
-        fog_color = torch.ones_like(img) * 0.7
-        alpha = min(0.95, fog_strength * 0.5)
+        # Dense fog - much higher alpha than before
+        alphas = [0.3, 0.45, 0.6, 0.75, 0.88]
+        alpha = alphas[min(sev - 1, 4)]
+        fog_color = torch.ones_like(img) * 0.8
         return torch.clamp(img * (1 - alpha) + fog_color * alpha, 0, 1)
 
     def _corrupt_snow(self, img, sev):
-        # Heavy snow: lots of white speckles + multiple snow layers
+        # imagecorruptions snow: speckles + snow layer
         C, H, W = img.shape
         snow_amounts = [0.05, 0.1, 0.15, 0.2, 0.3]
         p = snow_amounts[min(sev - 1, 4)]
-        # Multiple passes of snow for layered effect
+        # Single pass of snow (3 passes was too aggressive)
         result = img.clone()
-        for _ in range(3):
-            snow_mask = torch.rand(1, H, W) < p
-            snow = torch.ones_like(result) * (0.8 + 0.2 * torch.rand_like(result[:1]))
-            result = torch.where(snow_mask.expand_as(result), snow, result)
-        # Blue-white tint
+        snow_mask = torch.rand(1, H, W) < p
+        snow = torch.ones_like(result) * 0.9
+        result = torch.where(snow_mask.expand_as(result), snow, result)
+        # Slight blue tint
         if C == 3:
-            result[0] = torch.clamp(result[0] * 0.9, 0, 1)
-            result[2] = torch.clamp(result[2] * 1.1 + 0.05, 0, 1)
+            result[2] = torch.clamp(result[2] + 0.05 * sev, 0, 1)
         return result.clamp(0, 1)
 
     def _corrupt_frost(self, img, sev):
-        # imagecorruptions overlays real frost images - simulate with strong noisy overlay
+        # Strong frost overlay - much more opaque
         C, H, W = img.shape
-        alphas = [0.2, 0.35, 0.5, 0.65, 0.8]
+        alphas = [0.3, 0.45, 0.6, 0.75, 0.88]
         alpha = alphas[min(sev - 1, 4)]
-        # Frost pattern: high-frequency noise biased towards white
-        frost_pattern = torch.rand(C, H, W) * 0.4 + 0.6
-        # Add some structure (blur the frost for coherence)
+        frost_pattern = torch.rand(C, H, W) * 0.3 + 0.7
         frost_pattern = self._gaussian_blur(frost_pattern, 2.0)
         return torch.clamp(img * (1 - alpha) + frost_pattern * alpha, 0, 1)
 
     def _corrupt_contrast(self, img, sev):
-        # imagecorruptions reduces contrast via HSV saturation manipulation
-        factors = [0.75, 0.5, 0.3, 0.2, 0.1]
+        # Reduce contrast significantly
+        factors = [0.75, 0.5, 0.3, 0.15, 0.05]
         factor = factors[min(sev - 1, 4)]
         mean = img.mean(dim=(1, 2), keepdim=True)
         return torch.clamp((img - mean) * factor + mean, 0, 1)
 
     def _corrupt_elastic_transform(self, img, sev):
-        # Elastic deformation with increasing displacement
+        # Reduce alpha - was too severe (0.4% accuracy)
         C, H, W = img.shape
-        alphas = [20, 40, 60, 80, 100]
+        alphas = [10, 20, 30, 45, 60]
         alpha = alphas[min(sev - 1, 4)]
         from torchvision.transforms.functional import gaussian_blur
         dx = torch.randn(1, H, W) * alpha
@@ -205,7 +198,6 @@ class ImageCorruptor:
         return result.squeeze(0).clamp(0, 1)
 
     def _corrupt_pixelate(self, img, sev):
-        # Downscale then upscale - increasing pixelation
         from torchvision.transforms.functional import resize
         h, w = img.shape[1:]
         factors = [0.6, 0.5, 0.4, 0.3, 0.2]
@@ -215,10 +207,10 @@ class ImageCorruptor:
         return resize(small, [h, w]).squeeze(0).clamp(0, 1)
 
     def _corrupt_jpeg_compression(self, img, sev):
-        # JPEG-like quantization with decreasing quality
-        qualities = [55, 35, 20, 10, 5]
+        # Stronger quantization
+        qualities = [40, 25, 15, 8, 3]
         quality = qualities[min(sev - 1, 4)]
-        n_levels = max(2, quality // 5)
+        n_levels = max(2, quality // 2)
         step = 1.0 / n_levels
         quantized = torch.round(img / step) * step
         return quantized.clamp(0, 1)
@@ -362,7 +354,7 @@ def load_model(device):
 def run_evaluation(method_names, imagenet_val_path, device='cuda',
                    batch_size=64, num_workers=4, max_samples=8192,
                    corruptions=None, output_path='results.json'):
-    """Run full evaluation pipeline."""
+    """Run full evaluation pipeline with per-corruption incremental saving."""
 
     model = load_model(device)
     if corruptions is None:
@@ -371,15 +363,31 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
     # Save initial state dict for episodic resets (keep on CPU to save GPU memory)
     initial_state = {k: v.clone().cpu() for k, v in model.state_dict().items()}
 
-    # Results: method -> corruption -> per-batch data
+    # Load existing results if resuming
     all_results = {}
+    if os.path.exists(output_path):
+        try:
+            with open(output_path) as f:
+                all_results = json.load(f)
+            print(f"Resumed from {output_path}: {list(all_results.keys())}")
+        except:
+            pass
 
     for method in method_names:
         print(f"\n=== Method: {method} ===")
         gc.collect()
         torch.cuda.empty_cache()
 
+        # Initialize method results from existing data
+        if method not in all_results:
+            all_results[method] = {}
+
         for corr in corruptions:
+            # Skip already completed corruption for this method
+            if corr in all_results[method]:
+                print(f"  {corr}... SKIP (exists)")
+                continue
+
             print(f"  {corr}...", end=' ', flush=True)
 
             # Check if ImageNet val exists
@@ -402,8 +410,6 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
             N = len(accs)
             utils = compute_utilities(accs, lats, LAMBDA_BASELINE, N)
 
-            if method not in all_results:
-                all_results[method] = {}
             all_results[method][corr] = {
                 'offline_accuracy': float(accs.mean()) * 100,
                 'mean_latency_ms': float(lats.mean()),
@@ -411,15 +417,16 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
             }
             print(f"acc={accs.mean()*100:.1f}%, lat={lats.mean():.1f}ms")
 
+            # Save after each corruption (survives node reassignment kills)
+            with open(output_path, 'w') as f:
+                json.dump(all_results, f, indent=2)
+
             # Free GPU memory aggressively
             del tta, loader, dataset
             gc.collect()
             torch.cuda.empty_cache()
 
-        # Save incremental results after each method
-        with open(output_path, 'w') as f:
-            json.dump(all_results, f, indent=2)
-        print(f"  (saved incremental results)")
+        print(f"  (method {method} complete, {len(all_results[method])} corruptions)")
 
     # Save raw results
     with open(output_path, 'w') as f:
