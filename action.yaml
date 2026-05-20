@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Fresh submission: per-process GPU isolation + fixed corruption severity + fixed continuous utility decomposition. All 8 methods."
+notes: "Resubmit after node reassignment kill. Fixed impulse_noise per-channel masks. Per-process isolation for all 8 methods."
