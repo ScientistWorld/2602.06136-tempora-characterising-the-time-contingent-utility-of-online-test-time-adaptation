@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Fix ETA OOM - will skip 7 completed methods, only run ETA then re-merge."
+notes: "Fix ETA UnboundLocalError (batch_mean before del), skip 7 completed methods, run ETA then re-merge."

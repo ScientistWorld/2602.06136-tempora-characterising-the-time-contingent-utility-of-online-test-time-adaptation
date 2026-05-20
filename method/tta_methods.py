@@ -389,6 +389,10 @@ class ETAModel:
         logits = self.model(batch)
         probs = F.softmax(logits, dim=1)
 
+        # Save detached batch mean before any potential deletion
+        with torch.no_grad():
+            batch_mean = probs.detach().mean(dim=0)
+
         # Use detached probs for filtering (avoid holding computation graph)
         with torch.no_grad():
             entropy = -(probs * torch.log(probs + 1e-8)).sum(dim=1)
@@ -412,9 +416,7 @@ class ETAModel:
             # Free computation graph when no valid samples
             del logits, probs
 
-        # Update probability moving mean (detached)
-        with torch.no_grad():
-            batch_mean = probs.detach().mean(dim=0)
+        # Update probability moving mean
         if self.prob_mean is None:
             self.prob_mean = batch_mean
         else:
