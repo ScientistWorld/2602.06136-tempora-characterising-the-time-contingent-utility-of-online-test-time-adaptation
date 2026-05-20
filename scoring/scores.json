@@ -1,1 +1,466 @@
-{}
+{
+  "experiments": {
+    "offline_accuracy": {
+      "description": "Offline accuracy (no temporal constraints)",
+      "weight": 0.15,
+      "primary_metric": "mean_accuracy",
+      "metrics": {
+        "mean_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        }
+      },
+      "results": {
+        "standard": {
+          "mean_accuracy": 42.12
+        }
+      }
+    },
+    "discrete_utility_100": {
+      "description": "Discrete utility at rho=100%",
+      "weight": 0.0,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_discrete": 41.48,
+          "alpha": 94.58,
+          "a_served": 41.59
+        }
+      }
+    },
+    "discrete_utility_70": {
+      "description": "Discrete utility at rho=70%",
+      "weight": 0.0,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_discrete": 41.57,
+          "alpha": 96.25,
+          "a_served": 41.72
+        }
+      }
+    },
+    "discrete_utility_50": {
+      "description": "Discrete utility at rho=50%",
+      "weight": 0.0,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_discrete": 41.86,
+          "alpha": 97.4,
+          "a_served": 42.12
+        }
+      }
+    },
+    "discrete_utility_35": {
+      "description": "Discrete utility at rho=35%",
+      "weight": 0.0,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_discrete": 41.94,
+          "alpha": 98.23,
+          "a_served": 42.12
+        }
+      }
+    },
+    "discrete_utility_25": {
+      "description": "Discrete utility at rho=25%",
+      "weight": 0.0,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_discrete": 41.97,
+          "alpha": 98.75,
+          "a_served": 42.09
+        }
+      }
+    },
+    "continuous_utility_T50": {
+      "description": "Continuous utility at T=50ms",
+      "weight": 0.0,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_continuous": 42.11,
+          "a": 42.12,
+          "kappa": 0.999
+        }
+      }
+    },
+    "continuous_utility_T100": {
+      "description": "Continuous utility at T=100ms",
+      "weight": 0.0,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_continuous": 42.11,
+          "a": 42.12,
+          "kappa": 0.999
+        }
+      }
+    },
+    "continuous_utility_T200": {
+      "description": "Continuous utility at T=200ms",
+      "weight": 0.0,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_continuous": 42.11,
+          "a": 42.12,
+          "kappa": 0.999
+        }
+      }
+    },
+    "continuous_utility_T400": {
+      "description": "Continuous utility at T=400ms",
+      "weight": 0.0,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_continuous": 42.11,
+          "a": 42.12,
+          "kappa": 0.9991
+        }
+      }
+    },
+    "continuous_utility_T1000": {
+      "description": "Continuous utility at T=1000ms",
+      "weight": 0.0,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_continuous": 42.11,
+          "a": 42.12,
+          "kappa": 0.9993
+        }
+      }
+    },
+    "amortised_utility_B1": {
+      "description": "Amortised utility at B=1s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 0.9344,
+          "a_adapt": 41.46,
+          "a_frozen": 42.13
+        }
+      }
+    },
+    "amortised_utility_B2": {
+      "description": "Amortised utility at B=2s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 0.9344,
+          "a_adapt": 41.46,
+          "a_frozen": 42.13
+        }
+      }
+    },
+    "amortised_utility_B4": {
+      "description": "Amortised utility at B=4s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 1.0,
+          "a_adapt": 42.12,
+          "a_frozen": 42.12
+        }
+      }
+    },
+    "amortised_utility_B8": {
+      "description": "Amortised utility at B=8s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 1.0,
+          "a_adapt": 42.12,
+          "a_frozen": 42.12
+        }
+      }
+    },
+    "amortised_utility_B16": {
+      "description": "Amortised utility at B=16s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 1.0,
+          "a_adapt": 42.12,
+          "a_frozen": 42.12
+        }
+      }
+    },
+    "amortised_utility_B32": {
+      "description": "Amortised utility at B=32s",
+      "weight": 0.0,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0
+        }
+      },
+      "results": {
+        "standard": {
+          "U_amortised": 42.12,
+          "beta": 1.0,
+          "a_adapt": 42.12,
+          "a_frozen": 42.12
+        }
+      }
+    }
+  }
+}
