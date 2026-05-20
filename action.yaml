@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Resubmit after node reassignment kill. Fixed impulse_noise per-channel masks. Per-process isolation for all 8 methods."
+notes: "Fix corruption severity round 2 + per-corruption incremental saving + resume support. Cleared stale results."
