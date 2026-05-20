@@ -389,19 +389,18 @@ class ETAModel:
         logits = self.model(batch)
         probs = F.softmax(logits, dim=1)
 
-        # Reliability filter: exclude high-entropy samples
-        entropy = -(probs * torch.log(probs + 1e-8)).sum(dim=1)
-        reliability_mask = entropy < self.entropy_thresh
+        # Use detached probs for filtering (avoid holding computation graph)
+        with torch.no_grad():
+            entropy = -(probs * torch.log(probs + 1e-8)).sum(dim=1)
+            reliability_mask = entropy < self.entropy_thresh
 
-        # Redundancy filter: exclude samples similar to moving mean
-        if self.prob_mean is None:
-            redundancy_mask = torch.ones(batch.shape[0], device=batch.device, dtype=torch.bool)
-        else:
-            similarity = torch.sum(probs * self.prob_mean, dim=1)
-            redundancy_mask = similarity < self.redundancy_thresh
+            if self.prob_mean is None:
+                redundancy_mask = torch.ones(batch.shape[0], device=batch.device, dtype=torch.bool)
+            else:
+                similarity = torch.sum(probs * self.prob_mean, dim=1)
+                redundancy_mask = similarity < self.redundancy_thresh
 
-        # Combined filter
-        valid_mask = reliability_mask & redundancy_mask
+            valid_mask = reliability_mask & redundancy_mask
 
         # Compute loss only on valid samples
         if valid_mask.sum() > 0:
@@ -409,9 +408,13 @@ class ETAModel:
             valid_entropy = -(valid_probs * torch.log(valid_probs + 1e-8)).sum(dim=1).mean()
             valid_entropy.backward()
             self.optimizer.step()
+        else:
+            # Free computation graph when no valid samples
+            del logits, probs
 
-        # Update probability moving mean
-        batch_mean = probs.mean(dim=0)
+        # Update probability moving mean (detached)
+        with torch.no_grad():
+            batch_mean = probs.detach().mean(dim=0)
         if self.prob_mean is None:
             self.prob_mean = batch_mean
         else:
@@ -420,7 +423,8 @@ class ETAModel:
         self.model.eval()
 
     def predict(self, batch):
-        return self.model(batch)
+        with torch.no_grad():
+            return self.model(batch)
 
     def reset(self):
         self.prob_mean = None
@@ -430,9 +434,6 @@ class ETAModel:
 # ============================================================
 # SHOT-IM (Liang et al., 2020)
 # ============================================================
-# "Do we really need to access the source data? Source hypothesis transfer..."
-# Minimizes entropy while maximizing prediction diversity (info-max).
-# Updates the entire feature extractor.
 
 class SHOTIMModel:
     """
