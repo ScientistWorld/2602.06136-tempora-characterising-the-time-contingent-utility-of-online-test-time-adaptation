@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Submit with fixed corruptions + per-process isolation + continuous utility fix. Previous stale job d4c3237f was cancelled."
+notes: "Fresh submission: per-process GPU isolation + fixed corruption severity + fixed continuous utility decomposition. All 8 methods."
