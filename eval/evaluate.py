@@ -74,16 +74,15 @@ class ImageCorruptor:
         return torch.clamp(noisy, 0, 1)
 
     def _corrupt_impulse_noise(self, img, sev):
-        # imagecorruptions: salt-and-pepper amounts [0.01, 0.02, 0.03, 0.05, 0.07]
+        # imagecorruptions: per-channel salt-and-pepper [0.01, 0.02, 0.03, 0.05, 0.07]
         amounts = [0.01, 0.02, 0.03, 0.05, 0.07]
         p = amounts[min(sev - 1, 4)]
-        # Per-pixel salt and pepper
-        C, H, W = img.shape
-        salt_mask = torch.rand(1, H, W) < (p / 2)
-        pepper_mask = torch.rand(1, H, W) < (p / 2)
+        # Per-channel masks (matching skimage.util.random_noise behavior)
+        salt_mask = torch.rand_like(img) < (p / 2)
+        pepper_mask = torch.rand_like(img) < (p / 2)
         result = img.clone()
-        result = torch.where(salt_mask.expand_as(result), torch.ones_like(result), result)
-        result = torch.where(pepper_mask.expand_as(result), torch.zeros_like(result), result)
+        result = torch.where(salt_mask, torch.ones_like(result), result)
+        result = torch.where(pepper_mask, torch.zeros_like(result), result)
         return result.clamp(0, 1)
 
     def _corrupt_defocus_blur(self, img, sev):
