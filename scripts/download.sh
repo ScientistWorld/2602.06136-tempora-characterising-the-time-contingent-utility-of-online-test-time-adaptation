@@ -6,9 +6,7 @@
 #
 # The paper uses ImageNet validation images. The official ImageNet archive is
 # access-controlled, so this portable script fetches the public Imagenette
-# validation split as a documented ImageFolder-compatible substitute. On this
-# benchmark node, data/downloads/imagenet may be an ignored symlink to the
-# available ImageNet validation cache; fresh clones can still run end-to-end.
+# validation split as a documented ImageFolder-compatible substitute.
 
 set -euo pipefail
 
