@@ -5,14 +5,14 @@
 # and writes scoring/scores.json.
 #
 # Usage:
-#   ./evaluate.sh                              # evaluate from results/results.json
+#   ./evaluate.sh                              # evaluate from results/results_paper_latency.json
 #   ./evaluate.sh results.json                 # evaluate from specific results file
 #   ./evaluate.sh results.json scoring/scores.json  # output to specific path
 
 set -e
 cd /home/user
 
-RESULTS_FILE="${1:-results/results.json}"
+RESULTS_FILE="${1:-results/results_paper_latency.json}"
 OUTPUT_FILE="${2:-scoring/scores.json}"
 
 if [ ! -f "$RESULTS_FILE" ]; then

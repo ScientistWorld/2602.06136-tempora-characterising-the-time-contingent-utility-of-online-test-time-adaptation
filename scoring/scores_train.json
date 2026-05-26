@@ -31,6 +31,9 @@
       "results": {
         "eta": {
           "mean_accuracy": 41.56
+        },
+        "standard": {
+          "mean_accuracy": 41.09
         }
       }
     },
@@ -60,6 +63,11 @@
           "U_discrete": 18.53,
           "alpha": 43.75,
           "a_served": 42.35
+        },
+        "standard": {
+          "U_discrete": 41.09,
+          "alpha": 100.0,
+          "a_served": 41.09
         }
       }
     },
@@ -82,13 +90,25 @@
           "higher_is_better": true,
           "coefficient": 0.2,
           "description": "Mean responsiveness decay factor on the train corruption slice."
+        },
+        "alignment": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Normalized alignment between per-batch accuracy and responsiveness."
         }
       },
       "results": {
         "eta": {
           "U_continuous": 7.0,
           "a": 41.56,
-          "kappa": 0.172
+          "kappa": 0.172,
+          "alignment": 0.96
+        },
+        "standard": {
+          "U_continuous": 41.09,
+          "a": 41.09,
+          "kappa": 1.0,
+          "alignment": 1.0
         }
       }
     }

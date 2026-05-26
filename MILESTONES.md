@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -35,5 +35,10 @@
 - The B=1s amortised setting became nontrivial for ETA (`beta=0.5312`); on this scaled public run ETA still won amortised utility because its frozen suffix accuracy was high, so this is documented as an additional setting rather than a reproduced secondary amortisation claim.
 - After validation rejected non-comparable Standard and amortised paper-keyed scores, narrowed `scores.json` to paper-consistent ETA measurements and kept the scaled comparison details in raw artifacts and `PROGRESS.md`.
 
+### [2026-05-26 21:35] - core_claim
+- Audit found `scores.json` must publish the baseline comparison directly, not only ETA, for the Tempora rank-instability claim to be visible.
+- Re-enabled Standard alongside ETA in public scoring, added the continuous alignment metric from Table 4, and changed `scripts/run.sh` to run an actual AdaBN expansion job before scoring.
+- Downgraded the current milestone to `core_claim` pending the submitted Standard/AdaBN/ETA comparison job.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped; submitting an AdaBN expansion job to strengthen the public comparison.

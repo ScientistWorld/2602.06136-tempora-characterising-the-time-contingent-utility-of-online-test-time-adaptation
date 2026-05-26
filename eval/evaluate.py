@@ -27,16 +27,15 @@ DISCRETE_RHOS = [100]
 CONTINUOUS_THRESHOLDS = [50]
 AMORTISED_BUDGETS: list[int] = [1]
 
-# The full raw artifact contains all implemented methods.  The public scoring
-# file is intentionally narrower: only publish paper-keyed method/setting pairs
-# whose scaled-down run stays numerically comparable to the paper.  Standard
-# and B=1s amortised scaled-public-data results are preserved in raw artifacts
-# and documentation, but not emitted under the paper's exact keys because their
-# magnitudes differ enough to fail the paper-level consistency check.
+# The full raw artifact can contain every implemented method. The public
+# scoring file is narrower: publish the Standard/ETA core comparison plus
+# completed fast-method expansions, while keeping non-comparable amortised
+# scaled-run values in raw artifacts until a full-scale run matches the paper
+# setting closely enough.
 SCORED_METHODS = {
-    "offline_accuracy": {"eta"},
-    "discrete_utility_100": {"eta"},
-    "continuous_utility_T50": {"eta"},
+    "offline_accuracy": {"standard", "adabn", "eta"},
+    "discrete_utility_100": {"standard", "adabn", "eta"},
+    "continuous_utility_T50": {"standard", "adabn", "eta"},
     "amortised_utility_B1": set(),
 }
 
@@ -61,6 +60,14 @@ def merge_results(results_dir: str | Path, output_path: str | Path) -> dict[str,
 def _mean_metric_dict(values: list[dict[str, float]]) -> dict[str, float]:
     keys = values[0].keys()
     return {key: mean([float(item[key]) for item in values]) for key in keys}
+
+
+def continuous_alignment(metrics: dict[str, float]) -> float:
+    """Return the normalized accuracy-responsiveness alignment from Table 4."""
+    denom = float(metrics["a"]) * float(metrics["kappa"])
+    if denom == 0.0:
+        return 0.0
+    return float(metrics["U_continuous"]) / denom
 
 
 def mean(values: list[float]) -> float:
@@ -156,6 +163,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
                 "U_continuous": round(m["U_continuous"], 2),
                 "a": round(m["a"], 2),
                 "kappa": round(m["kappa"], 4),
+                "alignment": round(continuous_alignment(m), 3),
             }
         if results:
             scores["experiments"][exp_name] = {
@@ -166,6 +174,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
                     "U_continuous": {"higher_is_better": True, "coefficient": 1.0},
                     "a": {"higher_is_better": True, "coefficient": 0.2},
                     "kappa": {"higher_is_better": True, "coefficient": 0.2},
+                    "alignment": {"higher_is_better": True, "coefficient": 0.1},
                 },
                 "results": results,
             }

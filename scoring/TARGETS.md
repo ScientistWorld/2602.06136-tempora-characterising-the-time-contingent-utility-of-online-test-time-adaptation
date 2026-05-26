@@ -1,5 +1,12 @@
 # Evaluation Targets
 
+The scored targets in the current scaled public-data run are the experiments
+emitted by `scoring/scores.json`: offline accuracy, hard-deadline discrete
+utility, and tight-threshold continuous utility. Amortised utility is computed
+in raw artifacts for diagnostics, but is not a scored target for this scaled
+run because the public fallback data does not reproduce the paper's B=1s
+ordering.
+
 ## Primary: discrete_utility
 Discrete utility captures accuracy-time trade-off for asynchronous streams with hard deadlines.
 
@@ -27,7 +34,7 @@ Temporal utility must be reported alongside offline accuracy.
 - **Metric**: discrete availability (`alpha`) and continuous responsiveness (`kappa`)
 - **Constraint**: A method cannot be considered better solely by improving offline accuracy if its temporal utility drops under deployment pressure
 
-## Raw diagnostic: amortised_utility
+## Non-scored raw diagnostic: amortised_utility
 Amortised utility is implemented and written in the raw method artifacts, but
 the current scaled public-data run is not published under the paper-keyed
 `scores.json` entry because its magnitude is not comparable to the paper's

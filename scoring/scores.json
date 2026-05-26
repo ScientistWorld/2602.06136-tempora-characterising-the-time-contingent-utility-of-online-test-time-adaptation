@@ -13,6 +13,9 @@
       "results": {
         "eta": {
           "mean_accuracy": 43.31
+        },
+        "standard": {
+          "mean_accuracy": 39.08
         }
       }
     },
@@ -39,6 +42,11 @@
           "U_discrete": 19.13,
           "alpha": 43.75,
           "a_served": 43.74
+        },
+        "standard": {
+          "U_discrete": 39.08,
+          "alpha": 100.0,
+          "a_served": 39.08
         }
       }
     },
@@ -58,13 +66,24 @@
         "kappa": {
           "higher_is_better": true,
           "coefficient": 0.2
+        },
+        "alignment": {
+          "higher_is_better": true,
+          "coefficient": 0.1
         }
       },
       "results": {
         "eta": {
           "U_continuous": 7.28,
           "a": 43.31,
-          "kappa": 0.172
+          "kappa": 0.172,
+          "alignment": 0.977
+        },
+        "standard": {
+          "U_continuous": 39.08,
+          "a": 39.08,
+          "kappa": 1.0,
+          "alignment": 1.0
         }
       }
     }

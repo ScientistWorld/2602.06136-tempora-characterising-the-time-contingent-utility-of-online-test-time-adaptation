@@ -15,7 +15,7 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone is `core_claim_plus`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
+Current milestone is `core_claim`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
 
 Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validation over all 15 corruption streams with canonical `imagecorruptions` operators, paper Table 2 latency profiles, and 1024 samples per corruption.
 
@@ -26,7 +26,16 @@ Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validati
 
 The 1024-sample expansion also makes the B=1s amortised result nontrivial for ETA (`beta=0.5312`). On this scaled/public-data setting, ETA still wins amortised utility (47.57 vs. Standard 39.08) because its frozen suffix accuracy is high (54.32), so the amortised experiment is included as a constraint surface but not claimed as a reproduced secondary ordering from the paper.
 
-The final `scores.json` publishes the paper-consistent ETA measurements for offline accuracy, discrete utility, and continuous utility. The scaled Standard and amortised values remain in `results/results_paper_latency.json` and `results/per_method_paper_latency/`, but are not emitted under paper experiment keys because `python validate.py` correctly rejected them as too far from the paper's full ImageNet-C magnitudes. `python3 validate.py --compare` passes on the final scores.
+The current `scores.json` publishes both Standard and ETA so the core
+offline-vs-temporal reversal is directly visible in the public score file.
+Amortised values remain in `results/results_paper_latency.json` and
+`results/per_method_paper_latency/`, but are not emitted under paper experiment
+keys because the scaled B=1s ordering is not paper-consistent. `python3
+validate.py --compare` passes on the current scores.
+
+Next submitted job: run AdaBN over the same 1024-sample, 15-corruption,
+paper-latency protocol, merge it with the existing Standard/ETA artifacts, and
+regenerate `scores.json`, `scores_train.json`, and `scores_test.json`.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.

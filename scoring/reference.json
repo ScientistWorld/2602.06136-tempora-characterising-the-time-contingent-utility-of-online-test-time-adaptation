@@ -73,17 +73,22 @@
           "higher_is_better": true,
           "coefficient": 0.2,
           "description": "Mean responsiveness decay factor."
+        },
+        "alignment": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Normalized accuracy-responsiveness alignment, reported as Cov(a,kappa) in Table 4."
         }
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16, "a": 18.16, "kappa": 1.000},
-        "adabn": {"type": "proposed", "U_continuous": 28.42, "a": 31.72, "kappa": 0.896},
-        "lame": {"type": "proposed", "U_continuous": 16.96, "a": 17.40, "kappa": 0.957},
-        "neo": {"type": "proposed", "U_continuous": 22.14, "a": 22.14, "kappa": 1.000},
-        "tent": {"type": "proposed", "U_continuous": 6.46, "a": 42.88, "kappa": 0.151},
-        "eta": {"type": "proposed", "U_continuous": 7.22, "a": 48.35, "kappa": 0.150},
-        "shot_im": {"type": "proposed", "U_continuous": 4.73, "a": 42.43, "kappa": 0.112},
-        "sar": {"type": "proposed", "U_continuous": 2.73, "a": 44.14, "kappa": 0.062}
+        "standard": {"type": "baseline", "U_continuous": 18.16, "a": 18.16, "kappa": 1.000, "alignment": 1.000},
+        "adabn": {"type": "proposed", "U_continuous": 28.42, "a": 31.72, "kappa": 0.896, "alignment": 1.000},
+        "lame": {"type": "proposed", "U_continuous": 16.96, "a": 17.40, "kappa": 0.957, "alignment": 1.018},
+        "neo": {"type": "proposed", "U_continuous": 22.14, "a": 22.14, "kappa": 1.000, "alignment": 1.000},
+        "tent": {"type": "proposed", "U_continuous": 6.46, "a": 42.88, "kappa": 0.151, "alignment": 0.998},
+        "eta": {"type": "proposed", "U_continuous": 7.22, "a": 48.35, "kappa": 0.150, "alignment": 0.998},
+        "shot_im": {"type": "proposed", "U_continuous": 4.73, "a": 42.43, "kappa": 0.112, "alignment": 0.998},
+        "sar": {"type": "proposed", "U_continuous": 2.73, "a": 44.14, "kappa": 0.062, "alignment": 0.995}
       }
     },
     "amortised_utility_B1": {

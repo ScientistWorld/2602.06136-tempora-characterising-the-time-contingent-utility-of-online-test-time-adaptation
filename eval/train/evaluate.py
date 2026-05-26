@@ -87,6 +87,11 @@ EXPERIMENTS: dict[str, dict[str, Any]] = {
                 "coefficient": 0.2,
                 "description": "Mean responsiveness decay factor on the train corruption slice.",
             },
+            "alignment": {
+                "higher_is_better": True,
+                "coefficient": 0.1,
+                "description": "Normalized alignment between per-batch accuracy and responsiveness.",
+            },
         },
     },
     "amortised_utility_B1": {
@@ -133,6 +138,13 @@ def mean(values: list[float]) -> float:
 
 def round_metric(name: str, value: float) -> float:
     return round(value, 4 if name == "kappa" else 2)
+
+
+def continuous_alignment(metrics: dict[str, float]) -> float:
+    denom = float(metrics["a"]) * float(metrics["kappa"])
+    if denom == 0.0:
+        return 0.0
+    return float(metrics["U_continuous"]) / denom
 
 
 def method_names(raw_results: dict[str, Any]) -> list[str]:
@@ -185,6 +197,9 @@ def aggregate_utility(corr_items: list[dict[str, Any]], utility_key: str, metric
             raise SystemExit(f"Raw result is missing utility '{utility_key}'")
         utility = utilities[utility_key]
         for metric in metrics:
+            if metric == "alignment":
+                values[metric].append(continuous_alignment(utility))
+                continue
             values[metric].append(float(utility[metric]))
     return {metric: round_metric(metric, mean(metric_values)) for metric, metric_values in values.items()}
 

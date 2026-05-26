@@ -21,7 +21,9 @@ when their offline accuracy is high.
 
 Measures interactive utility with a tight 50 ms response threshold. Predictions
 are discounted continuously as latency exceeds the threshold, capturing the
-trade-off between prediction quality and responsiveness.
+trade-off between prediction quality and responsiveness. The auxiliary
+alignment value reports whether accuracy and responsiveness interact
+independently across batches.
 
 ## amortised_utility_B1 Raw Diagnostic
 
