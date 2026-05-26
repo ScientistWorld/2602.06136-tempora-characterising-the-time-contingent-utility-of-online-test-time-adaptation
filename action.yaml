@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 1
+test: false
 milestone: core_claim_plus
-notes: "Final verification passed after publishing the scaled baseline as standard_scaled; gym is usable for the reproduced offline-vs-temporal rank reversal."
+notes: "Run the prepared AdaBN expansion over all 15 corruptions at 1024 samples/corruption with paper latency profiles, then regenerate public/train/test scores."

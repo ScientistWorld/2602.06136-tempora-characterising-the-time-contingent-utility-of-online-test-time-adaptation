@@ -63,6 +63,9 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 **scores.json at that time:** still reflected stale artifacts from job `865a664c-19e`; it was later overwritten by the forced normalized-timing rerun.
 
 ## Remaining
+- Run the prepared AdaBN expansion on the same 1024-sample, all-corruption,
+  paper-latency setting so the public score file includes one fast adaptive
+  TTA method in addition to Standard and ETA.
 - Replace the on-the-fly ImageNet-C generation with precomputed official ImageNet-C if storage and download access allow; current job uses canonical operators over available ImageNet-style validation images.
 - Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim_plus`.
 - Expand public scoring beyond Standard and ETA for higher milestones.

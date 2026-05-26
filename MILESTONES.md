@@ -49,5 +49,9 @@
 - Fixed final validator consistency errors by publishing the scaled Standard artifact as `standard_scaled` and adding a documented local-anchor row to `reference.json`.
 - Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python3 validate.py --compare` now passes.
 
+### [2026-05-26 21:35] - core_claim_plus
+- Rechecked the final public score contract; `python3 validate.py --compare` passes, and `eval/` remains method-independent.
+- Existing artifacts cover Standard and ETA; submitting the prepared AdaBN expansion so the public score file can include a fast adaptive method from the paper's Table 3/4 comparison.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Current milestone is `core_claim_plus`; continuing with an AdaBN expansion job before final stop.
