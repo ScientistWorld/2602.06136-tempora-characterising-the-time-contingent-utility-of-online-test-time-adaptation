@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Visible train-slice scorer for Tempora raw artifacts.
+
+This file intentionally does not import from ``eval/test`` or ``method``.  It
+only reads the method-produced raw results artifact and aggregates a fixed,
+documented subset of ImageNet-C corruptions into score JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+SLICE_NAME = "train"
+SPLIT_SEED = 260206136
+CORRUPTIONS = [
+    "gaussian_noise",
+    "impulse_noise",
+    "defocus_blur",
+    "zoom_blur",
+    "snow",
+    "brightness",
+    "contrast",
+    "pixelate",
+]
+
+EXPERIMENTS: dict[str, dict[str, Any]] = {
+    "offline_accuracy": {
+        "description": "Train split: offline accuracy averaged over the visible ImageNet-C corruptions.",
+        "weight": 0.25,
+        "primary_metric": "mean_accuracy",
+        "metrics": {
+            "mean_accuracy": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Mean top-1 accuracy on the train corruption slice with no temporal penalty.",
+            }
+        },
+    },
+    "discrete_utility_100": {
+        "description": "Train split: discrete utility at rho=100%, averaged over visible corruptions.",
+        "weight": 0.25,
+        "primary_metric": "U_discrete",
+        "utility_key": "discrete_rho100",
+        "metrics": {
+            "U_discrete": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Accuracy-time utility under a fully saturated hard-deadline stream.",
+            },
+            "alpha": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Percentage of train-slice batches served before their deadlines.",
+            },
+            "a_served": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean accuracy on served train-slice batches.",
+            },
+        },
+    },
+    "continuous_utility_T50": {
+        "description": "Train split: continuous utility at T=50 ms, averaged over visible corruptions.",
+        "weight": 0.25,
+        "primary_metric": "U_continuous",
+        "utility_key": "continuous_T50",
+        "metrics": {
+            "U_continuous": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Accuracy discounted by response delay under the tight interactive threshold.",
+            },
+            "a": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean train-slice accuracy before responsiveness discounting.",
+            },
+            "kappa": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean responsiveness decay factor on the train corruption slice.",
+            },
+        },
+    },
+}
+
+
+def load_json(path: str | Path) -> dict[str, Any]:
+    with open(path) as f:
+        return json.load(f)
+
+
+def mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("cannot average an empty list")
+    return sum(values) / len(values)
+
+
+def round_metric(name: str, value: float) -> float:
+    return round(value, 4 if name == "kappa" else 2)
+
+
+def method_names(raw_results: dict[str, Any]) -> list[str]:
+    return sorted(name for name, data in raw_results.items() if isinstance(data, dict))
+
+
+def selected_corruption_data(method: str, data: dict[str, Any]) -> list[dict[str, Any]]:
+    missing = [corr for corr in CORRUPTIONS if corr not in data]
+    if missing:
+        joined = ", ".join(missing)
+        raise SystemExit(f"Method '{method}' is missing train corruptions: {joined}")
+    return [data[corr] for corr in CORRUPTIONS]
+
+
+def aggregate_offline(corr_items: list[dict[str, Any]]) -> dict[str, float]:
+    values = [float(item["offline_accuracy"]) for item in corr_items]
+    return {"mean_accuracy": round_metric("mean_accuracy", mean(values))}
+
+
+def aggregate_utility(corr_items: list[dict[str, Any]], utility_key: str, metrics: list[str]) -> dict[str, float]:
+    values: dict[str, list[float]] = {metric: [] for metric in metrics}
+    for item in corr_items:
+        utilities = item.get("utilities", {})
+        if utility_key not in utilities:
+            raise SystemExit(f"Raw result is missing utility '{utility_key}'")
+        utility = utilities[utility_key]
+        for metric in metrics:
+            values[metric].append(float(utility[metric]))
+    return {metric: round_metric(metric, mean(metric_values)) for metric, metric_values in values.items()}
+
+
+def build_scores(raw_results: dict[str, Any], results_file: str | Path) -> dict[str, Any]:
+    names = method_names(raw_results)
+    if not names:
+        raise SystemExit("No method entries found in raw results")
+
+    scores: dict[str, Any] = {
+        "slice": SLICE_NAME,
+        "source_results": str(results_file),
+        "split": {
+            "style": "stratified held-out corruption split",
+            "seed": SPLIT_SEED,
+            "corruptions": CORRUPTIONS,
+        },
+        "experiments": {},
+    }
+
+    for exp_name, exp_cfg in EXPERIMENTS.items():
+        exp_results: dict[str, dict[str, float]] = {}
+        metric_names = list(exp_cfg["metrics"].keys())
+        for method in names:
+            corr_items = selected_corruption_data(method, raw_results[method])
+            if exp_name == "offline_accuracy":
+                exp_results[method] = aggregate_offline(corr_items)
+            else:
+                exp_results[method] = aggregate_utility(corr_items, exp_cfg["utility_key"], metric_names)
+
+        scores["experiments"][exp_name] = {
+            "description": exp_cfg["description"],
+            "weight": exp_cfg["weight"],
+            "primary_metric": exp_cfg["primary_metric"],
+            "metrics": exp_cfg["metrics"],
+            "results": exp_results,
+        }
+
+    return scores
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("results_file", nargs="?", default="results/results.json")
+    parser.add_argument("output_file", nargs="?", default="scoring/scores_train.json")
+    args = parser.parse_args()
+
+    raw_results = load_json(args.results_file)
+    scores = build_scores(raw_results, args.results_file)
+    Path(args.output_file).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.output_file, "w") as f:
+        json.dump(scores, f, indent=2)
+    print(f"Wrote train scores for {len(method_names(raw_results))} methods to {args.output_file}")
+
+
+if __name__ == "__main__":
+    main()

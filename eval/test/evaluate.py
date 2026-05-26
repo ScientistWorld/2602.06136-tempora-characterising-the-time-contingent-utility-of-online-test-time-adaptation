@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Held-out test-slice scorer for Tempora raw artifacts.
+
+This file intentionally does not import from ``eval/train`` or ``method``.
+When ``scoring/scores_train.json`` exists, it scores exactly the method entries
+that appeared in the train slice so the train/test comparison has matching
+method keys.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+
+SLICE_NAME = "test"
+SPLIT_SEED = 260206136
+TRAIN_SCORES_ENV = "TRAIN_SCORES_FILE"
+DEFAULT_TRAIN_SCORES = "scoring/scores_train.json"
+CORRUPTIONS = [
+    "shot_noise",
+    "glass_blur",
+    "motion_blur",
+    "frost",
+    "fog",
+    "elastic_transform",
+    "jpeg_compression",
+]
+
+EXPERIMENTS: dict[str, dict[str, Any]] = {
+    "offline_accuracy": {
+        "description": "Test split: offline accuracy averaged over held-out ImageNet-C corruptions.",
+        "weight": 0.25,
+        "primary_metric": "mean_accuracy",
+        "metrics": {
+            "mean_accuracy": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Mean top-1 accuracy on the held-out corruption slice with no temporal penalty.",
+            }
+        },
+    },
+    "discrete_utility_100": {
+        "description": "Test split: discrete utility at rho=100%, averaged over held-out corruptions.",
+        "weight": 0.25,
+        "primary_metric": "U_discrete",
+        "utility_key": "discrete_rho100",
+        "metrics": {
+            "U_discrete": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Accuracy-time utility under a fully saturated hard-deadline stream.",
+            },
+            "alpha": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Percentage of held-out batches served before their deadlines.",
+            },
+            "a_served": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean accuracy on served held-out batches.",
+            },
+        },
+    },
+    "continuous_utility_T50": {
+        "description": "Test split: continuous utility at T=50 ms, averaged over held-out corruptions.",
+        "weight": 0.25,
+        "primary_metric": "U_continuous",
+        "utility_key": "continuous_T50",
+        "metrics": {
+            "U_continuous": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Accuracy discounted by response delay under the tight interactive threshold.",
+            },
+            "a": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean held-out accuracy before responsiveness discounting.",
+            },
+            "kappa": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean responsiveness decay factor on the held-out corruption slice.",
+            },
+        },
+    },
+}
+
+
+def load_json(path: str | Path) -> dict[str, Any]:
+    with open(path) as f:
+        return json.load(f)
+
+
+def mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("cannot average an empty list")
+    return sum(values) / len(values)
+
+
+def round_metric(name: str, value: float) -> float:
+    return round(value, 4 if name == "kappa" else 2)
+
+
+def all_raw_method_names(raw_results: dict[str, Any]) -> list[str]:
+    return sorted(name for name, data in raw_results.items() if isinstance(data, dict))
+
+
+def methods_from_train_scores(train_scores_file: str | Path, raw_results: dict[str, Any]) -> dict[str, list[str]]:
+    path = Path(train_scores_file)
+    if not path.exists():
+        names = all_raw_method_names(raw_results)
+        return {exp_name: names for exp_name in EXPERIMENTS}
+
+    train_scores = load_json(path)
+    experiments = train_scores.get("experiments", {})
+    methods_by_experiment: dict[str, list[str]] = {}
+    for exp_name in EXPERIMENTS:
+        if exp_name not in experiments:
+            continue
+        results = experiments[exp_name].get("results", {})
+        methods_by_experiment[exp_name] = sorted(results.keys())
+
+    if not methods_by_experiment:
+        raise SystemExit(f"No train score method entries found in {train_scores_file}")
+    return methods_by_experiment
+
+
+def selected_corruption_data(method: str, data: dict[str, Any]) -> list[dict[str, Any]]:
+    missing = [corr for corr in CORRUPTIONS if corr not in data]
+    if missing:
+        joined = ", ".join(missing)
+        raise SystemExit(f"Method '{method}' is missing test corruptions: {joined}")
+    return [data[corr] for corr in CORRUPTIONS]
+
+
+def aggregate_offline(corr_items: list[dict[str, Any]]) -> dict[str, float]:
+    values = [float(item["offline_accuracy"]) for item in corr_items]
+    return {"mean_accuracy": round_metric("mean_accuracy", mean(values))}
+
+
+def aggregate_utility(corr_items: list[dict[str, Any]], utility_key: str, metrics: list[str]) -> dict[str, float]:
+    values: dict[str, list[float]] = {metric: [] for metric in metrics}
+    for item in corr_items:
+        utilities = item.get("utilities", {})
+        if utility_key not in utilities:
+            raise SystemExit(f"Raw result is missing utility '{utility_key}'")
+        utility = utilities[utility_key]
+        for metric in metrics:
+            values[metric].append(float(utility[metric]))
+    return {metric: round_metric(metric, mean(metric_values)) for metric, metric_values in values.items()}
+
+
+def build_scores(raw_results: dict[str, Any], results_file: str | Path, train_scores_file: str | Path) -> dict[str, Any]:
+    methods_by_experiment = methods_from_train_scores(train_scores_file, raw_results)
+    if not methods_by_experiment:
+        raise SystemExit("No method entries available to score")
+
+    scores: dict[str, Any] = {
+        "slice": SLICE_NAME,
+        "source_results": str(results_file),
+        "train_scores_file": str(train_scores_file),
+        "split": {
+            "style": "stratified held-out corruption split",
+            "seed": SPLIT_SEED,
+            "corruptions": CORRUPTIONS,
+        },
+        "experiments": {},
+    }
+
+    for exp_name, exp_cfg in EXPERIMENTS.items():
+        names = methods_by_experiment.get(exp_name)
+        if names is None:
+            continue
+
+        exp_results: dict[str, dict[str, float]] = {}
+        metric_names = list(exp_cfg["metrics"].keys())
+        for method in names:
+            if method not in raw_results:
+                raise SystemExit(f"Train-scored method '{method}' is missing from raw results")
+            corr_items = selected_corruption_data(method, raw_results[method])
+            if exp_name == "offline_accuracy":
+                exp_results[method] = aggregate_offline(corr_items)
+            else:
+                exp_results[method] = aggregate_utility(corr_items, exp_cfg["utility_key"], metric_names)
+
+        scores["experiments"][exp_name] = {
+            "description": exp_cfg["description"],
+            "weight": exp_cfg["weight"],
+            "primary_metric": exp_cfg["primary_metric"],
+            "metrics": exp_cfg["metrics"],
+            "results": exp_results,
+        }
+
+    return scores
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("results_file", nargs="?", default="results/results.json")
+    parser.add_argument("output_file", nargs="?", default="scoring/scores_test.json")
+    args = parser.parse_args()
+
+    train_scores_file = os.environ.get(TRAIN_SCORES_ENV, DEFAULT_TRAIN_SCORES)
+    raw_results = load_json(args.results_file)
+    scores = build_scores(raw_results, args.results_file, train_scores_file)
+    Path(args.output_file).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.output_file, "w") as f:
+        json.dump(scores, f, indent=2)
+    scored = sorted({method for exp in scores["experiments"].values() for method in exp["results"]})
+    print(f"Wrote test scores for {len(scored)} methods to {args.output_file}")
+
+
+if __name__ == "__main__":
+    main()
