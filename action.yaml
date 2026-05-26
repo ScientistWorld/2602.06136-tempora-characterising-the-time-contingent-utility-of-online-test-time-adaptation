@@ -1,4 +1,5 @@
 action: done
 gpus: 0
 test: false
-notes: "Stratified held-out corruption split; 22 train metric values and 22 test metric values across eta and standard; primary train/test gaps are moderate (eta +0.59 to +4.77, standard -4.32), with no nulls, saturation, or byte-identical slice results."
+milestone: core_claim_plus
+notes: "Core Tempora claim is reproduced: ETA beats Standard offline on the 1024-sample all-corruption run (43.31 vs 39.08), but Standard beats ETA under tight discrete (39.08 vs 19.13) and continuous (39.08 vs 7.28) utility. Train/test split scores are populated with 22 metric values per slice and no nulls or byte-identical collapse."
