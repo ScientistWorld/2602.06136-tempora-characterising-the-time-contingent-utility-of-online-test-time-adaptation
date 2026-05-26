@@ -3,8 +3,8 @@
 #
 # Usage:
 #   ./evaluate_test.sh
-#   ./evaluate_test.sh results.json
-#   ./evaluate_test.sh results.json scoring/scores_test.json
+#   ./evaluate_test.sh results/results_paper_latency.json
+#   ./evaluate_test.sh results/results_paper_latency.json scoring/scores_test.json
 #
 # If scoring/scores_train.json exists, the test evaluator scores the same
 # method entries that appeared in that train score file. Override with
@@ -13,7 +13,7 @@
 set -e
 cd /home/user
 
-RESULTS_FILE="${1:-results/results.json}"
+RESULTS_FILE="${1:-${RESULTS_FILE:-results/results_paper_latency.json}}"
 OUTPUT_FILE="${2:-scoring/scores_test.json}"
 
 if [ ! -f "$RESULTS_FILE" ]; then

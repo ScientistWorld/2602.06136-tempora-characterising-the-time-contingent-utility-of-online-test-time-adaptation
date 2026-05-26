@@ -86,6 +86,34 @@ EXPERIMENTS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    "amortised_utility_B1": {
+        "description": "Train split: amortised utility with a 1 second overhead budget, averaged over visible corruptions.",
+        "weight": 0.25,
+        "primary_metric": "U_amortised",
+        "utility_key": "amortised_B1",
+        "metrics": {
+            "U_amortised": {
+                "higher_is_better": True,
+                "coefficient": 1.0,
+                "description": "Accuracy-time utility after a fixed cumulative adaptation-overhead budget.",
+            },
+            "beta": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Fraction of train-slice batches adapted before the overhead budget is exhausted.",
+            },
+            "a_adapt": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean train-slice accuracy before the adaptation budget cutoff.",
+            },
+            "a_frozen": {
+                "higher_is_better": True,
+                "coefficient": 0.2,
+                "description": "Mean train-slice accuracy after the adapted model state is frozen.",
+            },
+        },
+    },
 }
 
 

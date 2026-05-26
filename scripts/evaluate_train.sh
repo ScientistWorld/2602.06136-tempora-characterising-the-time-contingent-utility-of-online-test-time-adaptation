@@ -3,13 +3,13 @@
 #
 # Usage:
 #   ./evaluate_train.sh
-#   ./evaluate_train.sh results.json
-#   ./evaluate_train.sh results.json scoring/scores_train.json
+#   ./evaluate_train.sh results/results_paper_latency.json
+#   ./evaluate_train.sh results/results_paper_latency.json scoring/scores_train.json
 
 set -e
 cd /home/user
 
-RESULTS_FILE="${1:-results/results.json}"
+RESULTS_FILE="${1:-${RESULTS_FILE:-results/results_paper_latency.json}}"
 OUTPUT_FILE="${2:-scoring/scores_train.json}"
 
 if [ ! -f "$RESULTS_FILE" ]; then
