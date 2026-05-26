@@ -10,13 +10,13 @@ cd /home/user
 export PYTHONPATH="/home/user:${PYTHONPATH}"
 
 # Run the main evaluation
-python3 eval/evaluate.py \
+python3 method/run_tempora.py \
     --method all \
     --corruption all \
     --batch_size 64 \
     --device cuda \
     --max_samples 8192 \
-    --output scoring/scores.json
+    --output results/results.json
 
 # Call evaluate.sh to ensure scoring/scores.json is in the right format
 bash scripts/evaluate.sh

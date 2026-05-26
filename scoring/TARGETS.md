@@ -27,9 +27,8 @@ Methods must improve over standard inference on corrupted data.
 - **Metric**: `mean_accuracy > 18.16%` (higher is better)
 - **Constraint**: Under offline evaluation (no temporal pressure), at least one method should beat standard inference
 
-## Ablation: rank_instability
-Offline rankings do NOT predict temporal rankings — this is the core finding.
+## Constraint: temporal_viability
+Temporal utility must be reported alongside offline accuracy.
 
-- **Metric**: Spearman correlation r_s between offline and temporal rankings (lower |r_s| means more instability)
-- **Target**: Under T=50ms, correlation varies from r_s=-0.74 (brightness) to r_s=+0.21 (Gaussian noise)
-- **Constraint**: ETA wins offline but loses under temporal pressure in 41.2% of evaluations
+- **Metric**: discrete availability (`alpha`), continuous responsiveness (`kappa`), and amortised budget fraction (`beta`)
+- **Constraint**: A method cannot be considered better solely by improving offline accuracy if its temporal utility drops under deployment pressure

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -41,7 +41,7 @@
   - This caused kappa values to be ~2x too low for gradient-based methods
 - Submitting GPU job with all fixes
 
-### [2026-05-20] - core_claim
+### [2026-05-20] - core_claim (superseded)
 - Fixed ETA UnboundLocalError: moved batch_mean computation before if/else block
 - All 8 TTA methods completed successfully (standard, adabn, lame, neo, tent, eta, shot_im, sar)
 - scores.json has 17 experiments (offline + 5 discrete + 5 continuous + 6 amortised) with all 8 methods
@@ -53,5 +53,11 @@
 - Absolute accuracy values differ from reference (corruptions may need further calibration)
   but the qualitative rank-instability pattern is clearly reproduced
 
+### [2026-05-26 17:35] - method_runs
+- Audited the existing implementation against the paper and found that the prior `core_claim` claim was too early.
+- Split method execution from evaluation: `method/run_tempora.py` runs TTA methods, while `eval/evaluate.py` only aggregates existing result artifacts.
+- Verified `scripts/evaluate.sh results/results.json tmp/scores.split.json` reproduces the existing `scoring/scores.json` byte-for-byte.
+- Remaining blockers for `core_claim`: faithful amortised freeze-at-budget behavior, measured continuous intrinsic/extrinsic timing, and more faithful ImageNet-C/method hyperparameter setup.
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Not stopped. Continuing from `method_runs`; submitting a smoke validation job for the refactored pipeline.

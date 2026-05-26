@@ -4,7 +4,7 @@
 - Implemented Tempora evaluation framework with 3 time-contingent utility metrics
 - Implemented all 8 TTA methods (Standard, AdaBN, LAME, NEO, Tent, ETA, SHOT-IM, SAR)
 - Implemented on-the-fly corruption generator for ImageNet-C from ImageNet val images
-- Implemented evaluation pipeline (eval/evaluate.py) with per-batch timing
+- Moved method execution into `method/run_tempora.py`; `eval/evaluate.py` now only scores existing artifacts and does not import from `method/`
 - Fixed torch installation: symlinked typing_extensions from uv cache to fix /usr/local corruption
 - Updated setup.sh to install packages to /home/user/local (GPFS) with symlinks
 - Updated all scripts (run.sh, evaluate.sh, reproduce.sh, download.sh)
@@ -30,7 +30,9 @@ NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LA
 **scores.json:** 17 experiments with 8 methods each, all complete.
 
 ## Remaining
-None — reproduction complete at `core_claim` milestone.
+- Re-run a smoke job after the method/eval separation change.
+- Improve fidelity before claiming beyond `method_runs`: amortised utility should freeze the actual method state after budget exhaustion, and continuous utility should measure intrinsic/extrinsic timing rather than infer it from one elapsed latency.
+- Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
 
 ## Issues
 - System Python has broken packages (/usr/local FUSE 64MB full, typing_extensions corrupted)
@@ -43,3 +45,4 @@ None — reproduction complete at `core_claim` milestone.
 - Using tensor-based corruptions (Gaussian noise, blur, etc.) for simplicity
 - Scaled down sample count (8192 per corruption vs full 50K) for computational tractability
 - LAME implementation uses explicit k-NN (may have different overhead than paper's optimized version)
+- Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.

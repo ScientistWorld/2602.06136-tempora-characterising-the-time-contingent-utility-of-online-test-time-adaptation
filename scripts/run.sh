@@ -21,22 +21,27 @@ python3 -c "import torch; print('torch:', torch.__version__); print('CUDA:', tor
 # Parameters
 BATCH_SIZE="${BATCH_SIZE:-32}"
 DEVICE="${DEVICE:-cuda}"
-MAX_SAMPLES="${MAX_SAMPLES:-2048}"
+MAX_SAMPLES="${MAX_SAMPLES:-128}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
-RESULTS_DIR="results/per_method"
+RESULTS_DIR="${RESULTS_DIR:-tmp/smoke_per_method}"
+RESULTS_FILE="${RESULTS_FILE:-tmp/smoke_results.json}"
+SCORES_FILE="${SCORES_FILE:-tmp/smoke_scores.json}"
+FORCE="${FORCE:-1}"
+METHODS="${METHODS:-standard adabn}"
 
 # Create output directories
-mkdir -p results/per_method scoring
+mkdir -p "$RESULTS_DIR" "$(dirname "$RESULTS_FILE")" "$(dirname "$SCORES_FILE")"
 
 echo "=== Tempora Evaluation (per-method process isolation) ==="
 echo "Batch size: $BATCH_SIZE"
 echo "Device: $DEVICE"
 echo "Max samples: $MAX_SAMPLES"
+echo "Methods: $METHODS"
+echo "Results dir: $RESULTS_DIR"
 
 # Run each method as a SEPARATE process to guarantee fresh GPU memory.
 # This prevents OOM from gradient-based methods (ETA, SHOT-IM, SAR)
 # that leak GPU memory via computation graphs and optimizer states.
-METHODS="standard adabn lame neo tent eta shot_im sar"
 FAILED=""
 COMPLETED=""
 
@@ -46,17 +51,17 @@ for METHOD in $METHODS; do
     echo "Starting method: $METHOD"
     echo "=========================================="
 
-    METHOD_OUT="results/per_method/${METHOD}.json"
+    METHOD_OUT="${RESULTS_DIR}/${METHOD}.json"
 
     # Skip if already completed
-    if [ -f "$METHOD_OUT" ]; then
+    if [ "$FORCE" != "1" ] && [ -f "$METHOD_OUT" ]; then
         echo "Skipping $METHOD - results already exist at $METHOD_OUT"
         COMPLETED="$COMPLETED $METHOD"
         continue
     fi
 
     # Run as separate process - each gets completely fresh GPU memory
-    if python3 eval/evaluate.py \
+    if python3 method/run_tempora.py \
         --method "$METHOD" \
         --corruption all \
         --batch_size "$BATCH_SIZE" \
@@ -80,17 +85,17 @@ echo "Completed:$COMPLETED"
 echo "Failed:$FAILED"
 
 # Merge all per-method results into final scores.json
-python3 eval/evaluate.py --merge_only results/per_method --output results/results.json
+python3 eval/evaluate.py --merge-only "$RESULTS_DIR" "$RESULTS_FILE" "$SCORES_FILE"
 
 echo "=== Done ==="
-ls -la results/per_method/
+ls -la "$RESULTS_DIR"
 
 # Show scores summary
-if [ -f scoring/scores.json ]; then
-    echo "Scores at scoring/scores.json"
+if [ -f "$SCORES_FILE" ]; then
+    echo "Scores at $SCORES_FILE"
     python3 -c "
 import json
-with open('scoring/scores.json') as f:
+with open('$SCORES_FILE') as f:
     scores = json.load(f)
 print(f'Experiments: {len(scores[\"experiments\"])}')
 for exp, data in scores['experiments'].items():
