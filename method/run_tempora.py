@@ -293,6 +293,7 @@ class ImageCorruptor:
                 arr = arr.clip(0, 255).astype(np.uint8)
                 out = self._imagenet_c_corrupt(
                     arr, corruption_name=corruption_type, severity=self.severity)
+                out = np.asarray(out).copy()
                 out = torch.from_numpy(out).permute(2, 0, 1).float() / 255.0
                 corrupted.append(out)
             return torch.stack(corrupted, dim=0).to(img_tensor.device)

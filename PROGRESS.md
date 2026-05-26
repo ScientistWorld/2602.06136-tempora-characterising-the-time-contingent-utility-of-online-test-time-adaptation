@@ -15,24 +15,16 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone remains `method_runs` while the paper-latency core run is being retried. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
+Current milestone is `core_claim`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
 
-Job `8051e5c7-30a` started the intended Standard-vs-ETA paper-latency validation, but both methods failed at `glass_blur` after four corruption streams. The failure was not algorithmic: `imagecorruptions` calls the pre-0.20 scikit-image `gaussian(..., multichannel=True)` API, while the container has a newer scikit-image using `channel_axis`. The partial four-corruption scores support the expected offline-vs-temporal reversal, but they are not a valid milestone artifact because 11/15 corruption streams were never evaluated.
-
-I fixed that compatibility issue in `method/run_tempora.py` by translating the old `multichannel` argument to `channel_axis` before `imagecorruptions` binds its corruption functions. I also changed `scripts/run.sh` so a method failure produces a nonzero job exit after preserving partial diagnostic artifacts. `scoring/scores.json` has been restored from the latest completed full raw artifact (`results/results_corrected.json`) rather than the failed partial paper-latency run.
-
-Job `1ce25e8b-cdf` confirmed the `glass_blur` fix and progressed through nine corruption streams, but then failed at `fog` because `imagecorruptions` references the removed NumPy 2 alias `np.float_`. I added a NumPy 2 compatibility shim at the same dependency boundary before importing `imagecorruptions`. The failed partial paper-latency artifacts were again treated as diagnostics only; `scoring/scores.json` was restored from the last completed full artifact.
-
-The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json`.
-
-Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
+Job `372b6a1c-b71` completed the Standard-vs-ETA paper-latency validation over all 15 corruption streams with canonical `imagecorruptions` operators and paper Table 2 latency profiles.
 
 **Core claim reproduced:** the offline winner in the validated core comparison is not the temporal-utility winner.
-- Offline accuracy: ETA (39.69%) > Standard (38.57%).
-- Discrete utility at rho=100%: Standard (25.31) > ETA (9.90).
-- Continuous utility at T=50ms: Standard (11.83) > ETA (3.86).
+- Offline accuracy: ETA (40.85%) > Standard (36.65%).
+- Discrete utility at rho=100%: Standard (36.65) > ETA (18.39), with ETA serving only 43.75% of arriving batches.
+- Continuous utility at T=50ms: Standard (36.65) > ETA (7.69), with ETA's mean timeliness factor `kappa=0.1953`.
 
-`python3 validate.py --compare` passes. The raw artifacts still contain all eight implemented methods; public scoring is currently narrowed to Standard and ETA while the corrected paper-latency run is pending.
+`python3 validate.py --compare` passes. The B=1s amortised result is included but not counted as the main core evidence at this scale because 512 samples per corruption produce only 16 batches, so both Standard and ETA have `beta=1.0`. The next submitted job increases the default sample count to 1024 per corruption to make the amortised budget constraint nontrivial while keeping the same Standard-vs-ETA comparison.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
@@ -56,7 +48,7 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 **scores.json at that time:** still reflected stale artifacts from job `865a664c-19e`; it was later overwritten by the forced normalized-timing rerun.
 
 ## Remaining
-- Analyze the retried paper-latency run and claim `core_claim` only if the fresh all-corruption scores support the offline-vs-temporal ranking shift.
+- Analyze the 1024-sample expansion run and claim `core_claim_plus` if the fresh all-corruption scores preserve the offline-vs-temporal ranking shift while making the amortised budget constraint nontrivial.
 - Replace the on-the-fly ImageNet-C generation with precomputed official ImageNet-C if storage and download access allow; current job uses canonical operators over available ImageNet-style validation images.
 - Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
 - Expand public scoring beyond Standard and ETA after the core claim is stable.
@@ -72,7 +64,7 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Fresh clones fetch Imagenette validation images as a public, verified fallback substitute because official ImageNet validation data is access-controlled; this node can use the ignored `data/downloads/imagenet` symlink to the shared ImageNet validation cache.
 - The Imagenette fallback covers only 10 ImageNet classes, so it is a portability fallback rather than a numerically comparable replacement for the paper's full ImageNet-C evaluation.
 - Reproduction jobs install and use `imagecorruptions`; tensor-based corruptions remain only as a fallback if that dependency is unavailable.
-- Scaled down sample count (8192 per corruption vs full 50K) for computational tractability
+- Scaled down sample count (512 per corruption for the core run; 1024 per corruption for the submitted expansion; full paper uses 50K validation images per corruption) for computational tractability
 - LAME implementation uses explicit k-NN (may have different overhead than paper's optimized version)
 - Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.

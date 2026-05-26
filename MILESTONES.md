@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -24,5 +24,10 @@
 - Added a NumPy 2 compatibility shim before importing `imagecorruptions` and restored `scoring/scores.json` from the latest completed full artifact.
 - Kept the milestone at `method_runs`; resubmitting the all-corruption paper-latency core validation.
 
+### [2026-05-26 20:14] - core_claim
+- Reviewed job `372b6a1c-b71`: Standard and ETA completed all 15 corruption streams with paper latency profiles.
+- Reproduced the central Tempora claim: ETA improves offline accuracy over Standard, but Standard wins under discrete and continuous time-contingent utility.
+- Submitting a 1024-sample expansion run to make the B=1s amortised budget constraint nontrivial.
+
 ## Stop Justification
-- Not stopped. A fresh core validation job is being submitted.
+- Not stopped. A core-claim expansion job is being submitted.

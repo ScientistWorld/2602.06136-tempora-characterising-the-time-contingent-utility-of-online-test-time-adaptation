@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Rerun Standard-vs-ETA paper-latency core validation after adding NumPy 2 compatibility for imagecorruptions fog; require all methods to finish cleanly."
+milestone: core_claim
+notes: "Expand Standard-vs-ETA paper-latency validation to 1024 samples per corruption so the B=1s amortised utility budget is nontrivial."

@@ -21,7 +21,7 @@ python3 -c "import torch; print('torch:', torch.__version__); print('CUDA:', tor
 # Parameters
 BATCH_SIZE="${BATCH_SIZE:-32}"
 DEVICE="${DEVICE:-cuda}"
-MAX_SAMPLES="${MAX_SAMPLES:-512}"
+MAX_SAMPLES="${MAX_SAMPLES:-1024}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
 RESULTS_DIR="${RESULTS_DIR:-results/per_method_paper_latency}"
 RESULTS_FILE="${RESULTS_FILE:-results/results_paper_latency.json}"
