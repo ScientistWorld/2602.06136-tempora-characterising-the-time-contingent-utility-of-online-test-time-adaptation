@@ -53,5 +53,9 @@
 - Rechecked the final public score contract; `python3 validate.py --compare` passes, and `eval/` remains method-independent.
 - Existing artifacts cover Standard and ETA; submitting the prepared AdaBN expansion so the public score file can include a fast adaptive method from the paper's Table 3/4 comparison.
 
+### [2026-05-26 21:38] - core_claim_plus
+- Final verification confirmed `python3 validate.py --compare` passes, `eval/` is independent of `method/`, download URLs are accessible, and train/test score slices are consistently wired.
+- The pending AdaBN expansion is optional future coverage rather than a blocker for the current gym; the verified milestone remains `core_claim_plus`.
+
 ## Stop Justification
-- Current milestone is `core_claim_plus`; continuing with an AdaBN expansion job before final stop.
+- Current milestone is `core_claim_plus`; final verification found the workspace ready for gym use with the documented scaled-data and method-coverage limitations.

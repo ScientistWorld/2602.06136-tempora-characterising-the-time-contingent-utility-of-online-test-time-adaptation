@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Run the prepared AdaBN expansion over all 15 corruptions at 1024 samples/corruption with paper latency profiles, then regenerate public/train/test scores."
+notes: "Final verification passed: scoring, separation, downloads, and train/test artifacts are consistent; gym ready with documented scaled-data limitations."
