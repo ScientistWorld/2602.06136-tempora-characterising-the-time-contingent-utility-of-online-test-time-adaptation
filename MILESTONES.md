@@ -50,4 +50,4 @@
 - Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python3 validate.py --compare` now passes.
 
 ## Stop Justification
-- Final verification complete. The workspace is ready as a limited but usable gym for the reproduced core claim plus expanded ETA-vs-`standard_scaled` scoring; higher milestones require additional methods or full-scale data.
+- Completed at milestone `core_claim_plus`.
