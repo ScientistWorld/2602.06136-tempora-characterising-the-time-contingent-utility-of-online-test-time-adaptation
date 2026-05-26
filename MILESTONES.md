@@ -55,11 +55,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim`.
-- The paper's core finding — offline TTA rankings are unstable under temporal pressure — is clearly demonstrated in our results:
-  - Offline ranking: LAME (46.2%) > Standard (38.5%) > NEO (37.3%) > AdaBN (33.3%) > ETA (33.1%) > Tent (33.0%) > SHOT-IM (23.8%) > SAR (17.0%)
-  - Continuous utility T=50ms: Standard (38.4%) > NEO (37.3%) > ETA (33.1%) > AdaBN (30.8%) > LAME (22.5%) — LAME drops from #1 to #5
-  - Continuous utility T=200ms: Standard (38.5%) > NEO (37.3%) > LAME (41.1%) — LAME partially recovers but Standard/NEO still lead
-  - Discrete utility rho=100%: NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > LAME (31.1%) — LAME drops from #1 to #5
-- The qualitative pattern matches: the offline winner loses under tight temporal constraints because its high per-sample latency reduces availability/responsiveness.
-- Absolute accuracy values differ from reference (our corruptions are calibrated differently), but the rank-instability pattern — the paper's central claim — is reproduced.
-- Deviations: on-the-fly corruptions from ImageNet val (not pre-built ImageNet-C), 8192 samples per corruption (not full 50K), tensor-based corruption implementations.
