@@ -12,28 +12,28 @@
       },
       "results": {
         "adabn": {
-          "mean_accuracy": 36.69
+          "mean_accuracy": 36.6
         },
         "eta": {
-          "mean_accuracy": 39.19
+          "mean_accuracy": 39.69
         },
         "lame": {
-          "mean_accuracy": 45.94
+          "mean_accuracy": 45.91
         },
         "neo": {
-          "mean_accuracy": 34.39
+          "mean_accuracy": 34.61
         },
         "sar": {
-          "mean_accuracy": 30.4
+          "mean_accuracy": 30.56
         },
         "shot_im": {
-          "mean_accuracy": 36.52
+          "mean_accuracy": 36.69
         },
         "standard": {
-          "mean_accuracy": 38.61
+          "mean_accuracy": 38.57
         },
         "tent": {
-          "mean_accuracy": 39.44
+          "mean_accuracy": 39.65
         }
       }
     },
@@ -57,44 +57,44 @@
       },
       "results": {
         "adabn": {
-          "U_discrete": 36.0,
-          "alpha": 95.0,
-          "a_served": 36.78
+          "U_discrete": 8.02,
+          "alpha": 23.33,
+          "a_served": 33.21
         },
         "eta": {
-          "U_discrete": 38.36,
-          "alpha": 94.58,
-          "a_served": 40.11
+          "U_discrete": 9.9,
+          "alpha": 24.58,
+          "a_served": 37.23
         },
         "lame": {
-          "U_discrete": 45.3,
-          "alpha": 93.75,
-          "a_served": 45.3
+          "U_discrete": 8.71,
+          "alpha": 17.5,
+          "a_served": 48.09
         },
         "neo": {
-          "U_discrete": 34.19,
-          "alpha": 97.92,
-          "a_served": 34.36
+          "U_discrete": 9.13,
+          "alpha": 29.58,
+          "a_served": 29.21
         },
         "sar": {
-          "U_discrete": 27.73,
-          "alpha": 92.5,
-          "a_served": 30.62
+          "U_discrete": 5.25,
+          "alpha": 12.08,
+          "a_served": 41.98
         },
         "shot_im": {
-          "U_discrete": 35.92,
-          "alpha": 96.25,
-          "a_served": 36.8
+          "U_discrete": 4.58,
+          "alpha": 13.75,
+          "a_served": 31.22
         },
         "standard": {
-          "U_discrete": 38.01,
-          "alpha": 93.75,
-          "a_served": 38.01
+          "U_discrete": 25.31,
+          "alpha": 62.08,
+          "a_served": 38.51
         },
         "tent": {
-          "U_discrete": 38.29,
-          "alpha": 93.75,
-          "a_served": 38.29
+          "U_discrete": 4.0,
+          "alpha": 12.08,
+          "a_served": 31.98
         }
       }
     },
@@ -118,44 +118,44 @@
       },
       "results": {
         "adabn": {
-          "U_continuous": 36.69,
-          "a": 36.69,
-          "kappa": 0.9959
+          "U_continuous": 2.77,
+          "a": 36.6,
+          "kappa": 0.0762
         },
         "eta": {
-          "U_continuous": 39.16,
-          "a": 39.19,
-          "kappa": 0.992
+          "U_continuous": 3.86,
+          "a": 39.69,
+          "kappa": 0.0956
         },
         "lame": {
-          "U_continuous": 45.94,
-          "a": 45.94,
-          "kappa": 0.993
+          "U_continuous": 2.0,
+          "a": 45.91,
+          "kappa": 0.0434
         },
         "neo": {
-          "U_continuous": 34.39,
-          "a": 34.39,
-          "kappa": 0.996
+          "U_continuous": 3.52,
+          "a": 34.61,
+          "kappa": 0.1004
         },
         "sar": {
-          "U_continuous": 29.01,
-          "a": 30.4,
-          "kappa": 0.9605
+          "U_continuous": 1.21,
+          "a": 30.56,
+          "kappa": 0.0337
         },
         "shot_im": {
-          "U_continuous": 36.49,
-          "a": 36.52,
-          "kappa": 0.9922
+          "U_continuous": 2.01,
+          "a": 36.69,
+          "kappa": 0.0521
         },
         "standard": {
-          "U_continuous": 38.61,
-          "a": 38.61,
-          "kappa": 0.9958
+          "U_continuous": 11.83,
+          "a": 38.57,
+          "kappa": 0.3067
         },
         "tent": {
-          "U_continuous": 39.39,
-          "a": 39.44,
-          "kappa": 0.9885
+          "U_continuous": 2.1,
+          "a": 39.65,
+          "kappa": 0.051
         }
       }
     },
@@ -183,52 +183,52 @@
       },
       "results": {
         "adabn": {
-          "U_amortised": 36.69,
-          "beta": 1.0,
-          "a_adapt": 36.69,
-          "a_frozen": 36.69
+          "U_amortised": 40.14,
+          "beta": 0.4042,
+          "a_adapt": 37.7,
+          "a_frozen": 41.49
         },
         "eta": {
-          "U_amortised": 39.19,
-          "beta": 1.0,
-          "a_adapt": 39.19,
-          "a_frozen": 39.19
+          "U_amortised": 40.01,
+          "beta": 0.4917,
+          "a_adapt": 38.75,
+          "a_frozen": 40.84
         },
         "lame": {
-          "U_amortised": 45.91,
-          "beta": 0.9333,
-          "a_adapt": 45.3,
-          "a_frozen": 45.91
+          "U_amortised": 40.68,
+          "beta": 0.2292,
+          "a_adapt": 51.91,
+          "a_frozen": 36.97
         },
         "neo": {
-          "U_amortised": 34.39,
-          "beta": 1.0,
-          "a_adapt": 34.39,
-          "a_frozen": 34.39
+          "U_amortised": 34.49,
+          "beta": 0.6125,
+          "a_adapt": 31.22,
+          "a_frozen": 39.98
         },
         "sar": {
-          "U_amortised": 30.4,
-          "beta": 1.0,
-          "a_adapt": 30.4,
-          "a_frozen": 30.4
+          "U_amortised": 41.95,
+          "beta": 0.0583,
+          "a_adapt": 41.04,
+          "a_frozen": 41.98
         },
         "shot_im": {
-          "U_amortised": 36.52,
-          "beta": 1.0,
-          "a_adapt": 36.52,
-          "a_frozen": 36.52
+          "U_amortised": 41.59,
+          "beta": 0.175,
+          "a_adapt": 42.71,
+          "a_frozen": 41.19
         },
         "standard": {
-          "U_amortised": 38.66,
+          "U_amortised": 38.55,
           "beta": 0.9333,
-          "a_adapt": 38.01,
-          "a_frozen": 38.66
+          "a_adapt": 37.94,
+          "a_frozen": 38.55
         },
         "tent": {
-          "U_amortised": 38.83,
-          "beta": 0.9333,
-          "a_adapt": 38.29,
-          "a_frozen": 38.83
+          "U_amortised": 42.42,
+          "beta": 0.175,
+          "a_adapt": 43.82,
+          "a_frozen": 41.95
         }
       }
     }
