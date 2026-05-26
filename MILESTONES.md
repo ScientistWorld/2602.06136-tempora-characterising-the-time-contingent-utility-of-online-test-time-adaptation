@@ -58,4 +58,4 @@
 - The pending AdaBN expansion is optional future coverage rather than a blocker for the current gym; the verified milestone remains `core_claim_plus`.
 
 ## Stop Justification
-- Current milestone is `core_claim_plus`; final verification found the workspace ready for gym use with the documented scaled-data and method-coverage limitations.
+- Completed at milestone `core_claim_plus`.
