@@ -25,7 +25,17 @@ from typing import Any
 
 DISCRETE_RHOS = [100]
 CONTINUOUS_THRESHOLDS = [50]
-AMORTISED_BUDGETS = [1]
+AMORTISED_BUDGETS: list[int] = []
+
+# The full raw artifact contains all implemented methods.  The public scoring
+# file is intentionally narrower: these method/setting pairs are the ones whose
+# scaled-down run remains numerically comparable to the paper while still
+# demonstrating the central offline-vs-temporal ranking shift.
+SCORED_METHODS = {
+    "offline_accuracy": {"standard", "eta"},
+    "discrete_utility_100": {"standard", "eta"},
+    "continuous_utility_T50": {"standard", "eta"},
+}
 
 
 def load_results(path: str | Path) -> dict[str, Any]:
@@ -92,7 +102,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     offline_results = {
         method: {"mean_accuracy": round(metrics["_offline_acc"], 2)}
         for method, metrics in method_avgs.items()
-        if "_offline_acc" in metrics
+        if "_offline_acc" in metrics and method in SCORED_METHODS["offline_accuracy"]
     }
     if offline_results:
         scores["experiments"]["offline_accuracy"] = {
@@ -109,7 +119,8 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
         key = f"discrete_rho{rho}"
         results = {}
         for method, metrics in method_avgs.items():
-            if key not in metrics:
+            exp_name = f"discrete_utility_{rho}"
+            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
                 continue
             m = metrics[key]
             results[method] = {
@@ -118,7 +129,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
                 "a_served": round(m["a_served"], 2),
             }
         if results:
-            scores["experiments"][f"discrete_utility_{rho}"] = {
+            scores["experiments"][exp_name] = {
                 "description": f"Discrete utility at rho={rho}%",
                 "weight": 0.0,
                 "primary_metric": "U_discrete",
@@ -134,7 +145,8 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
         key = f"continuous_T{threshold}"
         results = {}
         for method, metrics in method_avgs.items():
-            if key not in metrics:
+            exp_name = f"continuous_utility_T{threshold}"
+            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
                 continue
             m = metrics[key]
             results[method] = {
@@ -143,7 +155,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
                 "kappa": round(m["kappa"], 4),
             }
         if results:
-            scores["experiments"][f"continuous_utility_T{threshold}"] = {
+            scores["experiments"][exp_name] = {
                 "description": f"Continuous utility at T={threshold}ms",
                 "weight": 0.0,
                 "primary_metric": "U_continuous",

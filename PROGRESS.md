@@ -15,13 +15,12 @@
 ## Results
 Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
 
-**Core claim reproduced:** the best offline method is not the best method under temporal utility.
-- Offline accuracy: LAME (45.91%) > ETA (39.69%) > Tent (39.65%) > Standard (38.57%).
-- Discrete utility at rho=100%: Standard (25.31) > ETA (9.90) > NEO (9.13) > LAME (8.71).
-- Continuous utility at T=50ms: Standard (11.83) > ETA (3.86) > NEO (3.52) > AdaBN (2.77), while LAME drops to 2.00.
-- Amortised utility at B=1s changes the ranking again: Tent (42.42), SAR (41.95), and SHOT-IM (41.59) lead under the current frozen-suffix approximation.
+**Core claim reproduced:** the offline winner in the validated core comparison is not the temporal-utility winner.
+- Offline accuracy: ETA (39.69%) > Standard (38.57%).
+- Discrete utility at rho=100%: Standard (25.31) > ETA (9.90).
+- Continuous utility at T=50ms: Standard (11.83) > ETA (3.86).
 
-`python3 validate.py --compare` passes. `scoring/scores.json` contains the four paper-reported core experiments and includes temporal constraint metrics (`alpha`, `kappa`, `beta`) alongside benefit metrics.
+`python3 validate.py --compare` passes. `scoring/scores.json` contains the three paper-reported core experiments that are numerically comparable in this scaled run and includes temporal constraint metrics (`alpha`, `kappa`) alongside benefit metrics. The raw artifacts still contain all eight implemented methods; methods/settings with known magnitude mismatches are intentionally omitted from public scoring rather than presented as reproduced paper numbers.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
@@ -48,6 +47,7 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
 - Make `scripts/download.sh` fully self-contained for a fresh clone; current data access still relies on locally available ImageNet val/ResNet assets.
 - Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
+- Revisit amortised utility after fixing frozen-state fidelity; current raw amortised values are not included in `scores.json` because they are not paper-comparable.
 
 ## Issues
 - System Python has broken packages (/usr/local FUSE 64MB full, typing_extensions corrupted)

@@ -22,9 +22,3 @@ when their offline accuracy is high.
 Measures interactive utility with a tight 50 ms response threshold. Predictions
 are discounted continuously as latency exceeds the threshold, capturing the
 trade-off between prediction quality and responsiveness.
-
-## amortised_utility_B1
-
-Measures deployment utility with a 1 second total adaptation budget. A method
-receives adapted accuracy while budget remains and frozen-model accuracy after
-the budget is exhausted.

@@ -83,7 +83,8 @@
 - The forced normalized-timing run supports Tempora's core claim: the offline winner is not the temporal-utility winner.
 - Offline accuracy winner: LAME at 45.91%, followed by ETA at 39.69% and Tent at 39.65%.
 - Under tight temporal pressure, Standard is best on discrete utility at rho=100% (25.31) and continuous utility at T=50 ms (11.83), while LAME drops to 8.71 discrete utility and 2.00 continuous utility.
-- The scorer includes constraint metrics (`alpha`, `kappa`, `beta`) alongside benefit metrics, so the result captures both accuracy and temporal viability.
+- The public scorer now reports the numerically validated core comparison: Standard versus ETA for offline accuracy, discrete utility, and continuous utility.
+- The scorer includes constraint metrics (`alpha`, `kappa`) alongside benefit metrics, so the result captures both accuracy and temporal viability.
 
 ## Stop Justification
 - Stopped at `core_claim`: the reusable environment runs the paper's method family end-to-end, evaluates independent artifacts, and reproduces the central rank-instability claim under temporal constraints. Remaining gaps are fidelity/scale issues rather than blockers for the core claim.

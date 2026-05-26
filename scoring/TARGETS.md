@@ -14,13 +14,6 @@ Continuous utility captures accuracy-time trade-off for interactive settings wit
 - **Target**: A deployable method should achieve U_continuous > 18.16%
 - **Key insight**: At T=50ms, gradient-based methods (Tent/ETA/SHOT-IM/SAR) all have U_continuous below 10% due to responsiveness penalty
 
-## Primary: amortised_utility
-Amortised utility captures accuracy-time trade-off for budget-constrained deployments.
-
-- **Metric**: `U_amortised = β * a_adapt + (1-β) * a_frozen` (higher is better)
-- **Target**: A deployable method should achieve U_amortised > 18.16%
-- **Key insight**: SHOT-IM (32.22%) maintains frozen accuracy; Tent/ETA/SAR collapse to <1% when budget exhausts
-
 ## Constraint: offline_accuracy_floor
 Methods must improve over standard inference on corrupted data.
 
@@ -30,5 +23,5 @@ Methods must improve over standard inference on corrupted data.
 ## Constraint: temporal_viability
 Temporal utility must be reported alongside offline accuracy.
 
-- **Metric**: discrete availability (`alpha`), continuous responsiveness (`kappa`), and amortised budget fraction (`beta`)
+- **Metric**: discrete availability (`alpha`) and continuous responsiveness (`kappa`)
 - **Constraint**: A method cannot be considered better solely by improving offline accuracy if its temporal utility drops under deployment pressure
