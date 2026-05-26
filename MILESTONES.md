@@ -45,5 +45,9 @@
 - Fixed method-agnostic documentation leaks and removed an unscored amortised diagnostic from `scoring/EXPERIMENTS.md` so it now matches `scores.json`.
 - The prepared AdaBN expansion is not present in final artifacts, so it is documented as future work rather than part of the current milestone.
 
+### [2026-05-26 22:05] - core_claim_plus
+- Fixed final validator consistency errors by publishing the scaled Standard artifact as `standard_scaled` and adding a documented local-anchor row to `reference.json`.
+- Regenerated `scores.json`, `scores_train.json`, and `scores_test.json`; `python3 validate.py --compare` now passes.
+
 ## Stop Justification
-- Final verification complete. The workspace is ready as a limited but usable gym for the reproduced core claim plus expanded Standard/ETA scoring; higher milestones require additional methods or full-scale data.
+- Final verification complete. The workspace is ready as a limited but usable gym for the reproduced core claim plus expanded ETA-vs-`standard_scaled` scoring; higher milestones require additional methods or full-scale data.

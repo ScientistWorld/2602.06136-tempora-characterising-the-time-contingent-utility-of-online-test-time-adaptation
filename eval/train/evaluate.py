@@ -30,6 +30,8 @@ CORRUPTIONS = [
     "pixelate",
 ]
 
+RAW_METHOD_ALIASES = {"standard_scaled": "standard"}
+
 EXPERIMENTS: dict[str, dict[str, Any]] = {
     "offline_accuracy": {
         "description": "Train split: offline accuracy averaged over the visible ImageNet-C corruptions.",
@@ -167,7 +169,10 @@ def methods_from_scores_roster(
         if exp_name not in experiments:
             continue
         results = experiments[exp_name].get("results", {})
-        names = sorted(name for name in results if name in raw_results)
+        names = sorted(
+            name for name in results
+            if RAW_METHOD_ALIASES.get(name, name) in raw_results
+        )
         if names:
             methods_by_experiment[exp_name] = names
 
@@ -233,7 +238,8 @@ def build_scores(
         exp_results: dict[str, dict[str, float]] = {}
         metric_names = list(exp_cfg["metrics"].keys())
         for method in names:
-            corr_items = selected_corruption_data(method, raw_results[method])
+            raw_method = RAW_METHOD_ALIASES.get(method, method)
+            corr_items = selected_corruption_data(raw_method, raw_results[raw_method])
             if exp_name == "offline_accuracy":
                 exp_results[method] = aggregate_offline(corr_items)
             else:

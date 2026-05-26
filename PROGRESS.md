@@ -26,8 +26,10 @@ Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validati
 
 The 1024-sample expansion also makes the B=1s amortised result nontrivial for ETA (`beta=0.5312`). On this scaled/public-data setting, ETA still wins amortised utility (47.57 vs. Standard 39.08) because its frozen suffix accuracy is high (54.32), so the amortised experiment is included as a constraint surface but not claimed as a reproduced secondary ordering from the paper.
 
-The current `scores.json` publishes both Standard and ETA so the core
-offline-vs-temporal reversal is directly visible in the public score file.
+The current `scores.json` publishes ETA and `standard_scaled` so the core
+offline-vs-temporal reversal is directly visible in the public score file while
+avoiding a false comparison between the scaled Standard artifact and the
+paper's full ImageNet-C Standard row.
 Amortised values remain in `results/results_paper_latency.json` and
 `results/per_method_paper_latency/`, but are not emitted under paper experiment
 keys because the scaled B=1s ordering is not paper-consistent. `python3
@@ -87,4 +89,4 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
 - `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.
 - Job `1ce25e8b-cdf` exposed an `imagecorruptions`/NumPy 2 alias mismatch in `fog`; `ImageCorruptor` now restores the `np.float_` alias as `np.float64` before importing the package.
-- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal in raw artifacts. The final evaluator publishes Standard and ETA for offline, discrete, and continuous experiments so the reproduced rank reversal is visible; the amortised values remain in raw artifacts because their B=1s ordering is not paper-consistent at this scale.
+- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal in raw artifacts. The final evaluator publishes ETA and the scaled Standard artifact as `standard_scaled` for offline, discrete, and continuous experiments so the reproduced rank reversal is visible without claiming the scaled baseline is the paper's full Standard row; the amortised values remain in raw artifacts because their B=1s ordering is not paper-consistent at this scale.

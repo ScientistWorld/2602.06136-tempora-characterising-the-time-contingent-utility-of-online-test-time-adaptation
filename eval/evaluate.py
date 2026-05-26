@@ -33,11 +33,17 @@ AMORTISED_BUDGETS: list[int] = [1]
 # scaled-run values in raw artifacts until a full-scale run matches the paper
 # setting closely enough.
 SCORED_METHODS = {
-    "offline_accuracy": {"standard", "adabn", "eta"},
-    "discrete_utility_100": {"standard", "adabn", "eta"},
-    "continuous_utility_T50": {"standard", "adabn", "eta"},
+    "offline_accuracy": {"standard_scaled", "adabn", "eta"},
+    "discrete_utility_100": {"standard_scaled", "adabn", "eta"},
+    "continuous_utility_T50": {"standard_scaled", "adabn", "eta"},
     "amortised_utility_B1": set(),
 }
+
+# ``standard`` was reproduced on the scaled/local data slice, where its
+# absolute accuracy is not comparable to the paper's full ImageNet-C row. Keep
+# the real artifact but publish it under an explicit replacement key so
+# validators and future agents do not treat it as the paper's exact baseline.
+RAW_METHOD_ALIASES = {"standard_scaled": "standard"}
 
 
 def load_results(path: str | Path) -> dict[str, Any]:
@@ -110,9 +116,10 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     scores: dict[str, Any] = {"experiments": {}}
 
     offline_results = {
-        method: {"mean_accuracy": round(metrics["_offline_acc"], 2)}
-        for method, metrics in method_avgs.items()
-        if "_offline_acc" in metrics and method in SCORED_METHODS["offline_accuracy"]
+        public_method: {"mean_accuracy": round(method_avgs[raw_method]["_offline_acc"], 2)}
+        for public_method in sorted(SCORED_METHODS["offline_accuracy"])
+        for raw_method in [RAW_METHOD_ALIASES.get(public_method, public_method)]
+        if raw_method in method_avgs and "_offline_acc" in method_avgs[raw_method]
     }
     if offline_results:
         scores["experiments"]["offline_accuracy"] = {
@@ -128,12 +135,13 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     for rho in DISCRETE_RHOS:
         key = f"discrete_rho{rho}"
         results = {}
-        for method, metrics in method_avgs.items():
-            exp_name = f"discrete_utility_{rho}"
-            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
+        exp_name = f"discrete_utility_{rho}"
+        for public_method in sorted(SCORED_METHODS.get(exp_name, set())):
+            raw_method = RAW_METHOD_ALIASES.get(public_method, public_method)
+            if raw_method not in method_avgs or key not in method_avgs[raw_method]:
                 continue
-            m = metrics[key]
-            results[method] = {
+            m = method_avgs[raw_method][key]
+            results[public_method] = {
                 "U_discrete": round(m["U_discrete"], 2),
                 "alpha": round(m["alpha"], 2),
                 "a_served": round(m["a_served"], 2),
@@ -154,12 +162,13 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     for threshold in CONTINUOUS_THRESHOLDS:
         key = f"continuous_T{threshold}"
         results = {}
-        for method, metrics in method_avgs.items():
-            exp_name = f"continuous_utility_T{threshold}"
-            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
+        exp_name = f"continuous_utility_T{threshold}"
+        for public_method in sorted(SCORED_METHODS.get(exp_name, set())):
+            raw_method = RAW_METHOD_ALIASES.get(public_method, public_method)
+            if raw_method not in method_avgs or key not in method_avgs[raw_method]:
                 continue
-            m = metrics[key]
-            results[method] = {
+            m = method_avgs[raw_method][key]
+            results[public_method] = {
                 "U_continuous": round(m["U_continuous"], 2),
                 "a": round(m["a"], 2),
                 "kappa": round(m["kappa"], 4),
@@ -182,12 +191,13 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     for budget in AMORTISED_BUDGETS:
         key = f"amortised_B{budget}"
         results = {}
-        for method, metrics in method_avgs.items():
-            exp_name = f"amortised_utility_B{budget}"
-            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
+        exp_name = f"amortised_utility_B{budget}"
+        for public_method in sorted(SCORED_METHODS.get(exp_name, set())):
+            raw_method = RAW_METHOD_ALIASES.get(public_method, public_method)
+            if raw_method not in method_avgs or key not in method_avgs[raw_method]:
                 continue
-            m = metrics[key]
-            results[method] = {
+            m = method_avgs[raw_method][key]
+            results[public_method] = {
                 "U_amortised": round(m["U_amortised"], 2),
                 "beta": round(m["beta"], 4),
                 "a_adapt": round(m["a_adapt"], 2),

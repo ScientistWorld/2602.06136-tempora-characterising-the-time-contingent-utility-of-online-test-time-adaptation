@@ -30,6 +30,8 @@ CORRUPTIONS = [
     "jpeg_compression",
 ]
 
+RAW_METHOD_ALIASES = {"standard_scaled": "standard"}
+
 EXPERIMENTS: dict[str, dict[str, Any]] = {
     "offline_accuracy": {
         "description": "Test split: offline accuracy averaged over held-out ImageNet-C corruptions.",
@@ -224,9 +226,10 @@ def build_scores(raw_results: dict[str, Any], results_file: str | Path, train_sc
         exp_results: dict[str, dict[str, float]] = {}
         metric_names = list(exp_cfg["metrics"].keys())
         for method in names:
-            if method not in raw_results:
+            raw_method = RAW_METHOD_ALIASES.get(method, method)
+            if raw_method not in raw_results:
                 raise SystemExit(f"Train-scored method '{method}' is missing from raw results")
-            corr_items = selected_corruption_data(method, raw_results[method])
+            corr_items = selected_corruption_data(raw_method, raw_results[raw_method])
             if exp_name == "offline_accuracy":
                 exp_results[method] = aggregate_offline(corr_items)
             else:

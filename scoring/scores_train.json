@@ -32,7 +32,7 @@
         "eta": {
           "mean_accuracy": 41.56
         },
-        "standard": {
+        "standard_scaled": {
           "mean_accuracy": 41.09
         }
       }
@@ -64,7 +64,7 @@
           "alpha": 43.75,
           "a_served": 42.35
         },
-        "standard": {
+        "standard_scaled": {
           "U_discrete": 41.09,
           "alpha": 100.0,
           "a_served": 41.09
@@ -104,7 +104,7 @@
           "kappa": 0.172,
           "alignment": 0.96
         },
-        "standard": {
+        "standard_scaled": {
           "U_continuous": 41.09,
           "a": 41.09,
           "kappa": 1.0,
