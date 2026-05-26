@@ -128,7 +128,8 @@ class ContinuousUtility:
     where kappa_i = (1 + d_i / (T - lambda))^-1 is a hyperbolic decay factor.
     """
 
-    def __init__(self, T, lambda_baseline, N, delta_batch):
+    def __init__(self, T, lambda_baseline, N, delta_batch,
+                 e_batch=None, l_batch=None):
         """
         Args:
             T: HCI threshold (ms) - value halves when wait time reaches T
@@ -143,6 +144,8 @@ class ContinuousUtility:
         self.lambda_baseline = lambda_baseline
         self.N = N
         self.delta_batch = np.array(delta_batch)
+        self.e_batch = None if e_batch is None else np.array(e_batch)
+        self.l_batch = None if l_batch is None else np.array(l_batch)
 
     def compute(self, accuracies):
         """
@@ -163,35 +166,22 @@ class ContinuousUtility:
         N = self.N
         T = self.T
         lambda_baseline = self.lambda_baseline
-        delta_batch = self.delta_batch
         accuracies = np.array(accuracies)
-
-        # Decompose delta into intrinsic and extrinsic overhead
-        # For simplicity, assume all delta is intrinsic (e_i) except for
-        # gradient-based methods where there's extrinsic overhead
-        # We compute e_i = delta_batch[i] (intrinsic + extrinsic from prev batch)
-        # For the paper's method, they measure:
-        #   - e_i: intrinsic time from pickup to prediction emission
-        #   - l_i: extrinsic time from prediction to next batch pickup
-        # User wait time w_i = l_{i-1} + e_i, with l_0 = 0
-        # Effective delay d_i = max(0, w_i - lambda)
+        if self.e_batch is None or self.l_batch is None:
+            # Backward-compatible fallback for legacy artifacts that only stored
+            # total latency. New runs pass measured intrinsic/extrinsic timing.
+            e_batch = np.minimum(self.delta_batch, lambda_baseline)
+            l_batch = np.maximum(self.delta_batch - e_batch, 0.0)
+        else:
+            e_batch = self.e_batch
+            l_batch = self.l_batch
 
         kappa_i = np.zeros(N)
         d_i = np.zeros(N)
 
         for i in range(N):
-            # Decompose delta_i into intrinsic (e_i) and extrinsic (l_i)
-            # e_i ≈ lambda_baseline (forward pass time, roughly constant)
-            # l_i = delta_i - lambda_baseline (adaptation overhead)
-            e_i = lambda_baseline
-            l_i = max(0.0, delta_batch[i] - lambda_baseline)
-
-            if i == 0:
-                l_prev = 0.0
-            else:
-                l_prev = max(0.0, delta_batch[i - 1] - lambda_baseline)
-
-            w_i = l_prev + e_i  # User wait time
+            l_prev = 0.0 if i == 0 else l_batch[i - 1]
+            w_i = l_prev + e_batch[i]
             d_i[i] = max(0.0, w_i - lambda_baseline)
 
             # Decay factor
@@ -243,12 +233,15 @@ class AmortisedUtility:
         self.N = N
         self.delta_batch = np.array(delta_batch)
 
-    def compute(self, accuracies):
+    def compute(self, accuracies, frozen_accuracies=None):
         """
         Compute amortised utility and decomposition.
 
         Args:
-            accuracies: Array of accuracies for each batch (length N)
+            accuracies: Array of accuracies during online adaptation (length N)
+            frozen_accuracies: Optional array from a second pass where the
+                model state at the budget cutoff is frozen and remaining
+                batches are evaluated without further adaptation.
 
         Returns:
             dict with keys:
@@ -268,9 +261,10 @@ class AmortisedUtility:
         c_i = delta_batch - lambda_baseline
         c_i = np.maximum(c_i, 0.0)  # Non-negative overhead
 
-        # Find cutoff m: max j where sum(c_1..c_j) <= B
+        # Find cutoff m: max j where sum(c_1..c_j) <= B. searchsorted(...,
+        # side='right') gives m=0 when the first batch already exceeds B.
         cumulative_c = np.cumsum(c_i)
-        m = np.searchsorted(cumulative_c, B) + 1  # 1-indexed
+        m = np.searchsorted(cumulative_c, B, side='right')
         m = min(m, N)  # Cap at N
 
         beta = m / N
@@ -281,7 +275,8 @@ class AmortisedUtility:
             a_adapt = 0.0
 
         if m < N:
-            a_frozen = accuracies[m:].mean()
+            frozen_source = accuracies if frozen_accuracies is None else np.array(frozen_accuracies)
+            a_frozen = frozen_source[m:].mean()
         else:
             a_frozen = a_adapt  # No frozen phase
 

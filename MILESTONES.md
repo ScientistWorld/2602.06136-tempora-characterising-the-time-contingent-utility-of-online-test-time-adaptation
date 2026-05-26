@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: none**
 
 ## Progress Log
 
@@ -59,5 +59,12 @@
 - Verified `scripts/evaluate.sh results/results.json tmp/scores.split.json` reproduces the existing `scoring/scores.json` byte-for-byte.
 - Remaining blockers for `core_claim`: faithful amortised freeze-at-budget behavior, measured continuous intrinsic/extrinsic timing, and more faithful ImageNet-C/method hyperparameter setup.
 
+### [2026-05-26 17:41] - none (submitting corrected pipeline)
+- Reset current milestone to `none` for this continuation, per instruction.
+- Fixed continuous utility to consume measured intrinsic (`e_i`) and extrinsic (`l_i`) timing instead of reconstructing them from total latency.
+- Fixed amortised utility to use a frozen model snapshot after the overhead budget cutoff, evaluated in a second no-update pass.
+- Replaced `scoring/reference.json` values with paper-reported Table 1/3/4/5 numbers instead of reproduction-derived values.
+- Submitting a 1-GPU run over all eight methods and 15 corruptions with 512 samples per corruption to validate the corrected Tempora protocol.
+
 ## Stop Justification
-- Not stopped. Continuing from `method_runs`; submitting a smoke validation job for the refactored pipeline.
+- Not stopped. Current validated milestone is reset to `none`; submitting the corrected pipeline before restoring `method_runs` or claiming `core_claim`.

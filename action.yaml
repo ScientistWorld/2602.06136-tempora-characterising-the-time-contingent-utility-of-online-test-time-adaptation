@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
-milestone: method_runs
-notes: "Smoke-test the refactored pipeline: method/run_tempora.py runs standard+AdaBN on 128 samples per corruption, then eval/evaluate.py scores artifacts without importing method code."
+test: false
+milestone: none
+notes: "Run corrected Tempora protocol over all 8 methods and 15 corruptions with 512 samples/corruption: measured intrinsic/extrinsic timing, frozen-state amortised utility, and paper-reported core score settings."

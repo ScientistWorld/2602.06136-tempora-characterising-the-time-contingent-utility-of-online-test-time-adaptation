@@ -43,6 +43,8 @@ CORRUPTION_TYPES = [
 
 # Paper's reported lambda_baseline for ResNet-50 on ImageNet (ms)
 LAMBDA_BASELINE = 39.9
+EXTRINSIC_UPDATE_METHODS = {'tent', 'eta', 'shot_im', 'sar'}
+AMORTISED_BUDGETS = [1, 2, 4, 8, 16, 32]
 
 
 # ============================================================
@@ -263,35 +265,107 @@ class ImageNetValDataset(Dataset):
 # ============================================================
 # Evaluation
 # ============================================================
-def evaluate_method_batch(model, tta_wrapper, dataloader, device):
-    """Run evaluation and collect per-batch accuracies and latencies."""
+def _cpu_state_dict(model):
+    return {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+
+
+def _load_cpu_state(model, state):
+    model.load_state_dict({k: v.to(next(model.parameters()).device) for k, v in state.items()})
+
+
+def _frozen_suffix_accuracies(model, dataloader, device, budget_states, budget_cutoffs):
+    """Evaluate frozen model snapshots from each budget cutoff onward."""
+    frozen = {}
+    for budget_s, state in budget_states.items():
+        cutoff = budget_cutoffs[budget_s]
+        if cutoff >= len(dataloader):
+            frozen[budget_s] = None
+            continue
+
+        _load_cpu_state(model, state)
+        model.eval()
+        suffix = []
+        with torch.no_grad():
+            for batch_idx, (imgs, labels) in enumerate(dataloader):
+                if batch_idx < cutoff:
+                    continue
+                imgs = imgs.to(device)
+                labels = labels.to(device)
+                logits = model(imgs)
+                pred = logits.argmax(1)
+                suffix.append((pred == labels).float().mean().item())
+        frozen[budget_s] = np.array([np.nan] * cutoff + suffix)
+    return frozen
+
+
+def evaluate_method_batch(model, tta_wrapper, dataloader, device, method_name,
+                          budgets=AMORTISED_BUDGETS,
+                          lambda_baseline=LAMBDA_BASELINE):
+    """Run online TTA and collect accuracy plus Tempora timing components."""
     model.eval()
     tta_wrapper.model.eval()
 
-    all_accs, all_lats = [], []
+    all_accs, all_e_lats, all_l_lats = [], [], []
+    initial_state = _cpu_state_dict(model)
+    budget_states = {B: initial_state for B in budgets}
+    budget_cutoffs = {B: 0 for B in budgets}
+    cumulative_overhead = 0.0
+    extrinsic = method_name in EXTRINSIC_UPDATE_METHODS
 
     for imgs, labels in dataloader:
         imgs = imgs.to(device)
         labels = labels.to(device)
 
-        t0 = time.perf_counter()
-        tta_wrapper.update(imgs, labels)
-        with torch.no_grad():
-            logits = tta_wrapper.predict(imgs)
-        t1 = time.perf_counter()
+        if extrinsic:
+            # Gradient-based TTA follows the online protocol: emit the
+            # prediction first, then spend extrinsic time adapting for the
+            # next batch.
+            t0 = time.perf_counter()
+            with torch.no_grad():
+                logits = tta_wrapper.predict(imgs)
+            t1 = time.perf_counter()
+            tta_wrapper.update(imgs, labels)
+            t2 = time.perf_counter()
+            e_ms = (t1 - t0) * 1000.0
+            l_ms = (t2 - t1) * 1000.0
+        else:
+            # Output/statistics adaptation must complete before this batch's
+            # prediction can be emitted, so it is intrinsic latency.
+            t0 = time.perf_counter()
+            tta_wrapper.update(imgs, labels)
+            with torch.no_grad():
+                logits = tta_wrapper.predict(imgs)
+            t1 = time.perf_counter()
+            e_ms = (t1 - t0) * 1000.0
+            l_ms = 0.0
 
         pred = logits.argmax(1) if isinstance(logits, torch.Tensor) else torch.tensor(logits)
         acc = (pred == labels).float().mean().item()
         all_accs.append(acc)
-        all_lats.append((t1 - t0) * 1000.0)
+        all_e_lats.append(e_ms)
+        all_l_lats.append(l_ms)
 
-    return np.array(all_accs), np.array(all_lats)
+        cumulative_overhead += max((e_ms + l_ms) - lambda_baseline, 0.0)
+        batch_count = len(all_accs)
+        for budget_s in budgets:
+            if cumulative_overhead <= budget_s * 1000.0:
+                budget_states[budget_s] = _cpu_state_dict(model)
+                budget_cutoffs[budget_s] = batch_count
+
+    frozen_by_budget = _frozen_suffix_accuracies(
+        model, dataloader, device, budget_states, budget_cutoffs)
+
+    return (np.array(all_accs), np.array(all_e_lats), np.array(all_l_lats),
+            frozen_by_budget)
 
 
-def compute_utilities(accuracies, latencies, lambda_baseline, N=None):
+def compute_utilities(accuracies, e_latencies, l_latencies, lambda_baseline,
+                      N=None, frozen_by_budget=None):
     """Compute all three utility metrics for a single method/corruption."""
     if N is None:
         N = len(accuracies)
+    latencies = np.array(e_latencies) + np.array(l_latencies)
+    frozen_by_budget = frozen_by_budget or {}
 
     out = {}
 
@@ -312,7 +386,9 @@ def compute_utilities(accuracies, latencies, lambda_baseline, N=None):
     # Continuous utility: T in [50, 100, 200, 400, 1000] ms
     for T in [50, 100, 200, 400, 1000]:
         cu = ContinuousUtility(T=T, lambda_baseline=lambda_baseline, N=N,
-                                delta_batch=latencies)
+                                delta_batch=latencies,
+                                e_batch=e_latencies,
+                                l_batch=l_latencies)
         cu_r = cu.compute(accuracies)
         out[f'continuous_T{T}'] = {
             'U_continuous': float(cu_r['U_continuous']) * 100,
@@ -321,10 +397,10 @@ def compute_utilities(accuracies, latencies, lambda_baseline, N=None):
         }
 
     # Amortised utility: B in [1, 2, 4, 8, 16, 32] seconds
-    for B in [1, 2, 4, 8, 16, 32]:
+    for B in AMORTISED_BUDGETS:
         au = AmortisedUtility(B=B, lambda_baseline=lambda_baseline, N=N,
                                delta_batch=latencies)
-        au_r = au.compute(accuracies)
+        au_r = au.compute(accuracies, frozen_accuracies=frozen_by_budget.get(B))
         out[f'amortised_B{B}'] = {
             'U_amortised': float(au_r['U_amortised']) * 100,
             'beta': float(au_r['beta']),
@@ -406,16 +482,24 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
                                 shuffle=False, num_workers=num_workers,
                                 pin_memory=(device == 'cuda'))
 
-            accs, lats = evaluate_method_batch(model, tta, loader, device)
+            accs, e_lats, l_lats, frozen_by_budget = evaluate_method_batch(
+                model, tta, loader, device, method)
             N = len(accs)
-            utils = compute_utilities(accs, lats, LAMBDA_BASELINE, N)
+            total_lats = e_lats + l_lats
+            utils = compute_utilities(
+                accs, e_lats, l_lats, LAMBDA_BASELINE, N, frozen_by_budget)
 
             all_results[method][corr] = {
                 'offline_accuracy': float(accs.mean()) * 100,
-                'mean_latency_ms': float(lats.mean()),
+                'mean_latency_ms': float(total_lats.mean()),
+                'mean_intrinsic_ms': float(e_lats.mean()),
+                'mean_extrinsic_ms': float(l_lats.mean()),
                 'utilities': utils,
             }
-            print(f"acc={accs.mean()*100:.1f}%, lat={lats.mean():.1f}ms")
+            print(
+                f"acc={accs.mean()*100:.1f}%, "
+                f"e={e_lats.mean():.1f}ms, l={l_lats.mean():.1f}ms"
+            )
 
             # Save after each corruption (survives node reassignment kills)
             with open(output_path, 'w') as f:

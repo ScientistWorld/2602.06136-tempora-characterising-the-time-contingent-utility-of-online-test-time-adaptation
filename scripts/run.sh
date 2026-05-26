@@ -21,13 +21,13 @@ python3 -c "import torch; print('torch:', torch.__version__); print('CUDA:', tor
 # Parameters
 BATCH_SIZE="${BATCH_SIZE:-32}"
 DEVICE="${DEVICE:-cuda}"
-MAX_SAMPLES="${MAX_SAMPLES:-128}"
+MAX_SAMPLES="${MAX_SAMPLES:-512}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
-RESULTS_DIR="${RESULTS_DIR:-tmp/smoke_per_method}"
-RESULTS_FILE="${RESULTS_FILE:-tmp/smoke_results.json}"
-SCORES_FILE="${SCORES_FILE:-tmp/smoke_scores.json}"
+RESULTS_DIR="${RESULTS_DIR:-results/per_method_corrected}"
+RESULTS_FILE="${RESULTS_FILE:-results/results_corrected.json}"
+SCORES_FILE="${SCORES_FILE:-scoring/scores.json}"
 FORCE="${FORCE:-1}"
-METHODS="${METHODS:-standard adabn}"
+METHODS="${METHODS:-standard adabn lame neo tent eta shot_im sar}"
 
 # Create output directories
 mkdir -p "$RESULTS_DIR" "$(dirname "$RESULTS_FILE")" "$(dirname "$SCORES_FILE")"

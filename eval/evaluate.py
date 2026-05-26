@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import Any
 
 
-DISCRETE_RHOS = [100, 70, 50, 35, 25]
-CONTINUOUS_THRESHOLDS = [50, 100, 200, 400, 1000]
-AMORTISED_BUDGETS = [1, 2, 4, 8, 16, 32]
+DISCRETE_RHOS = [100]
+CONTINUOUS_THRESHOLDS = [50]
+AMORTISED_BUDGETS = [1]
 
 
 def load_results(path: str | Path) -> dict[str, Any]:
