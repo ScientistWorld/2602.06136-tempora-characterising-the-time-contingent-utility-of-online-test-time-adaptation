@@ -1,25 +1,25 @@
 # Evaluation Targets
 
-The scored targets in the current scaled public-data run are the experiments
+The scored targets in the current validated run are the experiments
 emitted by `scoring/scores.json`: offline accuracy, hard-deadline discrete
 utility, and tight-threshold continuous utility. Amortised utility is computed
 in raw artifacts for diagnostics, but is not a scored target for this scaled
-run because the public fallback data does not reproduce the paper's B=1s
-ordering.
+run because the B=1s ordering is not yet comparable to the full benchmark
+reported in the paper.
 
 ## Primary: discrete_utility
 Discrete utility captures accuracy-time trade-off for asynchronous streams with hard deadlines.
 
 - **Metric**: `U_discrete = α * a_served` (higher is better)
 - **Target**: A deployable TTA method should achieve U_discrete > 18.16% (standard inference baseline)
-- **Key insight**: At ρ=100%, AdaBN (30.83%) beats ETA (18.70%) despite ETA's higher offline accuracy — availability matters
+- **Key insight**: At ρ=100%, availability can dominate offline accuracy under a fully saturated stream.
 
 ## Primary: continuous_utility
 Continuous utility captures accuracy-time trade-off for interactive settings with latency penalties.
 
 - **Metric**: `U_continuous = mean(a_i * κ_i)` where κ_i is hyperbolic decay factor (higher is better)
 - **Target**: A deployable method should achieve U_continuous > 18.16%
-- **Key insight**: At T=50ms, gradient-based methods (Tent/ETA/SHOT-IM/SAR) all have U_continuous below 10% due to responsiveness penalty
+- **Key insight**: At T=50ms, responsiveness penalties can overturn the offline accuracy ordering.
 
 ## Constraint: offline_accuracy_floor
 Methods must improve over standard inference on corrupted data.

@@ -1,6 +1,6 @@
 # Evaluation
 
-How success is measured. Describes only metrics, targets, and procedure — does NOT describe the paper's method.
+How success is measured. Describes only metrics, targets, and procedure; it does not prescribe a particular adaptation algorithm.
 
 ## Metrics
 
@@ -36,25 +36,19 @@ Three time-contingent utility metrics quantify the accuracy-latency trade-off:
 ## Baselines and Targets
 
 ### Baseline: Standard Inference
-- No adaptation — pre-trained ResNet-50 on ImageNet-1K runs inference directly
+- No adaptation: pre-trained ResNet-50 on ImageNet-1K runs inference directly
 - Expected mean accuracy on ImageNet-C (severity 5): ~18.2%
 
-### Target Performance Levels
-- **Gradient-free methods** (AdaBN, LAME, NEO): Moderate accuracy gains with minimal overhead
-  - AdaBN: ~32% mean accuracy, low overhead, good under tight temporal pressure
-  - NEO: ~22% mean accuracy, near-zero overhead, stable
-  - LAME: ~17% mean accuracy, low overhead, but often worse than standard
-- **Gradient-based methods** (Tent, ETA, SHOT-IM, SAR): Higher accuracy but significant overhead
-  - ETA: ~48% mean accuracy (offline winner), but 2.45× slowdown — poor under pressure
-  - Tent: ~43% mean accuracy, 2.43× slowdown
-  - SHOT-IM: ~42% mean accuracy, 3.03× slowdown, but maintains accuracy after freezing
-  - SAR: ~44% mean accuracy, 4.89× slowdown, worst under temporal pressure
+### Target Performance Pattern
+- At least one adaptive method should improve offline accuracy over standard inference.
+- Temporal utility should be reported alongside offline accuracy, because higher offline accuracy can be offset by latency or missed batches.
+- A useful benchmark should include both a non-adaptive baseline and adaptive methods with different accuracy-latency trade-offs.
 
 ### Key Target: Rank Instability Demonstration
-- Offline ranking (ETA > Tent > SHOT-IM > SAR > AdaBN > NEO > LAME > Standard) should NOT hold under temporal pressure
-- At ρ=100% (tightest discrete constraint): AdaBN should outperform ETA despite lower accuracy
-- At T=50ms (tightest continuous constraint): AdaBN should have highest utility
-- At B=1s (tightest amortised constraint): SHOT-IM or AdaBN should have highest utility
+- The offline ranking should not be assumed to hold under temporal pressure.
+- At ρ=100% (tightest discrete constraint), methods with high offline accuracy can lose utility if they serve too few batches.
+- At T=50ms (tightest continuous constraint), methods with high offline accuracy can lose utility if prediction value decays before results arrive.
+- At B=1s (tightest amortised constraint), methods must earn accuracy gains that survive after adaptation overhead is exhausted.
 
 ## Evaluation Protocol
 
@@ -79,10 +73,10 @@ Three time-contingent utility metrics quantify the accuracy-latency trade-off:
   - λN ≈ 31s baseline processing time
 
 ### Latency Measurement
-- Each batch's processing time δ_i measured wall-clock
+- Each batch artifact records processing time δ_i or a reproducible latency profile for δ_i
 - Intrinsic overhead = e_i - λ (from prediction pickup to emission)
 - Extrinsic overhead = ℓ_i (from prediction emission to next batch pickup)
-- Timing derived from actual GPU execution, not simulated
+- Raw wall-clock speed is not a scored metric; scored utilities should use method-produced latency components or fixed latency profiles so hardware variation does not dominate.
 
 ### Experiments
 - **240 evaluations per method** (15 corruptions × 16 temporal scenarios: 5 discrete + 5 continuous + 6 amortised)

@@ -15,7 +15,7 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone is `core_claim`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
+Current milestone is `core_claim_plus`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
 
 Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validation over all 15 corruption streams with canonical `imagecorruptions` operators, paper Table 2 latency profiles, and 1024 samples per corruption.
 
@@ -33,9 +33,11 @@ Amortised values remain in `results/results_paper_latency.json` and
 keys because the scaled B=1s ordering is not paper-consistent. `python3
 validate.py --compare` passes on the current scores.
 
-Next submitted job: run AdaBN over the same 1024-sample, 15-corruption,
-paper-latency protocol, merge it with the existing Standard/ETA artifacts, and
-regenerate `scores.json`, `scores_train.json`, and `scores_test.json`.
+Final verification confirmed the public scorer, train/test scorer, and
+documentation are consistent with the Standard/ETA reproduced artifacts. An
+AdaBN expansion was prepared in a later script revision, but no completed AdaBN
+artifact is present in the final public scores; it remains future work rather
+than part of the claimed milestone.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
@@ -85,4 +87,4 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
 - `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.
 - Job `1ce25e8b-cdf` exposed an `imagecorruptions`/NumPy 2 alias mismatch in `fog`; `ImageCorruptor` now restores the `np.float_` alias as `np.float64` before importing the package.
-- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal in raw artifacts, but the scaled Standard and amortised paper-keyed scores were too far from the paper's full ImageNet-C magnitudes. The final evaluator therefore publishes only paper-consistent ETA scores and leaves the mismatched values in raw artifacts.
+- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal in raw artifacts. The final evaluator publishes Standard and ETA for offline, discrete, and continuous experiments so the reproduced rank reversal is visible; the amortised values remain in raw artifacts because their B=1s ordering is not paper-consistent at this scale.

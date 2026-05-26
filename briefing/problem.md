@@ -1,6 +1,6 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+This file defines the benchmark problem without assuming any particular adaptation algorithm.
 
 ## Research Question
 

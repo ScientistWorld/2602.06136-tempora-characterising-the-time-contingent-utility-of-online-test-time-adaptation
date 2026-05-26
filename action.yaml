@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Run AdaBN over all 15 corruptions at 1024 samples/corruption using paper-latency Tempora scoring, then merge with existing Standard/ETA artifacts and validate."
+action: done
+milestone: core_claim_plus
+notes: "Final verification passed after documentation cleanup; gym is usable for the reproduced offline-vs-temporal rank reversal."

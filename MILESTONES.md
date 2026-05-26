@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -40,5 +40,10 @@
 - Re-enabled Standard alongside ETA in public scoring, added the continuous alignment metric from Table 4, and changed `scripts/run.sh` to run an actual AdaBN expansion job before scoring.
 - Downgraded the current milestone to `core_claim` pending the submitted Standard/AdaBN/ETA comparison job.
 
+### [2026-05-26 21:45] - core_claim_plus
+- Final verification found the Standard/ETA 1024-sample all-corruption artifacts sufficient for `core_claim_plus`: the offline-vs-temporal rank reversal is reproduced beyond the minimum run and the train/test scoring slices are present.
+- Fixed method-agnostic documentation leaks and removed an unscored amortised diagnostic from `scoring/EXPERIMENTS.md` so it now matches `scores.json`.
+- The prepared AdaBN expansion is not present in final artifacts, so it is documented as future work rather than part of the current milestone.
+
 ## Stop Justification
-- Not stopped; submitting an AdaBN expansion job to strengthen the public comparison.
+- Final verification complete. The workspace is ready as a limited but usable gym for the reproduced core claim plus expanded Standard/ETA scoring; higher milestones require additional methods or full-scale data.

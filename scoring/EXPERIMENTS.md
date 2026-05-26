@@ -24,14 +24,3 @@ are discounted continuously as latency exceeds the threshold, capturing the
 trade-off between prediction quality and responsiveness. The auxiliary
 alignment value reports whether accuracy and responsiveness interact
 independently across batches.
-
-## amortised_utility_B1 Raw Diagnostic
-
-Measures utility when a stream has only a 1 second cumulative adaptation
-overhead budget. After the budget is exhausted, the adapted state is frozen and
-the remaining examples are scored with that frozen state, so methods must earn
-accuracy gains that survive beyond the period where adaptation is allowed.
-
-This metric remains in `reference.json` and in the raw method artifacts. It is
-not emitted in the final `scores.json` for the scaled public-data run because
-its primary value is not paper-consistent at this scale.
