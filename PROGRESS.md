@@ -15,16 +15,18 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone is `core_claim`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
+Current milestone is `core_claim_plus`. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
 
-Job `372b6a1c-b71` completed the Standard-vs-ETA paper-latency validation over all 15 corruption streams with canonical `imagecorruptions` operators and paper Table 2 latency profiles.
+Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validation over all 15 corruption streams with canonical `imagecorruptions` operators, paper Table 2 latency profiles, and 1024 samples per corruption.
 
-**Core claim reproduced:** the offline winner in the validated core comparison is not the temporal-utility winner.
-- Offline accuracy: ETA (40.85%) > Standard (36.65%).
-- Discrete utility at rho=100%: Standard (36.65) > ETA (18.39), with ETA serving only 43.75% of arriving batches.
-- Continuous utility at T=50ms: Standard (36.65) > ETA (7.69), with ETA's mean timeliness factor `kappa=0.1953`.
+**Core claim reproduced and expanded:** the offline winner in the validated comparison is not the temporal-utility winner.
+- Offline accuracy: ETA (43.31%) > Standard (39.08%).
+- Discrete utility at rho=100%: Standard (39.08) > ETA (19.13), with ETA serving only 43.75% of arriving batches.
+- Continuous utility at T=50ms: Standard (39.08) > ETA (7.28), with ETA's mean timeliness factor `kappa=0.172`.
 
-`python3 validate.py --compare` passes. The B=1s amortised result is included but not counted as the main core evidence at this scale because 512 samples per corruption produce only 16 batches, so both Standard and ETA have `beta=1.0`. The next submitted job increases the default sample count to 1024 per corruption to make the amortised budget constraint nontrivial while keeping the same Standard-vs-ETA comparison.
+The 1024-sample expansion also makes the B=1s amortised result nontrivial for ETA (`beta=0.5312`). On this scaled/public-data setting, ETA still wins amortised utility (47.57 vs. Standard 39.08) because its frozen suffix accuracy is high (54.32), so the amortised experiment is included as a constraint surface but not claimed as a reproduced secondary ordering from the paper.
+
+`python3 validate.py --compare` passes on the final scores.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
@@ -48,10 +50,10 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 **scores.json at that time:** still reflected stale artifacts from job `865a664c-19e`; it was later overwritten by the forced normalized-timing rerun.
 
 ## Remaining
-- Analyze the 1024-sample expansion run and claim `core_claim_plus` if the fresh all-corruption scores preserve the offline-vs-temporal ranking shift while making the amortised budget constraint nontrivial.
 - Replace the on-the-fly ImageNet-C generation with precomputed official ImageNet-C if storage and download access allow; current job uses canonical operators over available ImageNet-style validation images.
-- Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
-- Expand public scoring beyond Standard and ETA after the core claim is stable.
+- Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim_plus`.
+- Expand public scoring beyond Standard and ETA for higher milestones.
+- Run full ImageNet-C scale or additional methods to target `secondary_claims`, `majority`, or above.
 
 ## Issues
 - System Python has broken packages (/usr/local FUSE 64MB full, typing_extensions corrupted)
@@ -64,13 +66,14 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Fresh clones fetch Imagenette validation images as a public, verified fallback substitute because official ImageNet validation data is access-controlled; this node can use the ignored `data/downloads/imagenet` symlink to the shared ImageNet validation cache.
 - The Imagenette fallback covers only 10 ImageNet classes, so it is a portability fallback rather than a numerically comparable replacement for the paper's full ImageNet-C evaluation.
 - Reproduction jobs install and use `imagecorruptions`; tensor-based corruptions remain only as a fallback if that dependency is unavailable.
-- Scaled down sample count (512 per corruption for the core run; 1024 per corruption for the submitted expansion; full paper uses 50K validation images per corruption) for computational tractability
+- Scaled down sample count (512 per corruption for the first core run; final public scores use 1024 per corruption; full paper uses 50K validation images per corruption) for computational tractability
 - LAME implementation uses explicit k-NN (may have different overhead than paper's optimized version)
 - Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.
 - Default utility scoring uses the paper's reported per-method latency profiles from Table 2. Measured timing remains available via `--latency_mode measured` for diagnostics but is not the default benchmark score.
 - Job `5f66aa8c-7ff` exposed a resume/force bug: `FORCE=1` bypassed shell-level skips but `method/run_tempora.py` still resumed existing per-corruption entries. `scripts/run.sh` now deletes stale per-method JSON outputs when `FORCE=1`.
-- The pending core run uses fixed paper latencies to keep scores machine-independent; the reproduced claim remains the offline-vs-temporal ranking shift rather than exact full-scale ImageNet-C numbers.
+- The final public scores use fixed paper latencies to keep scores machine-independent; the reproduced claim remains the offline-vs-temporal ranking shift rather than exact full-scale ImageNet-C numbers.
 - Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
 - `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.
 - Job `1ce25e8b-cdf` exposed an `imagecorruptions`/NumPy 2 alias mismatch in `fog`; `ImageCorruptor` now restores the `np.float_` alias as `np.float64` before importing the package.
+- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal, but the scaled amortised B=1s ordering still favored ETA, so the milestone is `core_claim_plus` rather than `secondary_claims`.

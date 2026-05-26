@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: core_claim
-notes: "Expand Standard-vs-ETA paper-latency validation to 1024 samples per corruption so the B=1s amortised utility budget is nontrivial."
+milestone: core_claim_plus
+notes: "Completed the 1024-sample Standard-vs-ETA expansion. Core Tempora claim is reproduced and the amortised budget setting is now nontrivial, with deviations documented."

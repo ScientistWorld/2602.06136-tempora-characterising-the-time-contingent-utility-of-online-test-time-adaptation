@@ -29,3 +29,8 @@ Measures utility when a stream has only a 1 second cumulative adaptation
 overhead budget. After the budget is exhausted, the adapted state is frozen and
 the remaining examples are scored with that frozen state, so methods must earn
 accuracy gains that survive beyond the period where adaptation is allowed.
+
+In the validated 1024-sample reproduction this experiment is active for ETA
+(`beta < 1`), but its primary utility differs from the paper's ordering on the
+scaled public data. Future runs should treat it as an included constraint
+surface, not as a completed secondary claim.
