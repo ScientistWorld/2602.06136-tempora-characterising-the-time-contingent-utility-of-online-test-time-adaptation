@@ -19,5 +19,10 @@
 - Patched the canonical corruption loader for scikit-image compatibility and made `scripts/run.sh` fail nonzero when any method fails.
 - Kept the milestone at `method_runs`; resubmitting the all-corruption paper-latency core validation.
 
+### [2026-05-26 19:53] - method_runs
+- Reviewed job `1ce25e8b-cdf`: the scikit-image patch worked, and both methods advanced through `glass_blur`, but `fog` failed on the removed NumPy 2 `np.float_` alias.
+- Added a NumPy 2 compatibility shim before importing `imagecorruptions` and restored `scoring/scores.json` from the latest completed full artifact.
+- Kept the milestone at `method_runs`; resubmitting the all-corruption paper-latency core validation.
+
 ## Stop Justification
 - Not stopped. A fresh core validation job is being submitted.

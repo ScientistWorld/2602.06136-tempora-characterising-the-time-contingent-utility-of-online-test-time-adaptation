@@ -21,6 +21,8 @@ Job `8051e5c7-30a` started the intended Standard-vs-ETA paper-latency validation
 
 I fixed that compatibility issue in `method/run_tempora.py` by translating the old `multichannel` argument to `channel_axis` before `imagecorruptions` binds its corruption functions. I also changed `scripts/run.sh` so a method failure produces a nonzero job exit after preserving partial diagnostic artifacts. `scoring/scores.json` has been restored from the latest completed full raw artifact (`results/results_corrected.json`) rather than the failed partial paper-latency run.
 
+Job `1ce25e8b-cdf` confirmed the `glass_blur` fix and progressed through nine corruption streams, but then failed at `fog` because `imagecorruptions` references the removed NumPy 2 alias `np.float_`. I added a NumPy 2 compatibility shim at the same dependency boundary before importing `imagecorruptions`. The failed partial paper-latency artifacts were again treated as diagnostics only; `scoring/scores.json` was restored from the last completed full artifact.
+
 The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json`.
 
 Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
@@ -79,3 +81,4 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - The pending core run uses fixed paper latencies to keep scores machine-independent; the reproduced claim remains the offline-vs-temporal ranking shift rather than exact full-scale ImageNet-C numbers.
 - Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
 - `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.
+- Job `1ce25e8b-cdf` exposed an `imagecorruptions`/NumPy 2 alias mismatch in `fog`; `ImageCorruptor` now restores the `np.float_` alias as `np.float64` before importing the package.

@@ -83,7 +83,10 @@ class ImageCorruptor:
 
     @staticmethod
     def _install_imagecorruptions_compat():
-        """Adapt imagecorruptions to newer scikit-image gaussian API."""
+        """Adapt imagecorruptions to newer NumPy/scikit-image APIs."""
+        if not hasattr(np, 'float_'):
+            np.float_ = np.float64
+
         try:
             import inspect
             import skimage.filters
