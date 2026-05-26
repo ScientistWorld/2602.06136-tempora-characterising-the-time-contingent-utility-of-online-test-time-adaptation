@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -66,5 +66,12 @@
 - Replaced `scoring/reference.json` values with paper-reported Table 1/3/4/5 numbers instead of reproduction-derived values.
 - Submitting a 1-GPU run over all eight methods and 15 corruptions with 512 samples per corruption to validate the corrected Tempora protocol.
 
+### [2026-05-26 18:20] - method_runs
+- Job `865a664c-19e` completed successfully with all eight methods and 15 corruptions.
+- `scoring/scores.json` was produced and `python3 validate.py --compare` passed.
+- Restored `method_runs`: the actual Tempora evaluation pipeline now executes end-to-end with independent scoring.
+- Did not claim `core_claim`: on this GPU, raw batch timings were much faster than the paper's 39.9 ms baseline, so the temporal constraints were too loose and the rank-instability claim was not supported.
+- Added CUDA synchronization plus a normalized latency scale before Tempora metrics; submitting another run to evaluate under paper-comparable temporal units.
+
 ## Stop Justification
-- Not stopped. Current validated milestone is reset to `none`; submitting the corrected pipeline before restoring `method_runs` or claiming `core_claim`.
+- Not stopped. `method_runs` is restored; submitting normalized-timing evaluation before claiming `core_claim`.

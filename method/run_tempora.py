@@ -45,6 +45,7 @@ CORRUPTION_TYPES = [
 LAMBDA_BASELINE = 39.9
 EXTRINSIC_UPDATE_METHODS = {'tent', 'eta', 'shot_im', 'sar'}
 AMORTISED_BUDGETS = [1, 2, 4, 8, 16, 32]
+DEFAULT_LATENCY_SCALE = float(os.environ.get('TEMPORA_LATENCY_SCALE', '10.0'))
 
 
 # ============================================================
@@ -273,6 +274,11 @@ def _load_cpu_state(model, state):
     model.load_state_dict({k: v.to(next(model.parameters()).device) for k, v in state.items()})
 
 
+def _sync_if_cuda(device):
+    if str(device).startswith('cuda') and torch.cuda.is_available():
+        torch.cuda.synchronize()
+
+
 def _frozen_suffix_accuracies(model, dataloader, device, budget_states, budget_cutoffs):
     """Evaluate frozen model snapshots from each budget cutoff onward."""
     frozen = {}
@@ -300,7 +306,8 @@ def _frozen_suffix_accuracies(model, dataloader, device, budget_states, budget_c
 
 def evaluate_method_batch(model, tta_wrapper, dataloader, device, method_name,
                           budgets=AMORTISED_BUDGETS,
-                          lambda_baseline=LAMBDA_BASELINE):
+                          lambda_baseline=LAMBDA_BASELINE,
+                          latency_scale=DEFAULT_LATENCY_SCALE):
     """Run online TTA and collect accuracy plus Tempora timing components."""
     model.eval()
     tta_wrapper.model.eval()
@@ -320,23 +327,28 @@ def evaluate_method_batch(model, tta_wrapper, dataloader, device, method_name,
             # Gradient-based TTA follows the online protocol: emit the
             # prediction first, then spend extrinsic time adapting for the
             # next batch.
+            _sync_if_cuda(device)
             t0 = time.perf_counter()
             with torch.no_grad():
                 logits = tta_wrapper.predict(imgs)
+            _sync_if_cuda(device)
             t1 = time.perf_counter()
             tta_wrapper.update(imgs, labels)
+            _sync_if_cuda(device)
             t2 = time.perf_counter()
-            e_ms = (t1 - t0) * 1000.0
-            l_ms = (t2 - t1) * 1000.0
+            e_ms = (t1 - t0) * 1000.0 * latency_scale
+            l_ms = (t2 - t1) * 1000.0 * latency_scale
         else:
             # Output/statistics adaptation must complete before this batch's
             # prediction can be emitted, so it is intrinsic latency.
+            _sync_if_cuda(device)
             t0 = time.perf_counter()
             tta_wrapper.update(imgs, labels)
             with torch.no_grad():
                 logits = tta_wrapper.predict(imgs)
+            _sync_if_cuda(device)
             t1 = time.perf_counter()
-            e_ms = (t1 - t0) * 1000.0
+            e_ms = (t1 - t0) * 1000.0 * latency_scale
             l_ms = 0.0
 
         pred = logits.argmax(1) if isinstance(logits, torch.Tensor) else torch.tensor(logits)
@@ -429,7 +441,8 @@ def load_model(device):
 
 def run_evaluation(method_names, imagenet_val_path, device='cuda',
                    batch_size=64, num_workers=4, max_samples=8192,
-                   corruptions=None, output_path='results.json'):
+                   corruptions=None, output_path='results.json',
+                   latency_scale=DEFAULT_LATENCY_SCALE):
     """Run full evaluation pipeline with per-corruption incremental saving."""
 
     model = load_model(device)
@@ -483,7 +496,8 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
                                 pin_memory=(device == 'cuda'))
 
             accs, e_lats, l_lats, frozen_by_budget = evaluate_method_batch(
-                model, tta, loader, device, method)
+                model, tta, loader, device, method,
+                latency_scale=latency_scale)
             N = len(accs)
             total_lats = e_lats + l_lats
             utils = compute_utilities(
@@ -494,6 +508,7 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
                 'mean_latency_ms': float(total_lats.mean()),
                 'mean_intrinsic_ms': float(e_lats.mean()),
                 'mean_extrinsic_ms': float(l_lats.mean()),
+                'latency_scale': float(latency_scale),
                 'utilities': utils,
             }
             print(
@@ -691,6 +706,8 @@ if __name__ == '__main__':
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--max_samples', type=int, default=8192)
     parser.add_argument('--output', type=str, default='results/results.json')
+    parser.add_argument('--latency_scale', type=float, default=DEFAULT_LATENCY_SCALE,
+                        help='Normalize measured wall-clock timings before Tempora metrics.')
     parser.add_argument('--results_dir', type=str, default=None,
                         help='Directory for per-method result files')
     parser.add_argument('--merge_only', type=str, default=None,
@@ -745,6 +762,7 @@ if __name__ == '__main__':
                 max_samples=args.max_samples,
                 corruptions=corruptions,
                 output_path=method_output,
+                latency_scale=args.latency_scale,
             )
             # Force GPU memory cleanup between methods
             gc.collect()
@@ -761,4 +779,5 @@ if __name__ == '__main__':
             max_samples=args.max_samples,
             corruptions=corruptions,
             output_path=args.output,
+            latency_scale=args.latency_scale,
         )

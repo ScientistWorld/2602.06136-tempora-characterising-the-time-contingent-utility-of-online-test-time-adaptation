@@ -28,6 +28,7 @@ RESULTS_FILE="${RESULTS_FILE:-results/results_corrected.json}"
 SCORES_FILE="${SCORES_FILE:-scoring/scores.json}"
 FORCE="${FORCE:-1}"
 METHODS="${METHODS:-standard adabn lame neo tent eta shot_im sar}"
+LATENCY_SCALE="${LATENCY_SCALE:-10.0}"
 
 # Create output directories
 mkdir -p "$RESULTS_DIR" "$(dirname "$RESULTS_FILE")" "$(dirname "$SCORES_FILE")"
@@ -37,6 +38,7 @@ echo "Batch size: $BATCH_SIZE"
 echo "Device: $DEVICE"
 echo "Max samples: $MAX_SAMPLES"
 echo "Methods: $METHODS"
+echo "Latency scale: $LATENCY_SCALE"
 echo "Results dir: $RESULTS_DIR"
 
 # Run each method as a SEPARATE process to guarantee fresh GPU memory.
@@ -68,6 +70,7 @@ for METHOD in $METHODS; do
         --device "$DEVICE" \
         --num_workers "$NUM_WORKERS" \
         --max_samples "$MAX_SAMPLES" \
+        --latency_scale "$LATENCY_SCALE" \
         --output "$METHOD_OUT" 2>&1; then
         echo "Method $METHOD completed successfully."
         COMPLETED="$COMPLETED $METHOD"

@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Run corrected Tempora protocol over all 8 methods and 15 corruptions with 512 samples/corruption: measured intrinsic/extrinsic timing, frozen-state amortised utility, and paper-reported core score settings."
+milestone: method_runs
+notes: "Rerun all 8 methods with CUDA-synchronized, normalized timings (LATENCY_SCALE=10) so Tempora utilities use paper-comparable temporal pressure instead of raw fast-GPU wall-clock speed."

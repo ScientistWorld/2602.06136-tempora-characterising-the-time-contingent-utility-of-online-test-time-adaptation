@@ -13,7 +13,7 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Previous artifacts contain all 8 TTA methods across 17 experiments (offline + 5 discrete + 5 continuous + 6 amortised), but they were produced before the corrected timing/freeze protocol. They are retained as historical results only until the submitted corrected run finishes.
+Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
 
 **Offline accuracy ranking:**
 LAME (46.2%) > Standard (38.5%) > NEO (37.3%) > AdaBN (33.3%) > ETA (33.1%) > Tent (33.0%) > SHOT-IM (23.8%) > SAR (17.0%)
@@ -21,17 +21,18 @@ LAME (46.2%) > Standard (38.5%) > NEO (37.3%) > AdaBN (33.3%) > ETA (33.1%) > Te
 **Continuous utility T=50ms (tight temporal pressure):**
 Standard (38.4%) > NEO (37.3%) > ETA (33.1%) > AdaBN (30.8%) > Tent (18.4%) > SHOT-IM (16.8%) > LAME (22.5%) > SAR (5.4%)
 
-**Historical qualitative pattern:** Offline winner LAME (46.2%) dropped dramatically under temporal pressure in the previous artifacts.
-- At T=50ms: LAME's U_continuous = 22.5% (kappa=0.47), losing to Standard (38.4%) and NEO (37.3%)
-- Rank instability clearly reproduced: the fastest methods (Standard, NEO) win under tight constraints
+**Latest run status:** method execution is valid, but the temporal claim is not yet validated.
+- Raw measured forward times on the GPU were about 4 ms per batch, while the paper baseline in the metric was 39.9 ms.
+- Because of that mismatch, most methods had kappa near 1.0 and beta near 1.0; adaptation was effectively unconstrained.
+- I added synchronized CUDA timers and a latency normalization scale so measured timings are converted to paper-comparable units before computing Tempora utilities.
 
 **Discrete utility rho=100%:**
 NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LAME (31.1%) > SHOT-IM (20.4%) > SAR (9.9%)
 
-**scores.json:** will be overwritten by the submitted corrected run.
+**scores.json:** currently reflects job `865a664c-19e`; it will be overwritten by the normalized-timing run.
 
 ## Remaining
-- Re-run the corrected pipeline and inspect `scoring/scores.json` before restoring any milestone above `none`.
+- Re-run the corrected pipeline with normalized latency and inspect whether temporal utility changes the method ranking enough to support `core_claim`.
 - Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
 - Make `scripts/download.sh` fully self-contained for a fresh clone; current data access still relies on locally available ImageNet val/ResNet assets.
 
@@ -48,3 +49,4 @@ NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LA
 - LAME implementation uses explicit k-NN (may have different overhead than paper's optimized version)
 - Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.
+- Runtime measurements are normalized before Tempora utility calculation (`LATENCY_SCALE`, default 10.0) so a fast GPU run remains comparable to the paper's ResNet-50 baseline timing rather than treating hardware speed as an algorithmic improvement.
