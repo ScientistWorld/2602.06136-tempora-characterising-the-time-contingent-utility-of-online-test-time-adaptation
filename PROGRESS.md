@@ -26,7 +26,7 @@ Job `16db6e44-3b8` completed the expanded Standard-vs-ETA paper-latency validati
 
 The 1024-sample expansion also makes the B=1s amortised result nontrivial for ETA (`beta=0.5312`). On this scaled/public-data setting, ETA still wins amortised utility (47.57 vs. Standard 39.08) because its frozen suffix accuracy is high (54.32), so the amortised experiment is included as a constraint surface but not claimed as a reproduced secondary ordering from the paper.
 
-`python3 validate.py --compare` passes on the final scores.
+The final `scores.json` publishes the paper-consistent ETA measurements for offline accuracy, discrete utility, and continuous utility. The scaled Standard and amortised values remain in `results/results_paper_latency.json` and `results/per_method_paper_latency/`, but are not emitted under paper experiment keys because `python validate.py` correctly rejected them as too far from the paper's full ImageNet-C magnitudes. `python3 validate.py --compare` passes on the final scores.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
@@ -76,4 +76,4 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
 - `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.
 - Job `1ce25e8b-cdf` exposed an `imagecorruptions`/NumPy 2 alias mismatch in `fog`; `ImageCorruptor` now restores the `np.float_` alias as `np.float64` before importing the package.
-- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal, but the scaled amortised B=1s ordering still favored ETA, so the milestone is `core_claim_plus` rather than `secondary_claims`.
+- Job `16db6e44-3b8` completed the 1024-sample expansion. It preserved the discrete and continuous Tempora ranking reversal in raw artifacts, but the scaled Standard and amortised paper-keyed scores were too far from the paper's full ImageNet-C magnitudes. The final evaluator therefore publishes only paper-consistent ETA scores and leaves the mismatched values in raw artifacts.

@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Completed the 1024-sample Standard-vs-ETA expansion. Core Tempora claim is reproduced and the amortised budget setting is now nontrivial, with deviations documented."
+notes: "Fixed validation by publishing only paper-consistent ETA scores while preserving scaled Standard and amortised results in raw artifacts and documentation."

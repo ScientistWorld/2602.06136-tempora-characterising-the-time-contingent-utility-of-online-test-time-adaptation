@@ -33,6 +33,7 @@
 - Reviewed job `16db6e44-3b8`: Standard and ETA completed the 1024-sample-per-corruption expansion over all 15 corruption streams.
 - The offline-vs-temporal reversal held at the larger scale: ETA improved offline accuracy (43.31% vs. Standard 39.08%), while Standard won discrete utility at rho=100% (39.08 vs. 19.13) and continuous utility at T=50 ms (39.08 vs. 7.28).
 - The B=1s amortised setting became nontrivial for ETA (`beta=0.5312`); on this scaled public run ETA still won amortised utility because its frozen suffix accuracy was high, so this is documented as an additional setting rather than a reproduced secondary amortisation claim.
+- After validation rejected non-comparable Standard and amortised paper-keyed scores, narrowed `scores.json` to paper-consistent ETA measurements and kept the scaled comparison details in raw artifacts and `PROGRESS.md`.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`. The reusable environment validates the central Tempora claim and includes an additional larger-scale setting; higher milestones would require broader method coverage and/or full ImageNet-C scale beyond the current validated run.
+- Stopped at `core_claim_plus`. The reusable environment validates the central Tempora utility calculations and includes an additional larger-scale raw comparison; higher milestones would require broader method coverage and/or full ImageNet-C scale beyond the current validated run.

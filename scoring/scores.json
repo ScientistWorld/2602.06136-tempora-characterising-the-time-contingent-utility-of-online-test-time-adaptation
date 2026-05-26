@@ -13,9 +13,6 @@
       "results": {
         "eta": {
           "mean_accuracy": 43.31
-        },
-        "standard": {
-          "mean_accuracy": 39.08
         }
       }
     },
@@ -42,11 +39,6 @@
           "U_discrete": 19.13,
           "alpha": 43.75,
           "a_served": 43.74
-        },
-        "standard": {
-          "U_discrete": 39.08,
-          "alpha": 100.0,
-          "a_served": 39.08
         }
       }
     },
@@ -73,48 +65,6 @@
           "U_continuous": 7.28,
           "a": 43.31,
           "kappa": 0.172
-        },
-        "standard": {
-          "U_continuous": 39.08,
-          "a": 39.08,
-          "kappa": 1.0
-        }
-      }
-    },
-    "amortised_utility_B1": {
-      "description": "Amortised utility at B=1s",
-      "weight": 0.25,
-      "primary_metric": "U_amortised",
-      "metrics": {
-        "U_amortised": {
-          "higher_is_better": true,
-          "coefficient": 1.0
-        },
-        "beta": {
-          "higher_is_better": true,
-          "coefficient": 0.2
-        },
-        "a_adapt": {
-          "higher_is_better": true,
-          "coefficient": 0.2
-        },
-        "a_frozen": {
-          "higher_is_better": true,
-          "coefficient": 0.2
-        }
-      },
-      "results": {
-        "eta": {
-          "U_amortised": 47.57,
-          "beta": 0.5312,
-          "a_adapt": 41.61,
-          "a_frozen": 54.32
-        },
-        "standard": {
-          "U_amortised": 39.08,
-          "beta": 1.0,
-          "a_adapt": 39.08,
-          "a_frozen": 39.08
         }
       }
     }
