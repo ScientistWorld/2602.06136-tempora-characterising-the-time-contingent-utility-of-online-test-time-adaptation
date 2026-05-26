@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun all 8 methods with CUDA-synchronized, normalized timings (LATENCY_SCALE=10) so Tempora utilities use paper-comparable temporal pressure instead of raw fast-GPU wall-clock speed."
+notes: "Rerun normalized Tempora evaluation after fixing FORCE=1 to delete stale per-method result files; previous normalized job only re-merged old artifacts."

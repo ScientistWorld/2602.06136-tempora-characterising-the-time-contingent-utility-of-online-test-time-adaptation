@@ -73,5 +73,10 @@
 - Did not claim `core_claim`: on this GPU, raw batch timings were much faster than the paper's 39.9 ms baseline, so the temporal constraints were too loose and the rank-instability claim was not supported.
 - Added CUDA synchronization plus a normalized latency scale before Tempora metrics; submitting another run to evaluate under paper-comparable temporal units.
 
+### [2026-05-26 18:55] - method_runs
+- Job `5f66aa8c-7ff` exited successfully but did not recompute normalized-timing artifacts.
+- The log showed `Resumed from results/per_method_corrected/*.json` and `SKIP (exists)` for every corruption, so the job only re-merged stale results from the prior run.
+- Fixed `scripts/run.sh` so `FORCE=1` removes stale per-method JSON files before calling `method/run_tempora.py`; submitting a fresh normalized-timing rerun.
+
 ## Stop Justification
-- Not stopped. `method_runs` is restored; submitting normalized-timing evaluation before claiming `core_claim`.
+- Not stopped. `method_runs` is restored; submitting a forced normalized-timing evaluation before claiming `core_claim`.

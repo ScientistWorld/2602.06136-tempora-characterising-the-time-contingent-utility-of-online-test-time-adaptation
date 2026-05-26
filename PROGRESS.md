@@ -29,10 +29,13 @@ Standard (38.4%) > NEO (37.3%) > ETA (33.1%) > AdaBN (30.8%) > Tent (18.4%) > SH
 **Discrete utility rho=100%:**
 NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LAME (31.1%) > SHOT-IM (20.4%) > SAR (9.9%)
 
-**scores.json:** currently reflects job `865a664c-19e`; it will be overwritten by the normalized-timing run.
+Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timings, but the stdout shows every corruption was skipped from existing per-method JSON files. The job only re-merged stale artifacts from `865a664c-19e`, so it does not advance the milestone and its scores should be ignored for the normalized-timing claim.
+
+**scores.json:** currently still reflects stale artifacts from job `865a664c-19e`; it will be overwritten by the forced normalized-timing rerun.
 
 ## Remaining
 - Re-run the corrected pipeline with normalized latency and inspect whether temporal utility changes the method ranking enough to support `core_claim`.
+- Confirm the forced rerun recomputes per-method artifacts instead of resuming stale corruptions.
 - Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
 - Make `scripts/download.sh` fully self-contained for a fresh clone; current data access still relies on locally available ImageNet val/ResNet assets.
 
@@ -50,3 +53,4 @@ NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LA
 - Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.
 - Runtime measurements are normalized before Tempora utility calculation (`LATENCY_SCALE`, default 10.0) so a fast GPU run remains comparable to the paper's ResNet-50 baseline timing rather than treating hardware speed as an algorithmic improvement.
+- Job `5f66aa8c-7ff` exposed a resume/force bug: `FORCE=1` bypassed shell-level skips but `method/run_tempora.py` still resumed existing per-corruption entries. `scripts/run.sh` now deletes stale per-method JSON outputs when `FORCE=1`.

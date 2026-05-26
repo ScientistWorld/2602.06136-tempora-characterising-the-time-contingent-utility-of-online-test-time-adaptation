@@ -33,6 +33,11 @@ LATENCY_SCALE="${LATENCY_SCALE:-10.0}"
 # Create output directories
 mkdir -p "$RESULTS_DIR" "$(dirname "$RESULTS_FILE")" "$(dirname "$SCORES_FILE")"
 
+if [ "$FORCE" = "1" ] && [ -f "$RESULTS_FILE" ]; then
+    echo "Removing existing merged results because FORCE=1: $RESULTS_FILE"
+    rm -f "$RESULTS_FILE"
+fi
+
 echo "=== Tempora Evaluation (per-method process isolation) ==="
 echo "Batch size: $BATCH_SIZE"
 echo "Device: $DEVICE"
@@ -60,6 +65,14 @@ for METHOD in $METHODS; do
         echo "Skipping $METHOD - results already exist at $METHOD_OUT"
         COMPLETED="$COMPLETED $METHOD"
         continue
+    fi
+
+    # method/run_tempora.py supports resuming individual corruptions from an
+    # existing JSON. Remove stale per-method artifacts when FORCE=1 so changes
+    # to timing/evaluation parameters actually trigger a full recomputation.
+    if [ "$FORCE" = "1" ] && [ -f "$METHOD_OUT" ]; then
+        echo "Removing existing $METHOD_OUT because FORCE=1"
+        rm -f "$METHOD_OUT"
     fi
 
     # Run as separate process - each gets completely fresh GPU memory
