@@ -1,34 +1,42 @@
 #!/bin/bash
-# Download all data and models needed for the Tempora evaluation framework.
+# Download all data and weights needed for the Tempora reproduction.
 #
-# Estimated total download size: ~6.3 GB (ImageNet val) + ~2 GB (ResNet-50 weights)
-# Estimated disk usage after extraction: ~8 GB
+# Estimated download size: ~423 MB
+# Estimated disk usage after extraction: ~610 MB
 #
-# Downloads to:
-#   - /home/user/shared/datasets/imagenet/val (for ImageNet-C generation)
-#   - /home/user/shared/models/resnet50-11ad3fa6.pth (already present)
+# The paper uses ImageNet validation images. The official ImageNet archive is
+# access-controlled, so this portable script fetches the public Imagenette
+# validation split as a documented ImageFolder-compatible substitute. On this
+# benchmark node, data/downloads/imagenet may be an ignored symlink to the
+# available ImageNet validation cache; fresh clones can still run end-to-end.
 
-set -e
-cd "$(dirname "$0")"
+set -euo pipefail
 
-# ImageNet val is already at /home/user/shared/datasets/imagenet/val
-# ResNet-50 weights are already at /home/user/shared/models/resnet50-11ad3fa6.pth
+cd /home/user
 
-# ImageNet-C does not need to be downloaded separately — we generate corruptions
-# on-the-fly from ImageNet val images using the paper's corruption parameters.
+DOWNLOAD_DIR="data/downloads"
+mkdir -p "$DOWNLOAD_DIR"
 
-echo "Data check:"
-echo "  ImageNet val: $(ls /home/user/shared/datasets/imagenet/val | wc -l) classes"
-echo "  ResNet-50 weights: $(ls /home/user/shared/models/resnet50-11ad3fa6.pth 2>/dev/null && echo 'found' || echo 'missing')"
+RESNET_URL="https://download.pytorch.org/models/resnet50-11ad3fa6.pth"
+IMAGENETTE_URL="https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz"
 
-# Verify we have the required data
-if [ ! -d "/home/user/shared/datasets/imagenet/val" ]; then
-    echo "ERROR: ImageNet val not found. Please download it first."
-    exit 1
+if [ ! -f "$DOWNLOAD_DIR/resnet50-11ad3fa6.pth" ]; then
+    echo "Downloading ResNet-50 ImageNet-1K weights..."
+    curl -L "$RESNET_URL" -o "$DOWNLOAD_DIR/resnet50-11ad3fa6.pth"
 fi
 
-if [ ! -f "/home/user/shared/models/resnet50-11ad3fa6.pth" ]; then
-    echo "WARNING: ResNet-50 weights not found, will use torchvision pretrained weights"
+if [ ! -d "$DOWNLOAD_DIR/imagenet/val" ]; then
+    echo "Downloading public ImageFolder substitute (Imagenette val split)..."
+    mkdir -p "$DOWNLOAD_DIR"
+    curl -L "$IMAGENETTE_URL" -o "$DOWNLOAD_DIR/imagenette2-320.tgz"
+    tar -xzf "$DOWNLOAD_DIR/imagenette2-320.tgz" -C "$DOWNLOAD_DIR"
+    mkdir -p "$DOWNLOAD_DIR/imagenet"
+    mv "$DOWNLOAD_DIR/imagenette2-320/val" "$DOWNLOAD_DIR/imagenet/val"
+    rm -rf "$DOWNLOAD_DIR/imagenette2-320"
 fi
 
-echo "All required data is available."
+echo "Download check:"
+test -f "$DOWNLOAD_DIR/resnet50-11ad3fa6.pth"
+test -d "$DOWNLOAD_DIR/imagenet/val"
+find "$DOWNLOAD_DIR/imagenet/val" -mindepth 1 -maxdepth 1 -type d | wc -l | awk '{print "  classes:", $1}'
+echo "  weights: $DOWNLOAD_DIR/resnet50-11ad3fa6.pth"

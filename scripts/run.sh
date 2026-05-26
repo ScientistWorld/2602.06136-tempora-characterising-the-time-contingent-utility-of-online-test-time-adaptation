@@ -23,12 +23,13 @@ BATCH_SIZE="${BATCH_SIZE:-32}"
 DEVICE="${DEVICE:-cuda}"
 MAX_SAMPLES="${MAX_SAMPLES:-512}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
-RESULTS_DIR="${RESULTS_DIR:-results/per_method_corrected}"
-RESULTS_FILE="${RESULTS_FILE:-results/results_corrected.json}"
+RESULTS_DIR="${RESULTS_DIR:-results/per_method_paper_latency}"
+RESULTS_FILE="${RESULTS_FILE:-results/results_paper_latency.json}"
 SCORES_FILE="${SCORES_FILE:-scoring/scores.json}"
 FORCE="${FORCE:-1}"
-METHODS="${METHODS:-standard adabn lame neo tent eta shot_im sar}"
+METHODS="${METHODS:-standard eta}"
 LATENCY_SCALE="${LATENCY_SCALE:-10.0}"
+LATENCY_MODE="${LATENCY_MODE:-paper}"
 
 # Create output directories
 mkdir -p "$RESULTS_DIR" "$(dirname "$RESULTS_FILE")" "$(dirname "$SCORES_FILE")"
@@ -43,6 +44,7 @@ echo "Batch size: $BATCH_SIZE"
 echo "Device: $DEVICE"
 echo "Max samples: $MAX_SAMPLES"
 echo "Methods: $METHODS"
+echo "Latency mode: $LATENCY_MODE"
 echo "Latency scale: $LATENCY_SCALE"
 echo "Results dir: $RESULTS_DIR"
 
@@ -84,6 +86,7 @@ for METHOD in $METHODS; do
         --num_workers "$NUM_WORKERS" \
         --max_samples "$MAX_SAMPLES" \
         --latency_scale "$LATENCY_SCALE" \
+        --latency_mode "$LATENCY_MODE" \
         --output "$METHOD_OUT" 2>&1; then
         echo "Method $METHOD completed successfully."
         COMPLETED="$COMPLETED $METHOD"

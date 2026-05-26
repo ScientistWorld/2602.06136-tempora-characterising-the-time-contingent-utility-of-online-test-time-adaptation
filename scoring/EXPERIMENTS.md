@@ -22,3 +22,10 @@ when their offline accuracy is high.
 Measures interactive utility with a tight 50 ms response threshold. Predictions
 are discounted continuously as latency exceeds the threshold, capturing the
 trade-off between prediction quality and responsiveness.
+
+## amortised_utility_B1
+
+Measures utility when a stream has only a 1 second cumulative adaptation
+overhead budget. After the budget is exhausted, the adapted state is frozen and
+the remaining examples are scored with that frozen state, so methods must earn
+accuracy gains that survive beyond the period where adaptation is allowed.

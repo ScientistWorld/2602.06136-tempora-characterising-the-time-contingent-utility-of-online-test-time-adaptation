@@ -16,6 +16,7 @@ python3 method/run_tempora.py \
     --batch_size 64 \
     --device cuda \
     --max_samples 8192 \
+    --latency_mode paper \
     --output results/results.json
 
 # Call evaluate.sh to ensure scoring/scores.json is in the right format

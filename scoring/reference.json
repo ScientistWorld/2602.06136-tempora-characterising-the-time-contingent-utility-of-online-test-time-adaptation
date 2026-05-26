@@ -1,21 +1,21 @@
 {
   "experiments": {
     "offline_accuracy": {
-      "description": "Paper Table 1: offline ImageNet-C severity-5 accuracy averaged over the four tabled corruptions (impulse noise, brightness, defocus blur, contrast).",
+      "description": "Paper Table 8: offline ImageNet-C severity-5 accuracy averaged over all 15 corruptions.",
       "weight": 0.25,
       "primary_metric": "mean_accuracy",
       "metrics": {
         "mean_accuracy": {"higher_is_better": true, "coefficient": 1.0}
       },
       "results": {
-        "standard": {"type": "baseline", "mean_accuracy": 21.27},
-        "adabn": {"type": "proposed", "mean_accuracy": 28.49},
-        "lame": {"type": "proposed", "mean_accuracy": 20.94},
-        "neo": {"type": "proposed", "mean_accuracy": 23.66},
-        "tent": {"type": "proposed", "mean_accuracy": 38.20},
-        "eta": {"type": "proposed", "mean_accuracy": 46.21},
-        "shot_im": {"type": "proposed", "mean_accuracy": 34.72},
-        "sar": {"type": "proposed", "mean_accuracy": 41.84}
+        "standard": {"type": "baseline", "mean_accuracy": 18.16},
+        "adabn": {"type": "proposed", "mean_accuracy": 31.72},
+        "lame": {"type": "proposed", "mean_accuracy": 17.40},
+        "neo": {"type": "proposed", "mean_accuracy": 22.14},
+        "tent": {"type": "proposed", "mean_accuracy": 42.88},
+        "eta": {"type": "proposed", "mean_accuracy": 48.35},
+        "shot_im": {"type": "proposed", "mean_accuracy": 42.43},
+        "sar": {"type": "proposed", "mean_accuracy": 44.14}
       }
     },
     "discrete_utility_100": {

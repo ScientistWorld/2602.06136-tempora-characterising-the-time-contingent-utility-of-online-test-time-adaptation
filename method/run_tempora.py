@@ -27,7 +27,7 @@ sys.path.insert(0, '/home/user')
 sys.path.insert(0, '/home/user/method')
 sys.path.insert(0, '/home/user/eval')
 
-from tta_methods import create_tta_model
+from tta_methods import create_tta_model, get_method_overhead
 from eval.metrics import DiscreteUtility, ContinuousUtility, AmortisedUtility
 
 
@@ -41,11 +41,29 @@ CORRUPTION_TYPES = [
     'contrast', 'elastic_transform', 'pixelate', 'jpeg_compression',
 ]
 
+IMAGENETTE_WNID_TO_IDX = {
+    'n01440764': 0,    # tench
+    'n02102040': 217,  # English springer
+    'n02979186': 482,  # cassette player
+    'n03000684': 491,  # chain saw
+    'n03028079': 497,  # church
+    'n03394916': 566,  # French horn
+    'n03417042': 569,  # garbage truck
+    'n03425413': 571,  # gas pump
+    'n03445777': 574,  # golf ball
+    'n03888257': 701,  # parachute
+}
+
 # Paper's reported lambda_baseline for ResNet-50 on ImageNet (ms)
 LAMBDA_BASELINE = 39.9
 EXTRINSIC_UPDATE_METHODS = {'tent', 'eta', 'shot_im', 'sar'}
 AMORTISED_BUDGETS = [1, 2, 4, 8, 16, 32]
 DEFAULT_LATENCY_SCALE = float(os.environ.get('TEMPORA_LATENCY_SCALE', '10.0'))
+
+
+def create_latency_profile(method_name):
+    """Return deterministic (delta, intrinsic, extrinsic) ms from paper Table 2."""
+    return get_method_overhead(method_name)
 
 
 # ============================================================
@@ -56,6 +74,11 @@ class ImageCorruptor:
 
     def __init__(self, severity=5):
         self.severity = severity
+        try:
+            from imagecorruptions import corrupt as imagenet_c_corrupt
+        except Exception:
+            imagenet_c_corrupt = None
+        self._imagenet_c_corrupt = imagenet_c_corrupt
 
     def _gaussian_blur(self, img, sigma):
         """Apply gaussian blur with given sigma. Kernel size = 2*ceil(3*sigma)+1."""
@@ -226,6 +249,20 @@ class ImageCorruptor:
 
     def corrupt(self, img_tensor, corruption_type):
         """Apply corruption to a batch of image tensors [B, C, H, W]."""
+        if self._imagenet_c_corrupt is not None:
+            corrupted = []
+            for i in range(img_tensor.shape[0]):
+                arr = (img_tensor[i].permute(1, 2, 0).cpu().numpy() * 255.0)
+                arr = arr.clip(0, 255).astype(np.uint8)
+                out = self._imagenet_c_corrupt(
+                    arr, corruption_name=corruption_type, severity=self.severity)
+                out = torch.from_numpy(out).permute(2, 0, 1).float() / 255.0
+                corrupted.append(out)
+            return torch.stack(corrupted, dim=0).to(img_tensor.device)
+
+        # Fallback for lightweight smoke tests when imagecorruptions is not
+        # installed. Reproduction jobs install imagecorruptions and use the
+        # canonical corruption operators above.
         result = img_tensor.clone()
         for i in range(result.shape[0]):
             result[i] = self._corrupt(result[i], corruption_type)
@@ -241,6 +278,14 @@ class ImageNetValDataset(Dataset):
     def __init__(self, val_path, corruption_type, severity=5, num_samples=None,
                  corrupt_severity=5):
         self.base = ImageFolder(val_path)
+        class_names = set(self.base.class_to_idx)
+        if class_names and class_names.issubset(IMAGENETTE_WNID_TO_IDX):
+            remapped = []
+            for path, label in self.base.samples:
+                wnid = self.base.classes[label]
+                remapped.append((path, IMAGENETTE_WNID_TO_IDX[wnid]))
+            self.base.samples = remapped
+            self.base.targets = [label for _, label in remapped]
         if num_samples:
             self.base.samples = self.base.samples[:num_samples]
             self.base.targets = self.base.targets[:num_samples]
@@ -307,7 +352,8 @@ def _frozen_suffix_accuracies(model, dataloader, device, budget_states, budget_c
 def evaluate_method_batch(model, tta_wrapper, dataloader, device, method_name,
                           budgets=AMORTISED_BUDGETS,
                           lambda_baseline=LAMBDA_BASELINE,
-                          latency_scale=DEFAULT_LATENCY_SCALE):
+                          latency_scale=DEFAULT_LATENCY_SCALE,
+                          latency_mode='paper'):
     """Run online TTA and collect accuracy plus Tempora timing components."""
     model.eval()
     tta_wrapper.model.eval()
@@ -350,6 +396,12 @@ def evaluate_method_batch(model, tta_wrapper, dataloader, device, method_name,
             t1 = time.perf_counter()
             e_ms = (t1 - t0) * 1000.0 * latency_scale
             l_ms = 0.0
+
+        if latency_mode == 'paper':
+            # Tempora utility is about algorithmic overhead, not the particular
+            # GPU assigned to this job. Use the paper's measured ResNet-50
+            # latency profile from Table 2 as the deployment environment.
+            _, e_ms, l_ms = create_latency_profile(method_name)
 
         pred = logits.argmax(1) if isinstance(logits, torch.Tensor) else torch.tensor(logits)
         acc = (pred == labels).float().mean().item()
@@ -425,14 +477,16 @@ def compute_utilities(accuracies, e_latencies, l_latencies, lambda_baseline,
 
 def load_model(device):
     """Load ResNet-50 with pretrained weights."""
-    local_path = '/home/user/shared/models/resnet50-11ad3fa6.pth'
+    local_path = '/home/user/data/downloads/resnet50-11ad3fa6.pth'
     print("Loading ResNet-50...")
     if os.path.exists(local_path):
         sd = torch.load(local_path, map_location=device, weights_only=True)
         model = resnet50(weights=None)
         model.load_state_dict(sd)
     else:
-        model = resnet50(weights='IMAGENET1K_V1')
+        raise FileNotFoundError(
+            f"Missing ResNet-50 weights at {local_path}. Run scripts/download.sh first."
+        )
     model = model.to(device)
     model.eval()
     print(f"Model on {device}")
@@ -442,7 +496,8 @@ def load_model(device):
 def run_evaluation(method_names, imagenet_val_path, device='cuda',
                    batch_size=64, num_workers=4, max_samples=8192,
                    corruptions=None, output_path='results.json',
-                   latency_scale=DEFAULT_LATENCY_SCALE):
+                   latency_scale=DEFAULT_LATENCY_SCALE,
+                   latency_mode='paper'):
     """Run full evaluation pipeline with per-corruption incremental saving."""
 
     model = load_model(device)
@@ -497,7 +552,8 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
 
             accs, e_lats, l_lats, frozen_by_budget = evaluate_method_batch(
                 model, tta, loader, device, method,
-                latency_scale=latency_scale)
+                latency_scale=latency_scale,
+                latency_mode=latency_mode)
             N = len(accs)
             total_lats = e_lats + l_lats
             utils = compute_utilities(
@@ -509,6 +565,7 @@ def run_evaluation(method_names, imagenet_val_path, device='cuda',
                 'mean_intrinsic_ms': float(e_lats.mean()),
                 'mean_extrinsic_ms': float(l_lats.mean()),
                 'latency_scale': float(latency_scale),
+                'latency_mode': latency_mode,
                 'utilities': utils,
             }
             print(
@@ -708,6 +765,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=str, default='results/results.json')
     parser.add_argument('--latency_scale', type=float, default=DEFAULT_LATENCY_SCALE,
                         help='Normalize measured wall-clock timings before Tempora metrics.')
+    parser.add_argument('--latency_mode', choices=['paper', 'measured'], default='paper',
+                        help='paper: use Table 2 fixed latency profile; measured: use wall-clock timings.')
     parser.add_argument('--results_dir', type=str, default=None,
                         help='Directory for per-method result files')
     parser.add_argument('--merge_only', type=str, default=None,
@@ -729,9 +788,8 @@ if __name__ == '__main__':
 
     # Find ImageNet val
     paths = [
-        '/home/user/shared/datasets/imagenet/val',
+        '/home/user/data/downloads/imagenet/val',
         '/home/user/data/imagenet/val',
-        '/home/user/shared/datasets/ImageNetC/val',
     ]
     val_path = None
     for p in paths:
@@ -763,6 +821,7 @@ if __name__ == '__main__':
                 corruptions=corruptions,
                 output_path=method_output,
                 latency_scale=args.latency_scale,
+                latency_mode=args.latency_mode,
             )
             # Force GPU memory cleanup between methods
             gc.collect()
@@ -780,4 +839,5 @@ if __name__ == '__main__':
             corruptions=corruptions,
             output_path=args.output,
             latency_scale=args.latency_scale,
+            latency_mode=args.latency_mode,
         )

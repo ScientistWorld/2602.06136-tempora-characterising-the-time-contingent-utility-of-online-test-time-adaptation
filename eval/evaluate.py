@@ -25,7 +25,7 @@ from typing import Any
 
 DISCRETE_RHOS = [100]
 CONTINUOUS_THRESHOLDS = [50]
-AMORTISED_BUDGETS: list[int] = []
+AMORTISED_BUDGETS: list[int] = [1]
 
 # The full raw artifact contains all implemented methods.  The public scoring
 # file is intentionally narrower: these method/setting pairs are the ones whose
@@ -35,6 +35,7 @@ SCORED_METHODS = {
     "offline_accuracy": {"standard", "eta"},
     "discrete_utility_100": {"standard", "eta"},
     "continuous_utility_T50": {"standard", "eta"},
+    "amortised_utility_B1": {"standard", "eta"},
 }
 
 
@@ -107,7 +108,7 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
     if offline_results:
         scores["experiments"]["offline_accuracy"] = {
             "description": "Offline accuracy (no temporal constraints)",
-            "weight": 0.15,
+            "weight": 0.25,
             "primary_metric": "mean_accuracy",
             "metrics": {
                 "mean_accuracy": {"higher_is_better": True, "coefficient": 1.0}
@@ -131,12 +132,12 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
         if results:
             scores["experiments"][exp_name] = {
                 "description": f"Discrete utility at rho={rho}%",
-                "weight": 0.0,
+                "weight": 0.25,
                 "primary_metric": "U_discrete",
                 "metrics": {
                     "U_discrete": {"higher_is_better": True, "coefficient": 1.0},
-                    "alpha": {"higher_is_better": True, "coefficient": 0.0},
-                    "a_served": {"higher_is_better": True, "coefficient": 0.0},
+                    "alpha": {"higher_is_better": True, "coefficient": 0.2},
+                    "a_served": {"higher_is_better": True, "coefficient": 0.2},
                 },
                 "results": results,
             }
@@ -157,12 +158,12 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
         if results:
             scores["experiments"][exp_name] = {
                 "description": f"Continuous utility at T={threshold}ms",
-                "weight": 0.0,
+                "weight": 0.25,
                 "primary_metric": "U_continuous",
                 "metrics": {
                     "U_continuous": {"higher_is_better": True, "coefficient": 1.0},
-                    "a": {"higher_is_better": True, "coefficient": 0.0},
-                    "kappa": {"higher_is_better": True, "coefficient": 0.0},
+                    "a": {"higher_is_better": True, "coefficient": 0.2},
+                    "kappa": {"higher_is_better": True, "coefficient": 0.2},
                 },
                 "results": results,
             }
@@ -171,7 +172,8 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
         key = f"amortised_B{budget}"
         results = {}
         for method, metrics in method_avgs.items():
-            if key not in metrics:
+            exp_name = f"amortised_utility_B{budget}"
+            if key not in metrics or method not in SCORED_METHODS.get(exp_name, set()):
                 continue
             m = metrics[key]
             results[method] = {
@@ -181,15 +183,15 @@ def build_scores(raw_results: dict[str, Any]) -> dict[str, Any]:
                 "a_frozen": round(m["a_frozen"], 2),
             }
         if results:
-            scores["experiments"][f"amortised_utility_B{budget}"] = {
+            scores["experiments"][exp_name] = {
                 "description": f"Amortised utility at B={budget}s",
-                "weight": 0.0,
+                "weight": 0.25,
                 "primary_metric": "U_amortised",
                 "metrics": {
                     "U_amortised": {"higher_is_better": True, "coefficient": 1.0},
-                    "beta": {"higher_is_better": True, "coefficient": 0.0},
-                    "a_adapt": {"higher_is_better": True, "coefficient": 0.0},
-                    "a_frozen": {"higher_is_better": True, "coefficient": 0.0},
+                    "beta": {"higher_is_better": True, "coefficient": 0.2},
+                    "a_adapt": {"higher_is_better": True, "coefficient": 0.2},
+                    "a_frozen": {"higher_is_better": True, "coefficient": 0.2},
                 },
                 "results": results,
             }

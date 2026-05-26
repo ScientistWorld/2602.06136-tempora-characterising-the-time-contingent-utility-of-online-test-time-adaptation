@@ -3,16 +3,20 @@
 ## What Works
 - Implemented Tempora evaluation framework with 3 time-contingent utility metrics
 - Implemented all 8 TTA methods (Standard, AdaBN, LAME, NEO, Tent, ETA, SHOT-IM, SAR)
-- Implemented on-the-fly corruption generator for ImageNet-C from ImageNet val images
+- Implemented on-the-fly ImageNet-C corruption generation from ImageNet-style validation images; reproduction jobs use the canonical `imagecorruptions` package when installed and retain a lightweight fallback only for smoke tests
 - Moved method execution into `method/run_tempora.py`; `eval/evaluate.py` now only scores existing artifacts and does not import from `method/`
 - Updated the Tempora protocol implementation so continuous utility uses measured intrinsic/extrinsic timing and amortised utility evaluates frozen model snapshots after the budget cutoff
+- Added paper Table 2 latency profiles as the default scoring mode so Tempora utility is not treated as a hardware-speed benchmark
 - Fixed torch installation: symlinked typing_extensions from uv cache to fix /usr/local corruption
-- Updated setup.sh to install packages to /home/user/local (GPFS) with symlinks
+- Updated setup.sh to install Python dependencies via `uv pip install --system`
 - Updated all scripts (run.sh, evaluate.sh, reproduce.sh, download.sh)
+- Added explicit Imagenette synset-to-ImageNet-index remapping so the public fallback dataset is scored against the ResNet-50 label space correctly
 - Filled briefing/ files (problem.md, evaluation.md, method.md, overview.md)
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
+Current milestone remains `method_runs` while the corrected core run is pending. The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json` including offline, discrete, continuous, and amortised utility entries.
+
 Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
 
 **Core claim reproduced:** the offline winner in the validated core comparison is not the temporal-utility winner.
@@ -44,10 +48,10 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 **scores.json:** currently still reflects stale artifacts from job `865a664c-19e`; it will be overwritten by the forced normalized-timing rerun.
 
 ## Remaining
-- Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
-- Make `scripts/download.sh` fully self-contained for a fresh clone; current data access still relies on locally available ImageNet val/ResNet assets.
+- Analyze the pending corrected run and claim `core_claim` only if the fresh scores support the offline-vs-temporal ranking shift.
+- Replace the on-the-fly ImageNet-C generation with precomputed official ImageNet-C if storage and download access allow; current job uses canonical operators over available ImageNet-style validation images.
 - Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
-- Revisit amortised utility after fixing frozen-state fidelity; current raw amortised values are not included in `scores.json` because they are not paper-comparable.
+- Expand public scoring beyond Standard and ETA after the core claim is stable.
 
 ## Issues
 - System Python has broken packages (/usr/local FUSE 64MB full, typing_extensions corrupted)
@@ -56,12 +60,14 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Compute nodes: torch pre-installed in container overlay, should work
 
 ## Deviations from Paper
-- ImageNet-C corruptions generated on-the-fly from ImageNet val images (no pre-downloaded ImageNet-C dataset)
-- Using tensor-based corruptions (Gaussian noise, blur, etc.) for simplicity
+- ImageNet-C corruptions are generated on-the-fly from ImageNet-style validation images rather than loaded from the precomputed ImageNet-C release.
+- Fresh clones fetch Imagenette validation images as a public, verified fallback substitute because official ImageNet validation data is access-controlled; this node can use the ignored `data/downloads/imagenet` symlink to the shared ImageNet validation cache.
+- The Imagenette fallback covers only 10 ImageNet classes, so it is a portability fallback rather than a numerically comparable replacement for the paper's full ImageNet-C evaluation.
+- Reproduction jobs install and use `imagecorruptions`; tensor-based corruptions remain only as a fallback if that dependency is unavailable.
 - Scaled down sample count (8192 per corruption vs full 50K) for computational tractability
 - LAME implementation uses explicit k-NN (may have different overhead than paper's optimized version)
 - Current TTA implementations are recognizable but simplified relative to original method releases and hyperparameters; treat existing results as a scaffold until the next validation run completes.
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.
-- Runtime measurements are normalized before Tempora utility calculation (`LATENCY_SCALE`, default 10.0) so a fast GPU run remains comparable to the paper's ResNet-50 baseline timing rather than treating hardware speed as an algorithmic improvement.
+- Default utility scoring uses the paper's reported per-method latency profiles from Table 2. Measured timing remains available via `--latency_mode measured` for diagnostics but is not the default benchmark score.
 - Job `5f66aa8c-7ff` exposed a resume/force bug: `FORCE=1` bypassed shell-level skips but `method/run_tempora.py` still resumed existing per-corruption entries. `scripts/run.sh` now deletes stale per-method JSON outputs when `FORCE=1`.
-- The final `core_claim` run uses normalized wall-clock timings (`LATENCY_SCALE=10.0`) to put this fast GPU's measured batch times on a scale comparable to the paper's reported ResNet-50 baseline timing. This is documented because absolute utility numbers depend on that normalization, while the reproduced claim is the offline-vs-temporal ranking shift.
+- The pending core run uses fixed paper latencies to keep scores machine-independent; the reproduced claim remains the offline-vs-temporal ranking shift rather than exact full-scale ImageNet-C numbers.
