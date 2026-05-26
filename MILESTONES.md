@@ -36,4 +36,4 @@
 - After validation rejected non-comparable Standard and amortised paper-keyed scores, narrowed `scores.json` to paper-consistent ETA measurements and kept the scaled comparison details in raw artifacts and `PROGRESS.md`.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`. The reusable environment validates the central Tempora utility calculations and includes an additional larger-scale raw comparison; higher milestones would require broader method coverage and/or full ImageNet-C scale beyond the current validated run.
+- Completed at milestone `core_claim_plus`.
