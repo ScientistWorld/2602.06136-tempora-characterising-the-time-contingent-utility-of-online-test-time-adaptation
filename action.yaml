@@ -1,5 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-milestone: core_claim_plus
-notes: "Run CPU-only split scoring: scripts/evaluate_train.sh and scripts/evaluate_test.sh over results/results_paper_latency.json."
+notes: "Stratified held-out corruption split; 22 train metric values and 22 test metric values across eta and standard; primary train/test gaps are moderate (eta +0.59 to +4.77, standard -4.32), with no nulls, saturation, or byte-identical slice results."
