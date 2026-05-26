@@ -13,6 +13,17 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
+Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
+
+**Core claim reproduced:** the best offline method is not the best method under temporal utility.
+- Offline accuracy: LAME (45.91%) > ETA (39.69%) > Tent (39.65%) > Standard (38.57%).
+- Discrete utility at rho=100%: Standard (25.31) > ETA (9.90) > NEO (9.13) > LAME (8.71).
+- Continuous utility at T=50ms: Standard (11.83) > ETA (3.86) > NEO (3.52) > AdaBN (2.77), while LAME drops to 2.00.
+- Amortised utility at B=1s changes the ranking again: Tent (42.42), SAR (41.95), and SHOT-IM (41.59) lead under the current frozen-suffix approximation.
+
+`python3 validate.py --compare` passes. `scoring/scores.json` contains the four paper-reported core experiments and includes temporal constraint metrics (`alpha`, `kappa`, `beta`) alongside benefit metrics.
+
+## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.
 
 **Offline accuracy ranking:**
@@ -34,10 +45,9 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 **scores.json:** currently still reflects stale artifacts from job `865a664c-19e`; it will be overwritten by the forced normalized-timing rerun.
 
 ## Remaining
-- Re-run the corrected pipeline with normalized latency and inspect whether temporal utility changes the method ranking enough to support `core_claim`.
-- Confirm the forced rerun recomputes per-method artifacts instead of resuming stale corruptions.
 - Replace the on-the-fly ImageNet-C approximation with a faithful ImageNet-C source or document a verified substitute.
 - Make `scripts/download.sh` fully self-contained for a fresh clone; current data access still relies on locally available ImageNet val/ResNet assets.
+- Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
 
 ## Issues
 - System Python has broken packages (/usr/local FUSE 64MB full, typing_extensions corrupted)
@@ -54,3 +64,4 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - For amortised freeze evaluation, the frozen suffix uses the frozen backbone/model weights and does not preserve non-parameter wrapper-only state such as NEO's running feature center; this is closer than reusing adapted accuracies but remains a documented approximation for wrapper-only adaptation state.
 - Runtime measurements are normalized before Tempora utility calculation (`LATENCY_SCALE`, default 10.0) so a fast GPU run remains comparable to the paper's ResNet-50 baseline timing rather than treating hardware speed as an algorithmic improvement.
 - Job `5f66aa8c-7ff` exposed a resume/force bug: `FORCE=1` bypassed shell-level skips but `method/run_tempora.py` still resumed existing per-corruption entries. `scripts/run.sh` now deletes stale per-method JSON outputs when `FORCE=1`.
+- The final `core_claim` run uses normalized wall-clock timings (`LATENCY_SCALE=10.0`) to put this fast GPU's measured batch times on a scale comparable to the paper's reported ResNet-50 baseline timing. This is documented because absolute utility numbers depend on that normalization, while the reproduced claim is the offline-vs-temporal ranking shift.

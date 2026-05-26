@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Rerun normalized Tempora evaluation after fixing FORCE=1 to delete stale per-method result files; previous normalized job only re-merged old artifacts."
+action: done
+milestone: core_claim
+notes: "Forced normalized-timing run completed all methods and reproduced the core Tempora claim: offline accuracy ranking changes under discrete and continuous temporal utility constraints."

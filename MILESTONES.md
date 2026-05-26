@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -78,5 +78,12 @@
 - The log showed `Resumed from results/per_method_corrected/*.json` and `SKIP (exists)` for every corruption, so the job only re-merged stale results from the prior run.
 - Fixed `scripts/run.sh` so `FORCE=1` removes stale per-method JSON files before calling `method/run_tempora.py`; submitting a fresh normalized-timing rerun.
 
+### [2026-05-26 19:10] - core_claim
+- Job `7a25f1d8-7c6` completed successfully and recomputed all eight methods over all 15 corruptions.
+- The forced normalized-timing run supports Tempora's core claim: the offline winner is not the temporal-utility winner.
+- Offline accuracy winner: LAME at 45.91%, followed by ETA at 39.69% and Tent at 39.65%.
+- Under tight temporal pressure, Standard is best on discrete utility at rho=100% (25.31) and continuous utility at T=50 ms (11.83), while LAME drops to 8.71 discrete utility and 2.00 continuous utility.
+- The scorer includes constraint metrics (`alpha`, `kappa`, `beta`) alongside benefit metrics, so the result captures both accuracy and temporal viability.
+
 ## Stop Justification
-- Not stopped. `method_runs` is restored; submitting a forced normalized-timing evaluation before claiming `core_claim`.
+- Stopped at `core_claim`: the reusable environment runs the paper's method family end-to-end, evaluates independent artifacts, and reproduces the central rank-instability claim under temporal constraints. Remaining gaps are fidelity/scale issues rather than blockers for the core claim.
