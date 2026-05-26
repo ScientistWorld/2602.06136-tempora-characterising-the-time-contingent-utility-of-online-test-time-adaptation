@@ -87,4 +87,4 @@
 - The scorer includes constraint metrics (`alpha`, `kappa`) alongside benefit metrics, so the result captures both accuracy and temporal viability.
 
 ## Stop Justification
-- Stopped at `core_claim`: the reusable environment runs the paper's method family end-to-end, evaluates independent artifacts, and reproduces the central rank-instability claim under temporal constraints. Remaining gaps are fidelity/scale issues rather than blockers for the core claim.
+- Completed at milestone `core_claim`.
