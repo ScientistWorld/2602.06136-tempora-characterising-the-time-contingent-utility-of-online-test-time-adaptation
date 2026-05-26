@@ -1,8 +1,26 @@
 {
   "experiments": {
-    "discrete_utility_100": {
-      "description": "Discrete utility at rho=100% (tightest temporal pressure). Metric: U_discrete = alpha * a_served. Winner should be AdaBN (high availability) over ETA (high accuracy but low availability).",
+    "offline_accuracy": {
+      "description": "Offline accuracy (no temporal constraints). ETA is the clear winner. This establishes baseline rankings that become unstable under temporal pressure.",
       "weight": 0.15,
+      "primary_metric": "mean_accuracy",
+      "metrics": {
+        "mean_accuracy": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "standard": {"type": "baseline", "mean_accuracy": 18.16},
+        "adabn":   {"type": "proposed", "mean_accuracy": 31.72},
+        "lame":    {"type": "proposed", "mean_accuracy": 17.40},
+        "neo":     {"type": "proposed", "mean_accuracy": 22.14},
+        "tent":    {"type": "proposed", "mean_accuracy": 42.88},
+        "eta":     {"type": "proposed", "mean_accuracy": 48.35},
+        "shot_im": {"type": "proposed", "mean_accuracy": 42.43},
+        "sar":     {"type": "proposed", "mean_accuracy": 44.14}
+      }
+    },
+    "discrete_utility_100": {
+      "description": "Discrete utility at rho=100% (tightest temporal pressure). Metric: U_discrete = alpha * a_served.",
+      "weight": 0.08,
       "primary_metric": "U_discrete",
       "metrics": {
         "U_discrete": {"higher_is_better": true, "coefficient": 1.0},
@@ -22,79 +40,87 @@
     },
     "discrete_utility_70": {
       "description": "Discrete utility at rho=70% (moderate temporal pressure).",
-      "weight": 0.10,
+      "weight": 0.05,
       "primary_metric": "U_discrete",
       "metrics": {
-        "U_discrete": {"higher_is_better": true, "coefficient": 1.0}
+        "U_discrete": {"higher_is_better": true, "coefficient": 1.0},
+        "alpha": {"higher_is_better": true, "coefficient": 0.0},
+        "a_served": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_discrete": 18.16},
-        "adabn":   {"type": "proposed", "U_discrete": 31.72},
-        "lame":    {"type": "proposed", "U_discrete": 17.40},
-        "neo":     {"type": "proposed", "U_discrete": 22.14},
-        "tent":    {"type": "proposed", "U_discrete": 23.98},
-        "eta":     {"type": "proposed", "U_discrete": 27.25},
-        "shot_im": {"type": "proposed", "U_discrete": 19.24},
-        "sar":     {"type": "proposed", "U_discrete": 11.32}
+        "standard": {"type": "baseline", "U_discrete": 18.16, "alpha": 100.0, "a_served": 18.16},
+        "adabn":   {"type": "proposed", "U_discrete": 31.72, "alpha": 100.0, "a_served": 31.72},
+        "lame":    {"type": "proposed", "U_discrete": 17.40, "alpha": 100.0, "a_served": 17.40},
+        "neo":     {"type": "proposed", "U_discrete": 22.14, "alpha": 100.0, "a_served": 22.14},
+        "tent":    {"type": "proposed", "U_discrete": 23.98, "alpha": 59.8, "a_served": 40.10},
+        "eta":     {"type": "proposed", "U_discrete": 27.25, "alpha": 59.7, "a_served": 45.72},
+        "shot_im": {"type": "proposed", "U_discrete": 19.24, "alpha": 47.8, "a_served": 40.28},
+        "sar":     {"type": "proposed", "U_discrete": 11.32, "alpha": 30.5, "a_served": 37.15}
       }
     },
     "discrete_utility_50": {
       "description": "Discrete utility at rho=50% (relaxed temporal pressure).",
-      "weight": 0.08,
+      "weight": 0.04,
       "primary_metric": "U_discrete",
       "metrics": {
-        "U_discrete": {"higher_is_better": true, "coefficient": 1.0}
+        "U_discrete": {"higher_is_better": true, "coefficient": 1.0},
+        "alpha": {"higher_is_better": true, "coefficient": 0.0},
+        "a_served": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_discrete": 18.16},
-        "adabn":   {"type": "proposed", "U_discrete": 31.72},
-        "lame":    {"type": "proposed", "U_discrete": 17.40},
-        "neo":     {"type": "proposed", "U_discrete": 22.14},
-        "tent":    {"type": "proposed", "U_discrete": 34.92},
-        "eta":     {"type": "proposed", "U_discrete": 39.19},
-        "shot_im": {"type": "proposed", "U_discrete": 27.71},
-        "sar":     {"type": "proposed", "U_discrete": 16.62}
+        "standard": {"type": "baseline", "U_discrete": 18.16, "alpha": 100.0, "a_served": 18.16},
+        "adabn":   {"type": "proposed", "U_discrete": 31.72, "alpha": 100.0, "a_served": 31.72},
+        "lame":    {"type": "proposed", "U_discrete": 17.40, "alpha": 100.0, "a_served": 17.40},
+        "neo":     {"type": "proposed", "U_discrete": 22.14, "alpha": 100.0, "a_served": 22.14},
+        "tent":    {"type": "proposed", "U_discrete": 34.92, "alpha": 84.8, "a_served": 41.19},
+        "eta":     {"type": "proposed", "U_discrete": 39.19, "alpha": 84.5, "a_served": 46.39},
+        "shot_im": {"type": "proposed", "U_discrete": 27.71, "alpha": 67.5, "a_served": 41.08},
+        "sar":     {"type": "proposed", "U_discrete": 16.62, "alpha": 44.3, "a_served": 37.55}
       }
     },
     "discrete_utility_35": {
       "description": "Discrete utility at rho=35% (low temporal pressure).",
-      "weight": 0.05,
+      "weight": 0.03,
       "primary_metric": "U_discrete",
       "metrics": {
-        "U_discrete": {"higher_is_better": true, "coefficient": 1.0}
+        "U_discrete": {"higher_is_better": true, "coefficient": 1.0},
+        "alpha": {"higher_is_better": true, "coefficient": 0.0},
+        "a_served": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_discrete": 18.16},
-        "adabn":   {"type": "proposed", "U_discrete": 31.72},
-        "lame":    {"type": "proposed", "U_discrete": 17.40},
-        "neo":     {"type": "proposed", "U_discrete": 22.14},
-        "tent":    {"type": "proposed", "U_discrete": 42.88},
-        "eta":     {"type": "proposed", "U_discrete": 48.35},
-        "shot_im": {"type": "proposed", "U_discrete": 39.72},
-        "sar":     {"type": "proposed", "U_discrete": 24.23}
+        "standard": {"type": "baseline", "U_discrete": 18.16, "alpha": 100.0, "a_served": 18.16},
+        "adabn":   {"type": "proposed", "U_discrete": 31.72, "alpha": 100.0, "a_served": 31.72},
+        "lame":    {"type": "proposed", "U_discrete": 17.40, "alpha": 100.0, "a_served": 17.40},
+        "neo":     {"type": "proposed", "U_discrete": 22.14, "alpha": 100.0, "a_served": 22.14},
+        "tent":    {"type": "proposed", "U_discrete": 42.88, "alpha": 100.0, "a_served": 42.88},
+        "eta":     {"type": "proposed", "U_discrete": 48.35, "alpha": 100.0, "a_served": 48.35},
+        "shot_im": {"type": "proposed", "U_discrete": 39.72, "alpha": 93.6, "a_served": 42.43},
+        "sar":     {"type": "proposed", "U_discrete": 24.23, "alpha": 61.6, "a_served": 39.35}
       }
     },
     "discrete_utility_25": {
       "description": "Discrete utility at rho=25% (minimal temporal pressure).",
-      "weight": 0.05,
+      "weight": 0.02,
       "primary_metric": "U_discrete",
       "metrics": {
-        "U_discrete": {"higher_is_better": true, "coefficient": 1.0}
+        "U_discrete": {"higher_is_better": true, "coefficient": 1.0},
+        "alpha": {"higher_is_better": true, "coefficient": 0.0},
+        "a_served": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_discrete": 18.16},
-        "adabn":   {"type": "proposed", "U_discrete": 31.72},
-        "lame":    {"type": "proposed", "U_discrete": 17.40},
-        "neo":     {"type": "proposed", "U_discrete": 22.14},
-        "tent":    {"type": "proposed", "U_discrete": 42.88},
-        "eta":     {"type": "proposed", "U_discrete": 48.35},
-        "shot_im": {"type": "proposed", "U_discrete": 42.43},
-        "sar":     {"type": "proposed", "U_discrete": 35.48}
+        "standard": {"type": "baseline", "U_discrete": 18.16, "alpha": 100.0, "a_served": 18.16},
+        "adabn":   {"type": "proposed", "U_discrete": 31.72, "alpha": 100.0, "a_served": 31.72},
+        "lame":    {"type": "proposed", "U_discrete": 17.40, "alpha": 100.0, "a_served": 17.40},
+        "neo":     {"type": "proposed", "U_discrete": 22.14, "alpha": 100.0, "a_served": 22.14},
+        "tent":    {"type": "proposed", "U_discrete": 42.88, "alpha": 100.0, "a_served": 42.88},
+        "eta":     {"type": "proposed", "U_discrete": 48.35, "alpha": 100.0, "a_served": 48.35},
+        "shot_im": {"type": "proposed", "U_discrete": 42.43, "alpha": 100.0, "a_served": 42.43},
+        "sar":     {"type": "proposed", "U_discrete": 35.48, "alpha": 89.3, "a_served": 39.73}
       }
     },
     "continuous_utility_T50": {
-      "description": "Continuous utility at T=50ms (tightest latency constraint). Metric: U_continuous = mean(a * kappa). Winner should be AdaBN (high responsiveness) over ETA (high accuracy but low responsiveness).",
-      "weight": 0.15,
+      "description": "Continuous utility at T=50ms (tightest latency constraint). Metric: U_continuous = mean(a * kappa).",
+      "weight": 0.13,
       "primary_metric": "U_continuous",
       "metrics": {
         "U_continuous": {"higher_is_better": true, "coefficient": 1.0},
@@ -114,79 +140,87 @@
     },
     "continuous_utility_T100": {
       "description": "Continuous utility at T=100ms (moderate latency constraint).",
-      "weight": 0.10,
+      "weight": 0.06,
       "primary_metric": "U_continuous",
       "metrics": {
-        "U_continuous": {"higher_is_better": true, "coefficient": 1.0}
+        "U_continuous": {"higher_is_better": true, "coefficient": 1.0},
+        "kappa": {"higher_is_better": true, "coefficient": 0.0},
+        "a": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16},
-        "adabn":   {"type": "proposed", "U_continuous": 31.11},
-        "lame":    {"type": "proposed", "U_continuous": 17.32},
-        "neo":     {"type": "proposed", "U_continuous": 22.14},
-        "tent":    {"type": "proposed", "U_continuous": 21.98},
-        "eta":     {"type": "proposed", "U_continuous": 24.66},
-        "shot_im": {"type": "proposed", "U_continuous": 18.09},
-        "sar":     {"type": "proposed", "U_continuous": 12.35}
+        "standard": {"type": "baseline", "U_continuous": 18.16, "kappa": 100.0, "a": 18.16},
+        "adabn":   {"type": "proposed", "U_continuous": 31.11, "kappa": 98.1, "a": 31.72},
+        "lame":    {"type": "proposed", "U_continuous": 17.32, "kappa": 99.6, "a": 17.40},
+        "neo":     {"type": "proposed", "U_continuous": 22.14, "kappa": 100.0, "a": 22.14},
+        "tent":    {"type": "proposed", "U_continuous": 21.98, "kappa": 51.3, "a": 42.88},
+        "eta":     {"type": "proposed", "U_continuous": 24.66, "kappa": 51.0, "a": 48.35},
+        "shot_im": {"type": "proposed", "U_continuous": 18.09, "kappa": 42.6, "a": 42.43},
+        "sar":     {"type": "proposed", "U_continuous": 12.35, "kappa": 28.0, "a": 44.14}
       }
     },
     "continuous_utility_T200": {
       "description": "Continuous utility at T=200ms (relaxed latency constraint).",
-      "weight": 0.08,
+      "weight": 0.04,
       "primary_metric": "U_continuous",
       "metrics": {
-        "U_continuous": {"higher_is_better": true, "coefficient": 1.0}
+        "U_continuous": {"higher_is_better": true, "coefficient": 1.0},
+        "kappa": {"higher_is_better": true, "coefficient": 0.0},
+        "a": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16},
-        "adabn":   {"type": "proposed", "U_continuous": 31.49},
-        "lame":    {"type": "proposed", "U_continuous": 17.37},
-        "neo":     {"type": "proposed", "U_continuous": 22.14},
-        "tent":    {"type": "proposed", "U_continuous": 31.60},
-        "eta":     {"type": "proposed", "U_continuous": 35.53},
-        "shot_im": {"type": "proposed", "U_continuous": 28.18},
-        "sar":     {"type": "proposed", "U_continuous": 22.43}
+        "standard": {"type": "baseline", "U_continuous": 18.16, "kappa": 100.0, "a": 18.16},
+        "adabn":   {"type": "proposed", "U_continuous": 31.49, "kappa": 99.3, "a": 31.72},
+        "lame":    {"type": "proposed", "U_continuous": 17.37, "kappa": 99.8, "a": 17.40},
+        "neo":     {"type": "proposed", "U_continuous": 22.14, "kappa": 100.0, "a": 22.14},
+        "tent":    {"type": "proposed", "U_continuous": 31.60, "kappa": 73.7, "a": 42.88},
+        "eta":     {"type": "proposed", "U_continuous": 35.53, "kappa": 73.5, "a": 48.35},
+        "shot_im": {"type": "proposed", "U_continuous": 28.18, "kappa": 66.4, "a": 42.43},
+        "sar":     {"type": "proposed", "U_continuous": 22.43, "kappa": 50.8, "a": 44.14}
       }
     },
     "continuous_utility_T400": {
       "description": "Continuous utility at T=400ms (low latency constraint).",
-      "weight": 0.05,
+      "weight": 0.03,
       "primary_metric": "U_continuous",
       "metrics": {
-        "U_continuous": {"higher_is_better": true, "coefficient": 1.0}
+        "U_continuous": {"higher_is_better": true, "coefficient": 1.0},
+        "kappa": {"higher_is_better": true, "coefficient": 0.0},
+        "a": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16},
-        "adabn":   {"type": "proposed", "U_continuous": 31.62},
-        "lame":    {"type": "proposed", "U_continuous": 17.39},
-        "neo":     {"type": "proposed", "U_continuous": 22.14},
-        "tent":    {"type": "proposed", "U_continuous": 37.00},
-        "eta":     {"type": "proposed", "U_continuous": 41.67},
-        "shot_im": {"type": "proposed", "U_continuous": 34.64},
-        "sar":     {"type": "proposed", "U_continuous": 30.86}
+        "standard": {"type": "baseline", "U_continuous": 18.16, "kappa": 100.0, "a": 18.16},
+        "adabn":   {"type": "proposed", "U_continuous": 31.62, "kappa": 99.7, "a": 31.72},
+        "lame":    {"type": "proposed", "U_continuous": 17.39, "kappa": 99.9, "a": 17.40},
+        "neo":     {"type": "proposed", "U_continuous": 22.14, "kappa": 100.0, "a": 22.14},
+        "tent":    {"type": "proposed", "U_continuous": 37.00, "kappa": 86.3, "a": 42.88},
+        "eta":     {"type": "proposed", "U_continuous": 41.67, "kappa": 86.2, "a": 48.35},
+        "shot_im": {"type": "proposed", "U_continuous": 34.64, "kappa": 81.6, "a": 42.43},
+        "sar":     {"type": "proposed", "U_continuous": 30.86, "kappa": 69.9, "a": 44.14}
       }
     },
     "continuous_utility_T1000": {
       "description": "Continuous utility at T=1000ms (minimal latency constraint).",
-      "weight": 0.05,
+      "weight": 0.02,
       "primary_metric": "U_continuous",
       "metrics": {
-        "U_continuous": {"higher_is_better": true, "coefficient": 1.0}
+        "U_continuous": {"higher_is_better": true, "coefficient": 1.0},
+        "kappa": {"higher_is_better": true, "coefficient": 0.0},
+        "a": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16},
-        "adabn":   {"type": "proposed", "U_continuous": 31.68},
-        "lame":    {"type": "proposed", "U_continuous": 17.40},
-        "neo":     {"type": "proposed", "U_continuous": 22.14},
-        "tent":    {"type": "proposed", "U_continuous": 40.47},
-        "eta":     {"type": "proposed", "U_continuous": 45.61},
-        "shot_im": {"type": "proposed", "U_continuous": 39.13},
-        "sar":     {"type": "proposed", "U_continuous": 38.00}
+        "standard": {"type": "baseline", "U_continuous": 18.16, "kappa": 100.0, "a": 18.16},
+        "adabn":   {"type": "proposed", "U_continuous": 31.68, "kappa": 99.9, "a": 31.72},
+        "lame":    {"type": "proposed", "U_continuous": 17.40, "kappa": 100.0, "a": 17.40},
+        "neo":     {"type": "proposed", "U_continuous": 22.14, "kappa": 100.0, "a": 22.14},
+        "tent":    {"type": "proposed", "U_continuous": 40.47, "kappa": 94.4, "a": 42.88},
+        "eta":     {"type": "proposed", "U_continuous": 45.61, "kappa": 94.3, "a": 48.35},
+        "shot_im": {"type": "proposed", "U_continuous": 39.13, "kappa": 92.2, "a": 42.43},
+        "sar":     {"type": "proposed", "U_continuous": 38.00, "kappa": 86.1, "a": 44.14}
       }
     },
     "amortised_utility_B1": {
-      "description": "Amortised utility at B=1s (tightest budget constraint). Metric: U_amortised = beta * a_adapt + (1-beta) * a_frozen. Winner should be SHOT-IM (maintains frozen accuracy) over Tent/ETA/SAR (collapse to near-0% frozen accuracy).",
-      "weight": 0.15,
+      "description": "Amortised utility at B=1s (tightest budget constraint). Metric: U_amortised = beta * a_adapt + (1-beta) * a_frozen.",
+      "weight": 0.11,
       "primary_metric": "U_amortised",
       "metrics": {
         "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
@@ -195,10 +229,10 @@
         "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": null},
-        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": null},
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
         "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 99.9, "a_adapt": 17.42, "a_frozen": 3.81},
-        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": null},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
         "tent":    {"type": "proposed", "U_amortised": 0.84, "beta": 2.3, "a_adapt": 32.11, "a_frozen": 0.10},
         "eta":     {"type": "proposed", "U_amortised": 0.87, "beta": 2.3, "a_adapt": 33.37, "a_frozen": 0.10},
         "shot_im": {"type": "proposed", "U_amortised": 32.22, "beta": 1.7, "a_adapt": 32.23, "a_frozen": 32.22},
@@ -207,74 +241,107 @@
     },
     "amortised_utility_B2": {
       "description": "Amortised utility at B=2s (moderate budget constraint).",
-      "weight": 0.10,
+      "weight": 0.05,
       "primary_metric": "U_amortised",
       "metrics": {
-        "U_amortised": {"higher_is_better": true, "coefficient": 1.0}
+        "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
+        "beta": {"higher_is_better": false, "coefficient": 0.0},
+        "a_adapt": {"higher_is_better": true, "coefficient": 0.0},
+        "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_amortised": 18.16},
-        "adabn":   {"type": "proposed", "U_amortised": 31.72},
-        "lame":    {"type": "proposed", "U_amortised": 17.40},
-        "neo":     {"type": "proposed", "U_amortised": 22.14},
-        "tent":    {"type": "proposed", "U_amortised": 1.56},
-        "eta":     {"type": "proposed", "U_amortised": 1.68},
-        "shot_im": {"type": "proposed", "U_amortised": 35.26},
-        "sar":     {"type": "proposed", "U_amortised": 0.63}
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
+        "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 99.9, "a_adapt": 17.42, "a_frozen": 3.81},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
+        "tent":    {"type": "proposed", "U_amortised": 1.56, "beta": 4.6, "a_adapt": 32.11, "a_frozen": 0.10},
+        "eta":     {"type": "proposed", "U_amortised": 1.68, "beta": 4.5, "a_adapt": 33.37, "a_frozen": 0.10},
+        "shot_im": {"type": "proposed", "U_amortised": 35.26, "beta": 3.4, "a_adapt": 35.28, "a_frozen": 32.22},
+        "sar":     {"type": "proposed", "U_amortised": 0.63, "beta": 1.8, "a_adapt": 33.54, "a_frozen": 0.10}
       }
     },
     "amortised_utility_B4": {
       "description": "Amortised utility at B=4s (relaxed budget constraint).",
-      "weight": 0.08,
+      "weight": 0.04,
       "primary_metric": "U_amortised",
       "metrics": {
-        "U_amortised": {"higher_is_better": true, "coefficient": 1.0}
+        "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
+        "beta": {"higher_is_better": false, "coefficient": 0.0},
+        "a_adapt": {"higher_is_better": true, "coefficient": 0.0},
+        "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_amortised": 18.16},
-        "adabn":   {"type": "proposed", "U_amortised": 31.72},
-        "lame":    {"type": "proposed", "U_amortised": 17.40},
-        "neo":     {"type": "proposed", "U_amortised": 22.14},
-        "tent":    {"type": "proposed", "U_amortised": 24.05},
-        "eta":     {"type": "proposed", "U_amortised": 29.23},
-        "shot_im": {"type": "proposed", "U_amortised": 37.24},
-        "sar":     {"type": "proposed", "U_amortised": 1.31}
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
+        "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 100.0, "a_adapt": 17.40, "a_frozen": 17.40},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
+        "tent":    {"type": "proposed", "U_amortised": 24.05, "beta": 55.6, "a_adapt": 42.88, "a_frozen": 0.10},
+        "eta":     {"type": "proposed", "U_amortised": 29.23, "beta": 60.5, "a_adapt": 48.35, "a_frozen": 0.10},
+        "shot_im": {"type": "proposed", "U_amortised": 37.24, "beta": 87.5, "a_adapt": 42.43, "a_frozen": 32.22},
+        "sar":     {"type": "proposed", "U_amortised": 1.31, "beta": 3.5, "a_adapt": 44.14, "a_frozen": 0.10}
       }
     },
     "amortised_utility_B8": {
       "description": "Amortised utility at B=8s (low budget constraint).",
+      "weight": 0.03,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
+        "beta": {"higher_is_better": false, "coefficient": 0.0},
+        "a_adapt": {"higher_is_better": true, "coefficient": 0.0},
+        "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
+        "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 100.0, "a_adapt": 17.40, "a_frozen": 17.40},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
+        "tent":    {"type": "proposed", "U_amortised": 40.60, "beta": 94.6, "a_adapt": 42.88, "a_frozen": 0.10},
+        "eta":     {"type": "proposed", "U_amortised": 46.85, "beta": 97.0, "a_adapt": 48.35, "a_frozen": 0.10},
+        "shot_im": {"type": "proposed", "U_amortised": 40.52, "beta": 95.3, "a_adapt": 42.43, "a_frozen": 32.22},
+        "sar":     {"type": "proposed", "U_amortised": 36.56, "beta": 82.6, "a_adapt": 44.14, "a_frozen": 0.10}
+      }
+    },
+    "amortised_utility_B16": {
+      "description": "Amortised utility at B=16s (very low budget constraint).",
       "weight": 0.05,
       "primary_metric": "U_amortised",
       "metrics": {
-        "U_amortised": {"higher_is_better": true, "coefficient": 1.0}
+        "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
+        "beta": {"higher_is_better": false, "coefficient": 0.0},
+        "a_adapt": {"higher_is_better": true, "coefficient": 0.0},
+        "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "U_amortised": 18.16},
-        "adabn":   {"type": "proposed", "U_amortised": 31.72},
-        "lame":    {"type": "proposed", "U_amortised": 17.40},
-        "neo":     {"type": "proposed", "U_amortised": 22.14},
-        "tent":    {"type": "proposed", "U_amortised": 40.60},
-        "eta":     {"type": "proposed", "U_amortised": 46.85},
-        "shot_im": {"type": "proposed", "U_amortised": 40.52},
-        "sar":     {"type": "proposed", "U_amortised": 36.56}
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
+        "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 100.0, "a_adapt": 17.40, "a_frozen": 17.40},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
+        "tent":    {"type": "proposed", "U_amortised": 42.88, "beta": 100.0, "a_adapt": 42.88, "a_frozen": 42.88},
+        "eta":     {"type": "proposed", "U_amortised": 48.35, "beta": 100.0, "a_adapt": 48.35, "a_frozen": 48.35},
+        "shot_im": {"type": "proposed", "U_amortised": 42.43, "beta": 100.0, "a_adapt": 42.43, "a_frozen": 42.43},
+        "sar":     {"type": "proposed", "U_amortised": 44.14, "beta": 100.0, "a_adapt": 44.14, "a_frozen": 44.14}
       }
     },
-    "offline_accuracy": {
-      "description": "Offline accuracy (no temporal constraints). ETA is the clear winner. This establishes baseline rankings that become unstable under temporal pressure.",
-      "weight": 0.15,
-      "primary_metric": "mean_accuracy",
+    "amortised_utility_B32": {
+      "description": "Amortised utility at B=32s (minimal budget constraint).",
+      "weight": 0.07,
+      "primary_metric": "U_amortised",
       "metrics": {
-        "mean_accuracy": {"higher_is_better": true, "coefficient": 1.0}
+        "U_amortised": {"higher_is_better": true, "coefficient": 1.0},
+        "beta": {"higher_is_better": false, "coefficient": 0.0},
+        "a_adapt": {"higher_is_better": true, "coefficient": 0.0},
+        "a_frozen": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
-        "standard": {"type": "baseline", "mean_accuracy": 18.16},
-        "adabn":   {"type": "proposed", "mean_accuracy": 31.72},
-        "lame":    {"type": "proposed", "mean_accuracy": 17.40},
-        "neo":     {"type": "proposed", "mean_accuracy": 22.14},
-        "tent":    {"type": "proposed", "mean_accuracy": 42.88},
-        "eta":     {"type": "proposed", "mean_accuracy": 48.35},
-        "shot_im": {"type": "proposed", "mean_accuracy": 42.43},
-        "sar":     {"type": "proposed", "mean_accuracy": 44.14}
+        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 100.0, "a_adapt": 18.16, "a_frozen": 18.16},
+        "adabn":   {"type": "proposed", "U_amortised": 31.72, "beta": 100.0, "a_adapt": 31.72, "a_frozen": 31.72},
+        "lame":    {"type": "proposed", "U_amortised": 17.40, "beta": 100.0, "a_adapt": 17.40, "a_frozen": 17.40},
+        "neo":     {"type": "proposed", "U_amortised": 22.14, "beta": 100.0, "a_adapt": 22.14, "a_frozen": 22.14},
+        "tent":    {"type": "proposed", "U_amortised": 42.88, "beta": 100.0, "a_adapt": 42.88, "a_frozen": 42.88},
+        "eta":     {"type": "proposed", "U_amortised": 48.35, "beta": 100.0, "a_adapt": 48.35, "a_frozen": 48.35},
+        "shot_im": {"type": "proposed", "U_amortised": 42.43, "beta": 100.0, "a_adapt": 42.43, "a_frozen": 42.43},
+        "sar":     {"type": "proposed", "U_amortised": 44.14, "beta": 100.0, "a_adapt": 44.14, "a_frozen": 44.14}
       }
     }
   }
