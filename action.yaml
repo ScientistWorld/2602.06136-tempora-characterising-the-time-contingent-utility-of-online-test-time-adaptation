@@ -1,5 +1,5 @@
-action: done
-gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Packaging audit passed; cleaned download.sh comments so fresh clones use only public fetch commands."
+action: submit
+gpus: 1
+test: true
+milestone: core_claim
+notes: "Run AdaBN over all 15 corruptions at 1024 samples/corruption using paper-latency Tempora scoring, then merge with existing Standard/ETA artifacts and validate."
