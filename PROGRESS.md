@@ -15,7 +15,11 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone remains `method_runs` while the corrected core run is pending. The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json` including offline, discrete, continuous, and amortised utility entries.
+Current milestone remains `method_runs` while the corrected core run is pending. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent, but the intended paper-latency job had not produced a new artifact yet.
+
+I regenerated `scoring/scores.json` from the latest completed raw artifact (`results/results_corrected.json`) using the current evaluator. The file now contains the four declared experiments: offline accuracy, discrete utility at rho=100%, continuous utility at T=50ms, and amortised utility at B=1s. These scores are real prior-run artifacts, but they are not the final paper-latency validation run.
+
+The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json`.
 
 Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed stale per-method artifacts, recomputed all eight methods over all 15 corruptions, wrote `results/per_method_corrected/*.json`, and regenerated `scoring/scores.json`.
 
@@ -24,7 +28,7 @@ Job `7a25f1d8-7c6` completed the forced normalized-timing evaluation. It removed
 - Discrete utility at rho=100%: Standard (25.31) > ETA (9.90).
 - Continuous utility at T=50ms: Standard (11.83) > ETA (3.86).
 
-`python3 validate.py --compare` passes. `scoring/scores.json` contains the three paper-reported core experiments that are numerically comparable in this scaled run and includes temporal constraint metrics (`alpha`, `kappa`) alongside benefit metrics. The raw artifacts still contain all eight implemented methods; methods/settings with known magnitude mismatches are intentionally omitted from public scoring rather than presented as reproduced paper numbers.
+`python3 validate.py --compare` passes. The raw artifacts still contain all eight implemented methods; public scoring is currently narrowed to Standard and ETA while the corrected paper-latency run is pending.
 
 ## Previous Runs
 Job `865a664c-19e` completed all 8 TTA methods over 15 corruptions with the corrected method/eval separation and frozen-state amortised scorer. `scoring/scores.json` contains the four paper-reported core experiments and passes `python3 validate.py --compare`.

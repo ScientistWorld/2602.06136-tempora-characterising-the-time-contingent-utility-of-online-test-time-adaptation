@@ -2,7 +2,7 @@
   "experiments": {
     "offline_accuracy": {
       "description": "Offline accuracy (no temporal constraints)",
-      "weight": 0.15,
+      "weight": 0.25,
       "primary_metric": "mean_accuracy",
       "metrics": {
         "mean_accuracy": {
@@ -21,7 +21,7 @@
     },
     "discrete_utility_100": {
       "description": "Discrete utility at rho=100%",
-      "weight": 0.0,
+      "weight": 0.25,
       "primary_metric": "U_discrete",
       "metrics": {
         "U_discrete": {
@@ -30,11 +30,11 @@
         },
         "alpha": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.2
         },
         "a_served": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.2
         }
       },
       "results": {
@@ -52,7 +52,7 @@
     },
     "continuous_utility_T50": {
       "description": "Continuous utility at T=50ms",
-      "weight": 0.0,
+      "weight": 0.25,
       "primary_metric": "U_continuous",
       "metrics": {
         "U_continuous": {
@@ -61,11 +61,11 @@
         },
         "a": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.2
         },
         "kappa": {
           "higher_is_better": true,
-          "coefficient": 0.0
+          "coefficient": 0.2
         }
       },
       "results": {
@@ -78,6 +78,43 @@
           "U_continuous": 11.83,
           "a": 38.57,
           "kappa": 0.3067
+        }
+      }
+    },
+    "amortised_utility_B1": {
+      "description": "Amortised utility at B=1s",
+      "weight": 0.25,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        }
+      },
+      "results": {
+        "eta": {
+          "U_amortised": 40.01,
+          "beta": 0.4917,
+          "a_adapt": 38.75,
+          "a_frozen": 40.84
+        },
+        "standard": {
+          "U_amortised": 38.55,
+          "beta": 0.9333,
+          "a_adapt": 37.94,
+          "a_frozen": 38.55
         }
       }
     }
