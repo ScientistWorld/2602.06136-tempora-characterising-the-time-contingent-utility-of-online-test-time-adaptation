@@ -106,7 +106,7 @@ echo "Failed:$FAILED"
 # Merge all per-method results into final scores.json
 python3 eval/evaluate.py --merge-only "$RESULTS_DIR" "$RESULTS_FILE" "$SCORES_FILE"
 
-echo "=== Done ==="
+echo "=== Merge complete ==="
 ls -la "$RESULTS_DIR"
 
 # Show scores summary
@@ -121,3 +121,10 @@ for exp, data in scores['experiments'].items():
     print(f'  {exp}: {list(data[\"results\"].keys())}')
 "
 fi
+
+if [ -n "$FAILED" ]; then
+    echo "One or more methods failed:$FAILED"
+    exit 1
+fi
+
+echo "=== Done ==="

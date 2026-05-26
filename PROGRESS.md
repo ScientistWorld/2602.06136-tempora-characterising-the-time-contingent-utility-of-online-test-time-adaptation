@@ -15,9 +15,11 @@
 - Filled scoring/ files (reference.json, CONSTRAINTS.md, DIRECTION.md, TARGETS.md, EXPERIMENTS.md)
 
 ## Results
-Current milestone remains `method_runs` while the corrected core run is pending. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent, but the intended paper-latency job had not produced a new artifact yet.
+Current milestone remains `method_runs` while the paper-latency core run is being retried. A continuing-agent audit on 2026-05-26 found that the method implementation is recognizable Tempora/TTA computation and that `eval/` is method-independent.
 
-I regenerated `scoring/scores.json` from the latest completed raw artifact (`results/results_corrected.json`) using the current evaluator. The file now contains the four declared experiments: offline accuracy, discrete utility at rho=100%, continuous utility at T=50ms, and amortised utility at B=1s. These scores are real prior-run artifacts, but they are not the final paper-latency validation run.
+Job `8051e5c7-30a` started the intended Standard-vs-ETA paper-latency validation, but both methods failed at `glass_blur` after four corruption streams. The failure was not algorithmic: `imagecorruptions` calls the pre-0.20 scikit-image `gaussian(..., multichannel=True)` API, while the container has a newer scikit-image using `channel_axis`. The partial four-corruption scores support the expected offline-vs-temporal reversal, but they are not a valid milestone artifact because 11/15 corruption streams were never evaluated.
+
+I fixed that compatibility issue in `method/run_tempora.py` by translating the old `multichannel` argument to `channel_axis` before `imagecorruptions` binds its corruption functions. I also changed `scripts/run.sh` so a method failure produces a nonzero job exit after preserving partial diagnostic artifacts. `scoring/scores.json` has been restored from the latest completed full raw artifact (`results/results_corrected.json`) rather than the failed partial paper-latency run.
 
 The next submitted job reruns Standard and ETA over all 15 corruption streams with canonical corruptions, portable data paths, and paper Table 2 latency profiles, then regenerates `scoring/scores.json`.
 
@@ -49,10 +51,10 @@ NEO (37.3%) > Standard (37.9%) > AdaBN (32.8%) > ETA (32.1%) > Tent (25.7%) > LA
 
 Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timings, but the stdout shows every corruption was skipped from existing per-method JSON files. The job only re-merged stale artifacts from `865a664c-19e`, so it does not advance the milestone and its scores should be ignored for the normalized-timing claim.
 
-**scores.json:** currently still reflects stale artifacts from job `865a664c-19e`; it will be overwritten by the forced normalized-timing rerun.
+**scores.json at that time:** still reflected stale artifacts from job `865a664c-19e`; it was later overwritten by the forced normalized-timing rerun.
 
 ## Remaining
-- Analyze the pending corrected run and claim `core_claim` only if the fresh scores support the offline-vs-temporal ranking shift.
+- Analyze the retried paper-latency run and claim `core_claim` only if the fresh all-corruption scores support the offline-vs-temporal ranking shift.
 - Replace the on-the-fly ImageNet-C generation with precomputed official ImageNet-C if storage and download access allow; current job uses canonical operators over available ImageNet-style validation images.
 - Improve fidelity of method-specific hyperparameters and wrapper state if pushing beyond `core_claim`.
 - Expand public scoring beyond Standard and ETA after the core claim is stable.
@@ -75,3 +77,5 @@ Job `5f66aa8c-7ff` was intended to rerun the same pipeline with normalized timin
 - Default utility scoring uses the paper's reported per-method latency profiles from Table 2. Measured timing remains available via `--latency_mode measured` for diagnostics but is not the default benchmark score.
 - Job `5f66aa8c-7ff` exposed a resume/force bug: `FORCE=1` bypassed shell-level skips but `method/run_tempora.py` still resumed existing per-corruption entries. `scripts/run.sh` now deletes stale per-method JSON outputs when `FORCE=1`.
 - The pending core run uses fixed paper latencies to keep scores machine-independent; the reproduced claim remains the offline-vs-temporal ranking shift rather than exact full-scale ImageNet-C numbers.
+- Job `8051e5c7-30a` exposed an `imagecorruptions`/scikit-image API mismatch in `glass_blur`; `ImageCorruptor` now installs a small compatibility wrapper before importing the canonical corruption operators.
+- `scripts/run.sh` now exits with status 1 if any method fails, even if partial artifacts were merged for diagnostics.

@@ -14,5 +14,10 @@
 - Regenerated `scoring/scores.json` from the latest completed raw artifact with the current evaluator, restoring the four declared scoring experiments.
 - Did not restore `core_claim` yet because no completed artifact exists from the corrected paper-latency run; resubmitting that job.
 
+### [2026-05-26 19:37] - method_runs
+- Reviewed job `8051e5c7-30a`: both Standard and ETA failed on `glass_blur` because `imagecorruptions` used the old scikit-image `multichannel` Gaussian API.
+- Patched the canonical corruption loader for scikit-image compatibility and made `scripts/run.sh` fail nonzero when any method fails.
+- Kept the milestone at `method_runs`; resubmitting the all-corruption paper-latency core validation.
+
 ## Stop Justification
 - Not stopped. A fresh core validation job is being submitted.

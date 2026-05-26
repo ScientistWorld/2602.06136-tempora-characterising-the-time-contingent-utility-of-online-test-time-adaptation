@@ -74,11 +74,45 @@ class ImageCorruptor:
 
     def __init__(self, severity=5):
         self.severity = severity
+        self._install_imagecorruptions_compat()
         try:
             from imagecorruptions import corrupt as imagenet_c_corrupt
         except Exception:
             imagenet_c_corrupt = None
         self._imagenet_c_corrupt = imagenet_c_corrupt
+
+    @staticmethod
+    def _install_imagecorruptions_compat():
+        """Adapt imagecorruptions to newer scikit-image gaussian API."""
+        try:
+            import inspect
+            import skimage.filters
+        except Exception:
+            return
+
+        gaussian = skimage.filters.gaussian
+        if getattr(gaussian, '_tempora_multichannel_compat', False):
+            return
+
+        try:
+            if 'multichannel' in inspect.signature(gaussian).parameters:
+                return
+        except (TypeError, ValueError):
+            return
+
+        def gaussian_compat(image, *args, multichannel=None, channel_axis=None, **kwargs):
+            if multichannel is not None and channel_axis is None:
+                channel_axis = -1 if multichannel else None
+            return gaussian(image, *args, channel_axis=channel_axis, **kwargs)
+
+        gaussian_compat._tempora_multichannel_compat = True
+        skimage.filters.gaussian = gaussian_compat
+
+        try:
+            import imagecorruptions.corruptions as corruptions
+            corruptions.gaussian = gaussian_compat
+        except Exception:
+            pass
 
     def _gaussian_blur(self, img, sigma):
         """Apply gaussian blur with given sigma. Kernel size = 2*ceil(3*sigma)+1."""
