@@ -5,6 +5,9 @@
 #   ./evaluate_train.sh
 #   ./evaluate_train.sh results/results_paper_latency.json
 #   ./evaluate_train.sh results/results_paper_latency.json scoring/scores_train.json
+#
+# By default, the train split scores the experiment/method roster present in
+# scoring/scores.json. Override with SCORES_ROSTER_FILE=/path/to/scores.json.
 
 set -e
 cd /home/user
@@ -19,6 +22,7 @@ if [ ! -f "$RESULTS_FILE" ]; then
 fi
 
 echo "Formatting train-slice results from: $RESULTS_FILE"
+echo "Using score roster: ${SCORES_ROSTER_FILE:-scoring/scores.json}"
 echo "Writing train scores to: $OUTPUT_FILE"
 
 python3 eval/train/evaluate.py "$RESULTS_FILE" "$OUTPUT_FILE"

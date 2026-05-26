@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 
 SLICE_NAME = "train"
 SPLIT_SEED = 260206136
+SCORES_ROSTER_ENV = "SCORES_ROSTER_FILE"
+DEFAULT_SCORES_ROSTER = "scoring/scores.json"
 CORRUPTIONS = [
     "gaussian_noise",
     "impulse_noise",
@@ -136,6 +139,31 @@ def method_names(raw_results: dict[str, Any]) -> list[str]:
     return sorted(name for name, data in raw_results.items() if isinstance(data, dict))
 
 
+def methods_from_scores_roster(
+    scores_roster_file: str | Path,
+    raw_results: dict[str, Any],
+) -> dict[str, list[str]]:
+    path = Path(scores_roster_file)
+    if not path.exists():
+        names = method_names(raw_results)
+        return {exp_name: names for exp_name in EXPERIMENTS}
+
+    scores = load_json(path)
+    experiments = scores.get("experiments", {})
+    methods_by_experiment: dict[str, list[str]] = {}
+    for exp_name in EXPERIMENTS:
+        if exp_name not in experiments:
+            continue
+        results = experiments[exp_name].get("results", {})
+        names = sorted(name for name in results if name in raw_results)
+        if names:
+            methods_by_experiment[exp_name] = names
+
+    if not methods_by_experiment:
+        raise SystemExit(f"No scoreable method entries found in {scores_roster_file}")
+    return methods_by_experiment
+
+
 def selected_corruption_data(method: str, data: dict[str, Any]) -> list[dict[str, Any]]:
     missing = [corr for corr in CORRUPTIONS if corr not in data]
     if missing:
@@ -161,14 +189,19 @@ def aggregate_utility(corr_items: list[dict[str, Any]], utility_key: str, metric
     return {metric: round_metric(metric, mean(metric_values)) for metric, metric_values in values.items()}
 
 
-def build_scores(raw_results: dict[str, Any], results_file: str | Path) -> dict[str, Any]:
-    names = method_names(raw_results)
-    if not names:
-        raise SystemExit("No method entries found in raw results")
+def build_scores(
+    raw_results: dict[str, Any],
+    results_file: str | Path,
+    scores_roster_file: str | Path,
+) -> dict[str, Any]:
+    methods_by_experiment = methods_from_scores_roster(scores_roster_file, raw_results)
+    if not methods_by_experiment:
+        raise SystemExit("No method entries available to score")
 
     scores: dict[str, Any] = {
         "slice": SLICE_NAME,
         "source_results": str(results_file),
+        "scores_roster_file": str(scores_roster_file),
         "split": {
             "style": "stratified held-out corruption split",
             "seed": SPLIT_SEED,
@@ -178,6 +211,10 @@ def build_scores(raw_results: dict[str, Any], results_file: str | Path) -> dict[
     }
 
     for exp_name, exp_cfg in EXPERIMENTS.items():
+        names = methods_by_experiment.get(exp_name)
+        if names is None:
+            continue
+
         exp_results: dict[str, dict[str, float]] = {}
         metric_names = list(exp_cfg["metrics"].keys())
         for method in names:
@@ -205,11 +242,13 @@ def main() -> None:
     args = parser.parse_args()
 
     raw_results = load_json(args.results_file)
-    scores = build_scores(raw_results, args.results_file)
+    scores_roster_file = os.environ.get(SCORES_ROSTER_ENV, DEFAULT_SCORES_ROSTER)
+    scores = build_scores(raw_results, args.results_file, scores_roster_file)
     Path(args.output_file).parent.mkdir(parents=True, exist_ok=True)
     with open(args.output_file, "w") as f:
         json.dump(scores, f, indent=2)
-    print(f"Wrote train scores for {len(method_names(raw_results))} methods to {args.output_file}")
+    scored = sorted({method for exp in scores["experiments"].values() for method in exp["results"]})
+    print(f"Wrote train scores for {len(scored)} methods to {args.output_file}")
 
 
 if __name__ == "__main__":

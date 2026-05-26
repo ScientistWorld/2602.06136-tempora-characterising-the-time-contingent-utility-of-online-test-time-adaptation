@@ -30,9 +30,6 @@
       "results": {
         "eta": {
           "mean_accuracy": 45.31
-        },
-        "standard": {
-          "mean_accuracy": 36.77
         }
       }
     },
@@ -62,11 +59,6 @@
           "U_discrete": 19.82,
           "alpha": 43.75,
           "a_served": 45.31
-        },
-        "standard": {
-          "U_discrete": 36.77,
-          "alpha": 100.0,
-          "a_served": 36.77
         }
       }
     },
@@ -96,52 +88,6 @@
           "U_continuous": 7.59,
           "a": 45.31,
           "kappa": 0.172
-        },
-        "standard": {
-          "U_continuous": 36.77,
-          "a": 36.77,
-          "kappa": 1.0
-        }
-      }
-    },
-    "amortised_utility_B1": {
-      "description": "Test split: amortised utility with a 1 second overhead budget, averaged over held-out corruptions.",
-      "weight": 0.25,
-      "primary_metric": "U_amortised",
-      "metrics": {
-        "U_amortised": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Accuracy-time utility after a fixed cumulative adaptation-overhead budget."
-        },
-        "beta": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Fraction of held-out batches adapted before the overhead budget is exhausted."
-        },
-        "a_adapt": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean held-out accuracy before the adaptation budget cutoff."
-        },
-        "a_frozen": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean held-out accuracy after the adapted model state is frozen."
-        }
-      },
-      "results": {
-        "eta": {
-          "U_amortised": 50.11,
-          "beta": 0.53,
-          "a_adapt": 42.62,
-          "a_frozen": 58.6
-        },
-        "standard": {
-          "U_amortised": 36.77,
-          "beta": 1.0,
-          "a_adapt": 36.77,
-          "a_frozen": 36.77
         }
       }
     }

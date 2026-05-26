@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Core Tempora claim is reproduced: ETA beats Standard offline on the 1024-sample all-corruption run (43.31 vs 39.08), but Standard beats ETA under tight discrete (39.08 vs 19.13) and continuous (39.08 vs 7.28) utility. Train/test split scores are populated with 22 metric values per slice and no nulls or byte-identical collapse."
+notes: "Core Tempora claim is reproduced: ETA beats Standard offline on the 1024-sample all-corruption run (43.31 vs 39.08), but Standard beats ETA under tight discrete (39.08 vs 19.13) and continuous (39.08 vs 7.28) utility. Train/test split scores use the canonical paper-consistent ETA roster, with 7 metric values per slice and no nulls or byte-identical collapse."

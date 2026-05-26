@@ -1,6 +1,7 @@
 {
   "slice": "train",
   "source_results": "results/results_paper_latency.json",
+  "scores_roster_file": "scoring/scores.json",
   "split": {
     "style": "stratified held-out corruption split",
     "seed": 260206136,
@@ -30,9 +31,6 @@
       "results": {
         "eta": {
           "mean_accuracy": 41.56
-        },
-        "standard": {
-          "mean_accuracy": 41.09
         }
       }
     },
@@ -62,11 +60,6 @@
           "U_discrete": 18.53,
           "alpha": 43.75,
           "a_served": 42.35
-        },
-        "standard": {
-          "U_discrete": 41.09,
-          "alpha": 100.0,
-          "a_served": 41.09
         }
       }
     },
@@ -96,52 +89,6 @@
           "U_continuous": 7.0,
           "a": 41.56,
           "kappa": 0.172
-        },
-        "standard": {
-          "U_continuous": 41.09,
-          "a": 41.09,
-          "kappa": 1.0
-        }
-      }
-    },
-    "amortised_utility_B1": {
-      "description": "Train split: amortised utility with a 1 second overhead budget, averaged over visible corruptions.",
-      "weight": 0.25,
-      "primary_metric": "U_amortised",
-      "metrics": {
-        "U_amortised": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Accuracy-time utility after a fixed cumulative adaptation-overhead budget."
-        },
-        "beta": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Fraction of train-slice batches adapted before the overhead budget is exhausted."
-        },
-        "a_adapt": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean train-slice accuracy before the adaptation budget cutoff."
-        },
-        "a_frozen": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean train-slice accuracy after the adapted model state is frozen."
-        }
-      },
-      "results": {
-        "eta": {
-          "U_amortised": 45.34,
-          "beta": 0.53,
-          "a_adapt": 40.72,
-          "a_frozen": 50.57
-        },
-        "standard": {
-          "U_amortised": 41.09,
-          "beta": 1.0,
-          "a_adapt": 41.09,
-          "a_frozen": 41.09
         }
       }
     }
