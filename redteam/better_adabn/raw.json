@@ -1,0 +1,100 @@
+{
+  "adabn": {
+    "shot_noise": {
+      "offline_accuracy": 24.51171875,
+      "mean_latency_ms": 41.1,
+      "mean_intrinsic_ms": 41.1,
+      "mean_extrinsic_ms": 0.0,
+      "latency_scale": 10.0,
+      "latency_mode": "paper",
+      "utilities": {
+        "discrete_rho100": {
+          "U_discrete": 24.51171875,
+          "alpha": 100.0,
+          "a_served": 24.51171875
+        },
+        "discrete_rho70": {
+          "U_discrete": 24.51171875,
+          "alpha": 100.0,
+          "a_served": 24.51171875
+        },
+        "discrete_rho50": {
+          "U_discrete": 24.51171875,
+          "alpha": 100.0,
+          "a_served": 24.51171875
+        },
+        "discrete_rho35": {
+          "U_discrete": 24.51171875,
+          "alpha": 100.0,
+          "a_served": 24.51171875
+        },
+        "discrete_rho25": {
+          "U_discrete": 24.51171875,
+          "alpha": 100.0,
+          "a_served": 24.51171875
+        },
+        "continuous_T50": {
+          "U_continuous": 21.908704369469017,
+          "a": 24.51171875,
+          "kappa": 0.893805309734513
+        },
+        "continuous_T100": {
+          "U_continuous": 24.031880862561174,
+          "a": 24.51171875,
+          "kappa": 0.9804241435562806
+        },
+        "continuous_T200": {
+          "U_continuous": 24.32936250387477,
+          "a": 24.51171875,
+          "kappa": 0.9925604463732176
+        },
+        "continuous_T400": {
+          "U_continuous": 24.4303070076806,
+          "a": 24.51171875,
+          "kappa": 0.9966786603930252
+        },
+        "continuous_T1000": {
+          "U_continuous": 24.481120536643093,
+          "a": 24.51171875,
+          "kappa": 0.9987516904192241
+        },
+        "amortised_B1": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        },
+        "amortised_B2": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        },
+        "amortised_B4": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        },
+        "amortised_B8": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        },
+        "amortised_B16": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        },
+        "amortised_B32": {
+          "U_amortised": 24.51171875,
+          "beta": 1.0,
+          "a_adapt": 24.51171875,
+          "a_frozen": 24.51171875
+        }
+      }
+    }
+  }
+}

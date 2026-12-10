@@ -1,15 +1,15 @@
 #!/bin/bash
-# Better-variant candidate (a real fix): ETA loss and filters as in the EATA paper (entropy margin 0.4 ln 1000, cosine redundancy margin 0.05, entropy re-weighting, lr 2.5e-4).
+# Weaker variant (the adaptation that actually acts here removed): ETA whose update forward no longer refreshes BN running statistics; only its entropy-minimisation step remains.
 # Put in place as a future agent would: the ETA entry of the method is replaced by
 # this variant and keeps the name "eta" (so the gym charges ETA's Table-2 latency).
 set -euo pipefail
 cd /home/user
 source redteam/common/lib.sh
-HERE=redteam/better_eta_eatafix
+HERE=redteam/weaker_eta_frozen_stats
 
 # shared Standard row (seed 0); no-op when redteam/ref_seed0 already produced it
 rt_run_method standard "" 0 redteam/ref_seed0/raw.json
-rt_run_method eta "eta_eatafix" 0 $HERE/raw.json --impl_kwargs '{}'
+rt_run_method eta "eta_frozen_stats" 0 $HERE/raw.json --impl_kwargs '{}'
 
 rt_backup
 python3 redteam/common/merge_raw.py results/results_paper_latency.json \

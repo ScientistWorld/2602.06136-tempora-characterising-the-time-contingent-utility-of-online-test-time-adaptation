@@ -76,7 +76,13 @@ def main():
 
         def create(model, method_name, **extra):
             if method_name == args.name:
-                return variants.build(args.impl, model, **kw)
+                # Fresh BN momentum each episode (a variant may have changed it).
+                for m in model.modules():
+                    if isinstance(m, torch.nn.BatchNorm2d):
+                        m.momentum = 0.1
+                obj = variants.build(args.impl, model, **kw)
+                print(f"[runner] {method_name} -> {type(obj).__name__} {kw}", flush=True)
+                return obj
             return base_create(model, method_name, **extra)
 
         rt.create_tta_model = create

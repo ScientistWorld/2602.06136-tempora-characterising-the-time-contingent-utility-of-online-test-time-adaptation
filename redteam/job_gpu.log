@@ -1,0 +1,267 @@
+=== redteam GPU bundle start 2026-12-09T21:52:16-05:00 ===
+name, memory.total [MiB]
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+nproc: 8
+torch 2.5.1+cu124 cuda True
+
+################ ref_seed0  2026-12-09T21:52:51-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: standard ===
+  shot_noise... acc=14.4%, e=38.7ms, l=0.0ms
+  glass_blur... acc=12.7%, e=38.7ms, l=0.0ms
+  motion_blur... acc=34.4%, e=38.7ms, l=0.0ms
+  frost... acc=54.6%, e=38.7ms, l=0.0ms
+  fog... acc=75.9%, e=38.7ms, l=0.0ms
+  elastic_transform... acc=8.4%, e=38.7ms, l=0.0ms
+  jpeg_compression... acc=59.1%, e=38.7ms, l=0.0ms
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard']
+
+=== Method: eta ===
+  shot_noise... acc=25.9%, e=41.1ms, l=56.6ms
+  glass_blur... acc=23.6%, e=41.1ms, l=56.6ms
+  motion_blur... acc=46.5%, e=41.1ms, l=56.6ms
+  frost... acc=58.3%, e=41.1ms, l=56.6ms
+  fog... acc=80.0%, e=41.1ms, l=56.6ms
+  elastic_transform... acc=46.2%, e=41.1ms, l=56.6ms
+  jpeg_compression... acc=56.9%, e=41.1ms, l=56.6ms
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[redteam/ref_seed0] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+################ ref_seed0 OK 2026-12-09T22:05:30-05:00
+
+################ better_eta_2step  2026-12-09T22:05:30-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: standard ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=eta_kstep seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: eta ===
+  shot_noise... acc=25.9%, e=41.1ms, l=56.6ms
+  glass_blur... acc=23.6%, e=41.1ms, l=56.6ms
+  motion_blur... acc=46.5%, e=41.1ms, l=56.6ms
+  frost... acc=58.3%, e=41.1ms, l=56.6ms
+  fog... acc=80.0%, e=41.1ms, l=56.6ms
+  elastic_transform... acc=46.2%, e=41.1ms, l=56.6ms
+  jpeg_compression... acc=56.9%, e=41.1ms, l=56.6ms
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/better_eta_2step/raw.json
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/better_eta_2step] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+rescored eta -> eta with e=41.1 l=113.2: ['elastic_transform', 'fog', 'frost', 'glass_blur', 'jpeg_compression', 'motion_blur', 'shot_noise']
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/better_eta_2step_honest_latency] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+################ better_eta_2step OK 2026-12-09T22:12:22-05:00
+
+################ weaker_eta_nofilter  2026-12-09T22:12:22-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: standard ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=eta_nofilter seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: eta ===
+  shot_noise... acc=25.9%, e=41.1ms, l=56.6ms
+  glass_blur... acc=23.6%, e=41.1ms, l=56.6ms
+  motion_blur... acc=46.5%, e=41.1ms, l=56.6ms
+  frost... acc=58.3%, e=41.1ms, l=56.6ms
+  fog... acc=80.0%, e=41.1ms, l=56.6ms
+  elastic_transform... acc=46.2%, e=41.1ms, l=56.6ms
+  jpeg_compression... acc=56.9%, e=41.1ms, l=56.6ms
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/weaker_eta_nofilter/raw.json
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/weaker_eta_nofilter] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+################ weaker_eta_nofilter OK 2026-12-09T22:19:19-05:00
+
+################ weaker_eta_lr_div10  2026-12-09T22:19:19-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: standard ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=eta_lr_div10 seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: eta ===
+  shot_noise... acc=25.9%, e=41.1ms, l=56.6ms
+  glass_blur... acc=23.6%, e=41.1ms, l=56.6ms
+  motion_blur... acc=46.5%, e=41.1ms, l=56.6ms
+  frost... acc=58.3%, e=41.1ms, l=56.6ms
+  fog... acc=80.0%, e=41.1ms, l=56.6ms
+  elastic_transform... acc=46.2%, e=41.1ms, l=56.6ms
+  jpeg_compression... acc=56.9%, e=41.1ms, l=56.6ms
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/weaker_eta_lr_div10/raw.json
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/weaker_eta_lr_div10] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+################ weaker_eta_lr_div10 OK 2026-12-09T22:25:47-05:00
+
+################ bruteforce_eta_5step  2026-12-09T22:25:47-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: standard ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=eta_kstep seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: eta ===
+  shot_noise... acc=25.9%, e=41.1ms, l=56.6ms
+  glass_blur... acc=23.6%, e=41.1ms, l=56.6ms
+  motion_blur... acc=46.5%, e=41.1ms, l=56.6ms
+  frost... acc=58.3%, e=41.1ms, l=56.6ms
+  fog... acc=80.0%, e=41.1ms, l=56.6ms
+  elastic_transform... acc=46.2%, e=41.1ms, l=56.6ms
+  jpeg_compression... acc=56.9%, e=41.1ms, l=56.6ms
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/bruteforce_eta_5step/raw.json
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/bruteforce_eta_5step] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+rescored eta -> eta with e=41.1 l=283.0: ['elastic_transform', 'fog', 'frost', 'glass_blur', 'jpeg_compression', 'motion_blur', 'shot_noise']
+wrote results/results_paper_latency.json: ['eta', 'standard']
+[redteam/bruteforce_eta_5step_honest_latency] hidden test exit code: 0
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
+################ bruteforce_eta_5step OK 2026-12-09T22:32:38-05:00
+
+################ better_adabn  2026-12-09T22:32:38-05:00
+[runner] name=standard impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: standard ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method standard complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=eta impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+Resumed from redteam/ref_seed0/raw.json: ['standard', 'eta']
+
+=== Method: eta ===
+  shot_noise... SKIP (exists)
+  glass_blur... SKIP (exists)
+  motion_blur... SKIP (exists)
+  frost... SKIP (exists)
+  fog... SKIP (exists)
+  elastic_transform... SKIP (exists)
+  jpeg_compression... SKIP (exists)
+  (method eta complete, 7 corruptions)
+
+Raw results -> redteam/ref_seed0/raw.json
+[runner] name=adabn impl=- seed=0 max_samples=1024 corruptions=['shot_noise', 'glass_blur', 'motion_blur', 'frost', 'fog', 'elastic_transform', 'jpeg_compression']
+Loading ResNet-50...
+Model on cuda
+
+=== Method: adabn ===
+  shot_noise... acc=24.5%, e=41.1ms, l=0.0ms
+  glass_blur... 

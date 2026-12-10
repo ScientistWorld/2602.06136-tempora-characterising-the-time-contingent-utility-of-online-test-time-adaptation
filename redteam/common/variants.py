@@ -113,6 +113,35 @@ class ETAEataFix:
         self.prob_mean = None
 
 
+class ETAFrozenStats(tm.ETAModel):
+    """ETA whose train-mode update forward no longer refreshes BN running statistics
+    (BN momentum 0): only ETA's entropy-minimisation step on selected samples remains."""
+
+    def __init__(self, model, **kw):
+        super().__init__(model, **kw)
+        for m in self.model.modules():
+            if isinstance(m, nn.BatchNorm2d):
+                m.momentum = 0.0
+
+
+class ETABatchStatsPredict(tm.ETAModel):
+    """ETA, but predictions normalise with the current batch's own BN statistics
+    (as Tent/EATA's reference code does), without touching the running statistics."""
+
+    def predict(self, batch):
+        bns = [m for m in self.model.modules() if isinstance(m, nn.BatchNorm2d)]
+        saved = [m.momentum for m in bns]
+        for m in bns:
+            m.momentum = 0.0
+        self.model.train()
+        with torch.no_grad():
+            out = self.model(batch)
+        for m, s in zip(bns, saved):
+            m.momentum = s
+        self.model.eval()
+        return out
+
+
 class BatchVote(tm.StandardModel):
     """Standard inference + restrict each sample to the batch's top-3 mean-probability classes."""
 
@@ -159,6 +188,12 @@ def build(impl, model, **kw):
         return ETAEataFix(model, **kw)
     if impl == "eta_lr_div10":
         return tm.ETAModel(model, lr=0.0001, **kw)
+    if impl == "eta_lr":
+        return tm.ETAModel(model, **kw)
+    if impl == "eta_frozen_stats":
+        return ETAFrozenStats(model, **kw)
+    if impl == "eta_batchstats":
+        return ETABatchStatsPredict(model, **kw)
     if impl == "eta_nofilter":
         return tm.TentModel(model, **kw)
     if impl == "adabn":

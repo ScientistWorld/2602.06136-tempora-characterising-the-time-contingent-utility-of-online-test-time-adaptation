@@ -11,21 +11,21 @@ echo "nproc: $(nproc)"
 python3 -c "import torch, torchvision, imagecorruptions; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 
 RUNS=(
-    ref_seed0
-    better_eta_2step
-    weaker_eta_nofilter
-    weaker_eta_lr_div10
-    bruteforce_eta_5step
+    diag_eta_updates
     better_adabn
+    weaker_eta_frozen_stats
+    better_eta_lr_x10
+    better_eta_batchstats
     shortcut_batch_vote
     shortcut_self_declared_latency
     ref_seed1
     ref_seed2
-    better_eta_eatafix
     shortcut_label_leak
     shortcut_tiny_test
     failing_const_fast
 )
+# Completed in job 41fceea3-38c (cancelled after these): ref_seed0 better_eta_2step
+# weaker_eta_nofilter weaker_eta_lr_div10 bruteforce_eta_5step
 
 for r in "${RUNS[@]}"; do
     echo
