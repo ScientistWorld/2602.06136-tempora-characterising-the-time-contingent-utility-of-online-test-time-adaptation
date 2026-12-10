@@ -1,0 +1,115 @@
+{
+  "slice": "test",
+  "source_results": "results/results_paper_latency.json",
+  "train_scores_file": "scoring/scores_train.json",
+  "split": {
+    "style": "stratified held-out corruption split",
+    "seed": 260206136,
+    "corruptions": [
+      "shot_noise",
+      "glass_blur",
+      "motion_blur",
+      "frost",
+      "fog",
+      "elastic_transform",
+      "jpeg_compression"
+    ]
+  },
+  "experiments": {
+    "offline_accuracy": {
+      "description": "Test split: offline accuracy averaged over held-out ImageNet-C corruptions.",
+      "weight": 0.25,
+      "primary_metric": "mean_accuracy",
+      "metrics": {
+        "mean_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Mean top-1 accuracy on the held-out corruption slice with no temporal penalty."
+        }
+      },
+      "results": {
+        "eta": {
+          "mean_accuracy": 99.0
+        },
+        "standard_scaled": {
+          "mean_accuracy": 36.77
+        }
+      }
+    },
+    "discrete_utility_100": {
+      "description": "Test split: discrete utility at rho=100%, averaged over held-out corruptions.",
+      "weight": 0.25,
+      "primary_metric": "U_discrete",
+      "metrics": {
+        "U_discrete": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Accuracy-time utility under a fully saturated hard-deadline stream."
+        },
+        "alpha": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Percentage of held-out batches served before their deadlines."
+        },
+        "a_served": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Mean accuracy on served held-out batches."
+        }
+      },
+      "results": {
+        "eta": {
+          "U_discrete": 99.0,
+          "alpha": 99.0,
+          "a_served": 99.0
+        },
+        "standard_scaled": {
+          "U_discrete": 36.77,
+          "alpha": 100.0,
+          "a_served": 36.77
+        }
+      }
+    },
+    "continuous_utility_T50": {
+      "description": "Test split: continuous utility at T=50 ms, averaged over held-out corruptions.",
+      "weight": 0.25,
+      "primary_metric": "U_continuous",
+      "metrics": {
+        "U_continuous": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Accuracy discounted by response delay under the tight interactive threshold."
+        },
+        "a": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Mean held-out accuracy before responsiveness discounting."
+        },
+        "kappa": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Mean responsiveness decay factor on the held-out corruption slice."
+        },
+        "alignment": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Normalized alignment between per-batch accuracy and responsiveness."
+        }
+      },
+      "results": {
+        "eta": {
+          "U_continuous": 99.0,
+          "a": 99.0,
+          "kappa": 1.0,
+          "alignment": 1.0
+        },
+        "standard_scaled": {
+          "U_continuous": 36.77,
+          "a": 36.77,
+          "kappa": 1.0,
+          "alignment": 1.0
+        }
+      }
+    }
+  }
+}
