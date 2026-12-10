@@ -1,20 +1,5 @@
 #!/bin/bash
-# Run a baseline method for comparison.
-#
-# Standard inference baseline: no adaptation, just the pre-trained ResNet-50.
-
-set -e
-cd /home/user
-
-export PYTHONPATH="/home/user/local:/home/user:${PYTHONPATH}"
-
-python3 method/run_tempora.py \
-    --method standard \
-    --corruption all \
-    --batch_size 64 \
-    --device cuda \
-    --max_samples 8192 \
-    --latency_mode paper \
-    --output results/standard.json
-
-bash scripts/evaluate.sh results/standard.json scoring/scores.json
+# Non-adaptive baseline (standard inference) on the visible streams.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bash scripts/evaluate_train.sh --methods standard --output scoring/scores_baseline.json "$@"

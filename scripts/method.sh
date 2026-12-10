@@ -1,23 +1,7 @@
 #!/bin/bash
-# Run the paper's TTA methods.
-#
-# Evaluates all 7 TTA methods on ImageNet-C with time-contingent utility metrics.
-# Outputs results to scoring/scores.json.
-
-set -e
-cd /home/user
-
-export PYTHONPATH="/home/user:${PYTHONPATH}"
-
-# Run the main evaluation
-python3 method/run_tempora.py \
-    --method all \
-    --corruption all \
-    --batch_size 64 \
-    --device cuda \
-    --max_samples 8192 \
-    --latency_mode paper \
-    --output results/results.json
-
-# Call evaluate.sh to ensure scoring/scores.json is in the right format
-bash scripts/evaluate.sh
+# The reproduced methods live in method/tta/ (standard, adabn, tent, eta). They are
+# executed by the evaluator, which charges their compute; this script evaluates every
+# method on disk on the visible streams (scoring/scores_train.json).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bash scripts/evaluate_train.sh "$@"
