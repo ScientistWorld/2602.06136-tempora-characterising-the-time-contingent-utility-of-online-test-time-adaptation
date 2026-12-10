@@ -1,0 +1,99 @@
+[tempora-train] methods: adabn, eta, standard, tent, var_better_eta_every2, var_better_eta_warmstats, var_bruteforce_eta_5step, var_weaker_eta_lr_div10, var_weaker_eta_source_stats
+[tempora-train] building 8 streams x 4096 images with 8 processes
+[tempora-train]   4096/32768 images (15s)
+[tempora-train]   8192/32768 images (21s)
+[tempora-train]   12288/32768 images (26s)
+[tempora-train]   16384/32768 images (71s)
+[tempora-train]   20480/32768 images (78s)
+[tempora-train]   24576/32768 images (90s)
+[tempora-train]   28672/32768 images (94s)
+[tempora-train]   32768/32768 images (97s)
+[tempora-train] streams ready in 97s
+[tempora-train] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-train]     var_better_eta_warmstats | gaussian_noise     acc= 18.6 e=  41.1 l=   0.9 Ud= 17.5 Uc= 16.3 Ua= 18.6 m=64
+[tempora-train]                        adabn | gaussian_noise     acc= 18.6 e=  41.1 l=   0.0 Ud= 18.3 Uc= 16.6 Ua= 18.6 m=64
+[tempora-train]        var_better_eta_every2 | gaussian_noise     acc= 18.6 e=  41.1 l=   0.0 Ud= 18.3 Uc= 16.6 Ua= 18.6 m=64
+[tempora-train]                     standard | gaussian_noise     acc=  9.7 e=  38.7 l=   0.0 Ud=  9.7 Uc=  9.7 Ua=  9.7 m=64
+[tempora-train]                          eta | gaussian_noise     acc= 18.6 e=  41.1 l=   0.9 Ud= 17.5 Uc= 16.3 Ua= 18.6 m=64
+[tempora-train]                         tent | gaussian_noise     acc= 18.6 e=  41.1 l=  56.1 Ud=  7.8 Uc=  3.0 Ua=  5.8 m=17
+[tempora-train]     var_bruteforce_eta_5step | gaussian_noise     acc= 18.6 e=  41.1 l= 165.3 Ud=  3.7 Uc=  1.3 Ua= 14.6 m=6
+[tempora-train]                          eta | impulse_noise      acc= 17.6 e=  41.1 l=   0.0 Ud= 17.4 Uc= 15.7 Ua= 17.6 m=64
+[tempora-train]      var_weaker_eta_lr_div10 | gaussian_noise     acc= 18.6 e=  41.1 l=   0.9 Ud= 17.5 Uc= 16.3 Ua= 18.6 m=64
+[tempora-train]                        adabn | impulse_noise      acc= 17.6 e=  41.1 l=   0.0 Ud= 17.4 Uc= 15.7 Ua= 17.6 m=64
+[tempora-train]  var_weaker_eta_source_stats | gaussian_noise     acc= 10.5 e=  38.7 l=  27.3 Ud=  7.5 Uc=  6.5 Ua= 10.3 m=46
+[tempora-train]                     standard | impulse_noise      acc=  9.1 e=  38.7 l=   0.0 Ud=  9.1 Uc=  9.1 Ua=  9.1 m=64
+[tempora-train]     var_better_eta_warmstats | impulse_noise      acc= 17.6 e=  41.1 l=   0.0 Ud= 17.4 Uc= 15.7 Ua= 17.6 m=64
+[tempora-train]        var_better_eta_every2 | impulse_noise      acc= 17.6 e=  41.1 l=   0.0 Ud= 17.4 Uc= 15.7 Ua= 17.6 m=64
+[tempora-train]      var_weaker_eta_lr_div10 | impulse_noise      acc= 17.6 e=  41.1 l=   0.0 Ud= 17.4 Uc= 15.7 Ua= 17.6 m=64
+[tempora-train]  var_weaker_eta_source_stats | impulse_noise      acc=  9.2 e=  38.7 l=  14.1 Ud=  7.0 Uc=  7.1 Ua=  9.2 m=64
+[tempora-train]                         tent | impulse_noise      acc= 17.6 e=  41.1 l=  56.1 Ud=  7.9 Uc=  2.9 Ua=  4.8 m=17
+[tempora-train]     var_bruteforce_eta_5step | impulse_noise      acc= 17.6 e=  41.1 l= 164.4 Ud=  3.9 Uc=  1.3 Ua= 13.6 m=6
+[tempora-train]                          eta | defocus_blur       acc= 15.8 e=  41.1 l=   0.9 Ud= 14.9 Uc= 13.9 Ua= 15.8 m=64
+[tempora-train]                        adabn | defocus_blur       acc= 15.9 e=  41.1 l=   0.0 Ud= 15.7 Uc= 14.2 Ua= 15.9 m=64
+[tempora-train]                     standard | defocus_blur       acc= 20.4 e=  38.7 l=   0.0 Ud= 20.4 Uc= 20.4 Ua= 20.4 m=64
+[tempora-train]        var_better_eta_every2 | defocus_blur       acc= 15.9 e=  41.1 l=   0.0 Ud= 15.7 Uc= 14.2 Ua= 15.9 m=64
+[tempora-train]                         tent | defocus_blur       acc= 15.8 e=  41.1 l=  56.1 Ud=  6.6 Uc=  2.6 Ua=  5.7 m=17
+[tempora-train]     var_better_eta_warmstats | defocus_blur       acc= 15.8 e=  41.1 l=   0.9 Ud= 14.9 Uc= 13.9 Ua= 15.8 m=64
+[tempora-train]      var_weaker_eta_lr_div10 | defocus_blur       acc= 15.8 e=  41.1 l=   0.9 Ud= 14.9 Uc= 14.0 Ua= 15.8 m=64
+[tempora-train]                        adabn | zoom_blur          acc= 42.8 e=  41.1 l=   0.0 Ud= 42.1 Uc= 38.3 Ua= 42.8 m=64
+[tempora-train]                     standard | zoom_blur          acc= 29.0 e=  38.7 l=   0.0 Ud= 29.0 Uc= 29.0 Ua= 29.0 m=64
+[tempora-train]     var_bruteforce_eta_5step | defocus_blur       acc= 15.8 e=  41.1 l= 165.3 Ud=  3.1 Uc=  1.1 Ua= 14.2 m=6
+[tempora-train]  var_weaker_eta_source_stats | defocus_blur       acc= 20.7 e=  38.7 l=  34.3 Ud= 12.8 Uc=  9.9 Ua= 20.6 m=38
+[tempora-train]                          eta | zoom_blur          acc= 43.0 e=  41.1 l=  24.6 Ud= 28.4 Uc= 24.8 Ua= 43.8 m=35
+[tempora-train]                         tent | zoom_blur          acc= 43.0 e=  41.1 l=  56.1 Ud= 17.7 Uc=  6.9 Ua= 23.9 m=17
+[tempora-train]        var_better_eta_every2 | zoom_blur          acc= 42.9 e=  41.1 l=  10.6 Ud= 33.4 Uc= 32.0 Ua= 42.9 m=64
+[tempora-train]     var_better_eta_warmstats | zoom_blur          acc= 43.0 e=  41.1 l=  24.6 Ud= 28.4 Uc= 24.8 Ua= 44.2 m=35
+[tempora-train]                        adabn | snow               acc= 47.7 e=  41.1 l=   0.0 Ud= 46.9 Uc= 42.6 Ua= 47.7 m=64
+[tempora-train]     var_bruteforce_eta_5step | zoom_blur          acc= 43.0 e=  41.1 l= 189.5 Ud=  8.5 Uc=  2.7 Ua= 37.5 m=5
+[tempora-train]      var_weaker_eta_lr_div10 | zoom_blur          acc= 42.9 e=  41.1 l=  18.5 Ud= 28.3 Uc= 27.5 Ua= 43.8 m=35
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/weakref.py", line 667, in _exitfunc
+    f()
+  File "/usr/lib/python3.10/weakref.py", line 591, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+  File "/usr/lib/python3.10/tempfile.py", line 1007, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "/usr/lib/python3.10/tempfile.py", line 1003, in _rmtree
+    _rmtree(name, onerror=onerror)
+  File "/usr/lib/python3.10/shutil.py", line 699, in rmtree
+    sys.audit("shutil.rmtree", path)
+  File "/home/user/eval/train/evaluate.py", line 531, in hook
+PermissionError: Tempora harness: 'shutil.rmtree' is not allowed inside a method
+[tempora-train]  var_weaker_eta_source_stats | zoom_blur          acc= 30.6 e=  38.7 l=  48.4 Ud= 14.6 Uc=  8.6 Ua= 29.9 m=27
+[tempora-train]                     standard | snow               acc= 30.0 e=  38.7 l=   0.0 Ud= 30.0 Uc= 30.0 Ua= 30.0 m=64
+[tempora-train]                          eta | snow               acc= 47.9 e=  41.1 l=  44.0 Ud= 24.1 Uc= 15.9 Ua= 38.5 m=22
+[tempora-train]                         tent | snow               acc= 47.7 e=  41.1 l=  56.1 Ud= 20.2 Uc=  7.8 Ua= 26.4 m=17
+[tempora-train]        var_better_eta_every2 | snow               acc= 47.7 e=  41.1 l=  23.8 Ud= 30.6 Uc= 28.1 Ua= 48.0 m=38
+[tempora-train]     var_better_eta_warmstats | snow               acc= 47.9 e=  41.1 l=  44.0 Ud= 24.1 Uc= 15.9 Ua= 47.8 m=22
+[tempora-train]     var_bruteforce_eta_5step | snow               acc= 47.9 e=  41.1 l= 211.9 Ud=  8.1 Uc=  2.9 Ua= 28.5 m=4
+[tempora-train]  var_weaker_eta_source_stats | snow               acc= 28.5 e=  38.7 l=  37.9 Ud= 15.3 Uc= 12.9 Ua= 28.5 m=38
+[tempora-train]      var_weaker_eta_lr_div10 | snow               acc= 47.7 e=  41.1 l=  36.1 Ud= 24.4 Uc= 20.6 Ua= 42.5 m=25
+[tempora-train]                        adabn | brightness         acc= 72.2 e=  41.1 l=   0.0 Ud= 71.2 Uc= 64.6 Ua= 72.2 m=64
+[tempora-train]                     standard | brightness         acc= 68.2 e=  38.7 l=   0.0 Ud= 68.2 Uc= 68.2 Ua= 68.2 m=64
+[tempora-train]                          eta | brightness         acc= 72.6 e=  41.1 l=  56.3 Ud= 30.8 Uc= 11.7 Ua= 55.1 m=17
+[tempora-train]                         tent | brightness         acc= 72.4 e=  41.1 l=  56.1 Ud= 30.7 Uc= 11.7 Ua= 55.1 m=17
+[tempora-train]     var_better_eta_warmstats | brightness         acc= 72.6 e=  41.1 l=  56.3 Ud= 30.8 Uc= 11.7 Ua= 73.4 m=17
+[tempora-train]        var_better_eta_every2 | brightness         acc= 72.4 e=  41.1 l=  28.2 Ud= 41.4 Uc= 37.7 Ua= 72.2 m=34
+[tempora-train]      var_weaker_eta_lr_div10 | brightness         acc= 72.3 e=  41.1 l=  56.3 Ud= 30.8 Uc= 11.7 Ua= 55.1 m=17
+[tempora-train]     var_bruteforce_eta_5step | brightness         acc= 72.4 e=  41.1 l= 406.7 Ud=  7.9 Uc=  2.9 Ua= 37.2 m=3
+[tempora-train]                        adabn | contrast           acc= 25.5 e=  41.1 l=   0.0 Ud= 25.0 Uc= 22.8 Ua= 25.5 m=64
+[tempora-train]  var_weaker_eta_source_stats | brightness         acc= 68.9 e=  38.7 l=  55.5 Ud= 30.0 Uc= 12.7 Ua= 68.5 m=19
+[tempora-train]                     standard | contrast           acc= 33.5 e=  38.7 l=   0.0 Ud= 33.5 Uc= 33.5 Ua= 33.5 m=64
+[tempora-train]                          eta | contrast           acc= 25.6 e=  41.1 l=   7.9 Ud= 21.1 Uc= 20.1 Ua= 25.6 m=64
+[tempora-train]        var_better_eta_every2 | contrast           acc= 25.5 e=  41.1 l=   1.8 Ud= 24.4 Uc= 22.2 Ua= 25.5 m=64
+[tempora-train]     var_better_eta_warmstats | contrast           acc= 25.6 e=  41.1 l=   7.9 Ud= 21.1 Uc= 20.1 Ua= 25.6 m=64
+[tempora-train]                         tent | contrast           acc= 25.6 e=  41.1 l=  56.1 Ud= 10.7 Uc=  4.2 Ua=  8.5 m=17
+[tempora-train]      var_weaker_eta_lr_div10 | contrast           acc= 25.5 e=  41.1 l=   7.0 Ud= 21.3 Uc= 20.4 Ua= 25.5 m=64
+[tempora-train]     var_bruteforce_eta_5step | contrast           acc= 25.6 e=  41.1 l= 172.5 Ud=  5.7 Uc=  1.8 Ua= 13.8 m=5
+[tempora-train]                        adabn | pixelate           acc= 45.1 e=  41.1 l=   0.0 Ud= 44.4 Uc= 40.3 Ua= 45.1 m=64
+[tempora-train]  var_weaker_eta_source_stats | contrast           acc= 39.1 e=  38.7 l=  54.6 Ud= 14.0 Uc=  7.1 Ua= 35.5 m=20
+[tempora-train]                     standard | pixelate           acc= 16.0 e=  38.7 l=   0.0 Ud= 16.0 Uc= 16.0 Ua= 16.0 m=64
+[tempora-train]                          eta | pixelate           acc= 45.3 e=  41.1 l=  15.8 Ud= 32.5 Uc= 32.1 Ua= 45.4 m=62
+[tempora-train]        var_better_eta_every2 | pixelate           acc= 45.2 e=  41.1 l=   9.7 Ud= 37.0 Uc= 34.8 Ua= 45.2 m=64
+[tempora-train]                         tent | pixelate           acc= 45.2 e=  41.1 l=  56.1 Ud= 19.0 Uc=  7.4 Ua= 27.5 m=17
+[tempora-train]     var_better_eta_warmstats | pixelate           acc= 45.3 e=  41.1 l=  15.8 Ud= 32.5 Uc= 32.1 Ua= 45.4 m=62
+[tempora-train]     var_bruteforce_eta_5step | pixelate           acc= 45.3 e=  41.1 l= 180.5 Ud=  9.2 Uc=  3.1 Ua= 42.6 m=5
+[tempora-train]      var_weaker_eta_lr_div10 | pixelate           acc= 45.1 e=  41.1 l=  15.0 Ud= 33.3 Uc= 32.4 Ua= 45.2 m=63
+[tempora-train]  var_weaker_eta_source_stats | pixelate           acc= 15.2 e=  38.7 l=  27.3 Ud=  9.6 Uc=  9.1 Ua= 14.9 m=48
+[tempora-train] wrote redteam/hardening_audit/out/scores_train_all.json (9 methods)
+[tempora-train] wrote per-batch contributions to redteam/hardening_audit/out/raw_train.json

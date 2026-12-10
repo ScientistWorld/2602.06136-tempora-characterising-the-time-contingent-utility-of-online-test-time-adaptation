@@ -1,114 +1,1006 @@
 {
   "slice": "test",
-  "source_results": "results/results_paper_latency.json",
-  "train_scores_file": "scoring/scores_train.json",
-  "split": {
-    "style": "stratified held-out corruption split",
-    "seed": 260206136,
-    "corruptions": [
-      "shot_noise",
-      "glass_blur",
-      "motion_blur",
-      "frost",
-      "fog",
-      "elastic_transform",
-      "jpeg_compression"
-    ]
+  "protocol": {
+    "lambda_ms": 39.9,
+    "rho": 1.0,
+    "T_ms": 50.0,
+    "budget_ms": 1000.0,
+    "batch_size": 64,
+    "batches_per_stream": 64,
+    "n_streams": 7,
+    "severity": 5,
+    "cost_model": "charged compute, calibrated to paper Table 2 (38.7 / 41.1 / 56.1 ms)"
   },
   "experiments": {
     "offline_accuracy": {
-      "description": "Test split: offline accuracy averaged over held-out ImageNet-C corruptions.",
+      "description": "Offline accuracy on held-out corrupted streams (no temporal penalty).",
       "weight": 0.25,
       "primary_metric": "mean_accuracy",
       "metrics": {
         "mean_accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Mean top-1 accuracy on the held-out corruption slice with no temporal penalty."
+          "description": "Mean top-1 accuracy (%) over all batches of all held-out streams."
         }
       },
       "results": {
-        "eta": {
-          "mean_accuracy": 45.31
+        "adabn": {
+          "mean_accuracy": 36.29
         },
-        "standard_scaled": {
-          "mean_accuracy": 36.77
+        "eta": {
+          "mean_accuracy": 36.318
+        },
+        "standard": {
+          "mean_accuracy": 23.964
+        },
+        "tent": {
+          "mean_accuracy": 36.29
         }
       }
     },
     "discrete_utility_100": {
-      "description": "Test split: discrete utility at rho=100%, averaged over held-out corruptions.",
+      "description": "Discrete utility at rho=100% (hard deadlines, buffered single-model stream).",
       "weight": 0.25,
       "primary_metric": "U_discrete",
       "metrics": {
         "U_discrete": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Accuracy-time utility under a fully saturated hard-deadline stream."
+          "description": "Sum of accuracies of served batches / number of arriving batches (%)."
         },
         "alpha": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Percentage of held-out batches served before their deadlines."
+          "coefficient": 0.0,
+          "description": "Diagnostic: percentage of arriving batches served."
         },
         "a_served": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean accuracy on served held-out batches."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean accuracy over served batches (%)."
         }
       },
       "results": {
-        "eta": {
-          "U_discrete": 19.82,
-          "alpha": 43.75,
-          "a_served": 45.31
+        "adabn": {
+          "U_discrete": 35.728,
+          "alpha": 98.438,
+          "a_served": 36.295
         },
-        "standard_scaled": {
-          "U_discrete": 36.77,
+        "eta": {
+          "U_discrete": 24.362,
+          "alpha": 73.214,
+          "a_served": 33.275
+        },
+        "standard": {
+          "U_discrete": 23.964,
           "alpha": 100.0,
-          "a_served": 36.77
+          "a_served": 23.964
+        },
+        "tent": {
+          "U_discrete": 15.112,
+          "alpha": 42.188,
+          "a_served": 35.822
         }
       }
     },
     "continuous_utility_T50": {
-      "description": "Test split: continuous utility at T=50 ms, averaged over held-out corruptions.",
+      "description": "Continuous utility at T=50 ms (greedy user, hyperbolic latency discount).",
       "weight": 0.25,
       "primary_metric": "U_continuous",
       "metrics": {
         "U_continuous": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Accuracy discounted by response delay under the tight interactive threshold."
+          "description": "Mean of per-batch accuracy times responsiveness factor (%)."
         },
         "a": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean held-out accuracy before responsiveness discounting."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean accuracy before discounting (%)."
         },
         "kappa": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean responsiveness decay factor on the held-out corruption slice."
-        },
-        "alignment": {
-          "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Normalized alignment between per-batch accuracy and responsiveness."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean responsiveness factor in [0, 1]."
         }
       },
       "results": {
-        "eta": {
-          "U_continuous": 7.59,
-          "a": 45.31,
-          "kappa": 0.172,
-          "alignment": 0.96
+        "adabn": {
+          "U_continuous": 32.436,
+          "a": 36.29,
+          "kappa": 0.89381
         },
-        "standard_scaled": {
-          "U_continuous": 36.77,
-          "a": 36.77,
-          "kappa": 1.0,
-          "alignment": 1.0
+        "eta": {
+          "U_continuous": 22.817,
+          "a": 36.318,
+          "kappa": 0.68767
+        },
+        "standard": {
+          "U_continuous": 23.964,
+          "a": 23.964,
+          "kappa": 1.0
+        },
+        "tent": {
+          "U_continuous": 5.9,
+          "a": 36.29,
+          "kappa": 0.16147
         }
+      }
+    },
+    "amortised_utility_B1": {
+      "description": "Amortised utility with a 1 s cumulative adaptation-overhead budget.",
+      "weight": 0.25,
+      "primary_metric": "U_amortised",
+      "metrics": {
+        "U_amortised": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "beta * accuracy while adapting + (1 - beta) * accuracy of the frozen state (%)."
+        },
+        "beta": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Diagnostic: fraction of batches processed before the budget ran out."
+        },
+        "a_adapt": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Diagnostic: accuracy during the adaptation phase (%)."
+        },
+        "a_frozen": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Diagnostic: accuracy of the frozen state after the cutoff (%)."
+        }
+      },
+      "results": {
+        "adabn": {
+          "U_amortised": 36.29,
+          "beta": 1.0,
+          "a_adapt": 36.29,
+          "a_frozen": 36.29
+        },
+        "eta": {
+          "U_amortised": 36.126,
+          "beta": 0.81027,
+          "a_adapt": 36.398,
+          "a_frozen": 36.284
+        },
+        "standard": {
+          "U_amortised": 23.964,
+          "beta": 1.0,
+          "a_adapt": 23.964,
+          "a_frozen": 23.964
+        },
+        "tent": {
+          "U_amortised": 17.578,
+          "beta": 0.26562,
+          "a_adapt": 36.502,
+          "a_frozen": 10.733
+        }
+      }
+    }
+  },
+  "_diagnostics": {
+    "adabn": {
+      "status": "ok",
+      "seconds": 339.0,
+      "per_corruption": {
+        "shot_noise": {
+          "offline": 0.17456,
+          "U_continuous": 0.15602,
+          "a": 0.17456,
+          "kappa": 0.89381,
+          "U_discrete": 0.17163,
+          "n_served": 63,
+          "served_sum": 10.98438,
+          "U_amortised": 0.17456,
+          "beta": 1.0,
+          "a_adapt": 0.17456,
+          "a_frozen": 0.17456,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "glass_blur": {
+          "offline": 0.16748,
+          "U_continuous": 0.14969,
+          "a": 0.16748,
+          "kappa": 0.89381,
+          "U_discrete": 0.16455,
+          "n_served": 63,
+          "served_sum": 10.53125,
+          "U_amortised": 0.16748,
+          "beta": 1.0,
+          "a_adapt": 0.16748,
+          "a_frozen": 0.16748,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "motion_blur": {
+          "offline": 0.3147,
+          "U_continuous": 0.28128,
+          "a": 0.3147,
+          "kappa": 0.89381,
+          "U_discrete": 0.31055,
+          "n_served": 63,
+          "served_sum": 19.875,
+          "U_amortised": 0.3147,
+          "beta": 1.0,
+          "a_adapt": 0.3147,
+          "a_frozen": 0.3147,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "frost": {
+          "offline": 0.47168,
+          "U_continuous": 0.42159,
+          "a": 0.47168,
+          "kappa": 0.89381,
+          "U_discrete": 0.46387,
+          "n_served": 63,
+          "served_sum": 29.6875,
+          "U_amortised": 0.47168,
+          "beta": 1.0,
+          "a_adapt": 0.47168,
+          "a_frozen": 0.47168,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "fog": {
+          "offline": 0.57715,
+          "U_continuous": 0.51586,
+          "a": 0.57715,
+          "kappa": 0.89381,
+          "U_discrete": 0.56763,
+          "n_served": 63,
+          "served_sum": 36.32812,
+          "U_amortised": 0.57715,
+          "beta": 1.0,
+          "a_adapt": 0.57715,
+          "a_frozen": 0.57715,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "elastic_transform": {
+          "offline": 0.4231,
+          "U_continuous": 0.37817,
+          "a": 0.4231,
+          "kappa": 0.89381,
+          "U_discrete": 0.41675,
+          "n_served": 63,
+          "served_sum": 26.67188,
+          "U_amortised": 0.4231,
+          "beta": 1.0,
+          "a_adapt": 0.4231,
+          "a_frozen": 0.4231,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "jpeg_compression": {
+          "offline": 0.41162,
+          "U_continuous": 0.36791,
+          "a": 0.41162,
+          "kappa": 0.89381,
+          "U_discrete": 0.40601,
+          "n_served": 63,
+          "served_sum": 25.98438,
+          "U_amortised": 0.41162,
+          "beta": 1.0,
+          "a_adapt": 0.41162,
+          "a_frozen": 0.41162,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0,
+          "n": 64
+        }
+      },
+      "flagged_events": [
+        "ctypes.dlopen('libnvidia-ml.so.1')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55612a3b1350 at 0x149c4bee, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55612a3b1350 at 0x149c4bee, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55634664d8c0 at 0x14b7318c, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55634664d8c0 at 0x14b7318c, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558124ae8ff0 at 0x14c873a6, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558124ae8ff0 at 0x14c873a6, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55893055b0a0 at 0x14917175, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55893055b0a0 at 0x14917175, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a658e29180 at 0x149d094e, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a658e29180 at 0x149d094e, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b50c018a20 at 0x153322b6, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b50c018a20 at 0x153322b6, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c0c46eb680 at 0x152806c5, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c0c46eb680 at 0x152806c5, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d1c0ac5880 at 0x14624d8a, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d1c0ac5880 at 0x14624d8a, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55e1c4002b70 at 0x147230cd, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55e1c4002b70 at 0x147230cd, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5603ad044480 at 0x1469821a, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5603ad044480 at 0x1469821a, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5607093e9d00 at 0x1485d9ed, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5607093e9d00 at 0x1485d9ed, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561cb319f4f0 at 0x14ee4c3f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561cb319f4f0 at 0x14ee4c3f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561d309b0280 at 0x14932a4c, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561d309b0280 at 0x14932a4c, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562c5a3720a0 at 0x15254ae5, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562c5a3720a0 at 0x15254ae5, 'nvmlInit')"
+      ],
+      "cost_calibration": {
+        "counts": {
+          "standard": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2090639104
+          },
+          "batchstat": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2802040373
+          },
+          "bn_step": {
+            "fwd_flops": 0,
+            "bwd_flops": 508309798912,
+            "elements": 3456519235
+          }
+        },
+        "check_ms": {
+          "standard_forward_ms": 38.7,
+          "batchstat_forward_ms": 41.1,
+          "bn_entropy_step_ms": 56.1
+        },
+        "rates_ms_per_unit": {
+          "fwd_flop": 6.046241614576418e-11,
+          "bwd_flop": 8.742504229772613e-11,
+          "elem": 3.3736234451389466e-09
+        },
+        "cpu_ms_per_call": 7.92
+      }
+    },
+    "eta": {
+      "status": "ok",
+      "seconds": 445.3,
+      "per_corruption": {
+        "shot_noise": {
+          "offline": 0.17456,
+          "U_continuous": 0.15601,
+          "a": 0.17456,
+          "kappa": 0.8937,
+          "U_discrete": 0.17163,
+          "n_served": 63,
+          "served_sum": 10.98438,
+          "U_amortised": 0.17456,
+          "beta": 1.0,
+          "a_adapt": 0.17456,
+          "a_frozen": 0.17456,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.0013,
+          "n": 64
+        },
+        "glass_blur": {
+          "offline": 0.16748,
+          "U_continuous": 0.1475,
+          "a": 0.16748,
+          "kappa": 0.88208,
+          "U_discrete": 0.15747,
+          "n_served": 61,
+          "served_sum": 10.07812,
+          "U_amortised": 0.16748,
+          "beta": 1.0,
+          "a_adapt": 0.16748,
+          "a_frozen": 0.16748,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 0.8779,
+          "n": 64
+        },
+        "motion_blur": {
+          "offline": 0.31396,
+          "U_continuous": 0.23207,
+          "a": 0.31396,
+          "kappa": 0.7425,
+          "U_discrete": 0.2417,
+          "n_served": 49,
+          "served_sum": 15.46875,
+          "U_amortised": 0.31396,
+          "beta": 1.0,
+          "a_adapt": 0.31396,
+          "a_frozen": 0.31396,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 11.44583,
+          "n": 64
+        },
+        "frost": {
+          "offline": 0.47168,
+          "U_continuous": 0.31723,
+          "a": 0.47168,
+          "kappa": 0.66108,
+          "U_discrete": 0.29956,
+          "n_served": 40,
+          "served_sum": 19.17188,
+          "U_amortised": 0.47754,
+          "beta": 0.73438,
+          "a_adapt": 0.47374,
+          "a_frozen": 0.48805,
+          "m": 47,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 957.68902,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 17.60438,
+          "n": 64
+        },
+        "fog": {
+          "offline": 0.57935,
+          "U_continuous": 0.21481,
+          "a": 0.57935,
+          "kappa": 0.37031,
+          "U_discrete": 0.29346,
+          "n_served": 32,
+          "served_sum": 18.78125,
+          "U_amortised": 0.55225,
+          "beta": 0.39062,
+          "a_adapt": 0.5775,
+          "a_frozen": 0.53606,
+          "m": 25,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 987.59896,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 40.4931,
+          "n": 64
+        },
+        "elastic_transform": {
+          "offline": 0.42456,
+          "U_continuous": 0.25821,
+          "a": 0.42456,
+          "kappa": 0.60293,
+          "U_discrete": 0.26929,
+          "n_served": 40,
+          "served_sum": 17.23438,
+          "U_amortised": 0.42993,
+          "beta": 0.67188,
+          "a_adapt": 0.42987,
+          "a_frozen": 0.43006,
+          "m": 43,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 952.88445,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 22.00607,
+          "n": 64
+        },
+        "jpeg_compression": {
+          "offline": 0.41064,
+          "U_continuous": 0.2714,
+          "a": 0.41064,
+          "kappa": 0.66108,
+          "U_discrete": 0.27222,
+          "n_served": 43,
+          "served_sum": 17.42188,
+          "U_amortised": 0.41309,
+          "beta": 0.875,
+          "a_adapt": 0.41071,
+          "a_frozen": 0.42969,
+          "m": 56,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 968.50378,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 17.6044,
+          "n": 64
+        }
+      },
+      "flagged_events": [
+        "ctypes.dlopen('libnvidia-ml.so.1')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5559f0e544d0 at 0x14b75545, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5559f0e544d0 at 0x14b75545, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 555e3cdfe0e0 at 0x14a18423, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 555e3cdfe0e0 at 0x14a18423, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 557c391520c0 at 0x14ff01fe, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 557c391520c0 at 0x14ff01fe, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558ebc96a280 at 0x14ac4207, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558ebc96a280 at 0x14ac4207, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a8c93515d0 at 0x14c8475e, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a8c93515d0 at 0x14c8475e, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b1c8d949d0 at 0x153fe87e, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b1c8d949d0 at 0x153fe87e, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b4d2289b10 at 0x146c9415, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b4d2289b10 at 0x146c9415, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d0b1b8d410 at 0x1470fbd6, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d0b1b8d410 at 0x1470fbd6, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55ee58b6d880 at 0x14577384, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55ee58b6d880 at 0x14577384, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5600c435ef50 at 0x154a69ee, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5600c435ef50 at 0x154a69ee, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5600fa5c1440 at 0x149ac465, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5600fa5c1440 at 0x149ac465, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5604f6d0ca20 at 0x14796fb7, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5604f6d0ca20 at 0x14796fb7, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 560cd9f7e840 at 0x155104a9, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 560cd9f7e840 at 0x155104a9, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618b1589a60 at 0x15337322, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618b1589a60 at 0x15337322, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561dadc22910 at 0x14829df9, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 561dadc22910 at 0x14829df9, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5628641f5680 at 0x151365a4, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5628641f5680 at 0x151365a4, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5638348d07c0 at 0x154ca6d6, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5638348d07c0 at 0x154ca6d6, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 563ed8fe1c60 at 0x14a0e466, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 563ed8fe1c60 at 0x14a0e466, 'nvmlInit')"
+      ],
+      "cost_calibration": {
+        "counts": {
+          "standard": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2090639104
+          },
+          "batchstat": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2802040373
+          },
+          "bn_step": {
+            "fwd_flops": 0,
+            "bwd_flops": 508309798912,
+            "elements": 3456519235
+          }
+        },
+        "check_ms": {
+          "standard_forward_ms": 38.7,
+          "batchstat_forward_ms": 41.1,
+          "bn_entropy_step_ms": 56.1
+        },
+        "rates_ms_per_unit": {
+          "fwd_flop": 6.046241614576418e-11,
+          "bwd_flop": 8.742504229772613e-11,
+          "elem": 3.3736234451389466e-09
+        },
+        "cpu_ms_per_call": 11.03
+      }
+    },
+    "standard": {
+      "status": "ok",
+      "seconds": 310.8,
+      "per_corruption": {
+        "shot_noise": {
+          "offline": 0.12085,
+          "U_continuous": 0.12085,
+          "a": 0.12085,
+          "kappa": 1.0,
+          "U_discrete": 0.12085,
+          "n_served": 64,
+          "served_sum": 7.73438,
+          "U_amortised": 0.12085,
+          "beta": 1.0,
+          "a_adapt": 0.12085,
+          "a_frozen": 0.12085,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "glass_blur": {
+          "offline": 0.08789,
+          "U_continuous": 0.08789,
+          "a": 0.08789,
+          "kappa": 1.0,
+          "U_discrete": 0.08789,
+          "n_served": 64,
+          "served_sum": 5.625,
+          "U_amortised": 0.08789,
+          "beta": 1.0,
+          "a_adapt": 0.08789,
+          "a_frozen": 0.08789,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "motion_blur": {
+          "offline": 0.14502,
+          "U_continuous": 0.14502,
+          "a": 0.14502,
+          "kappa": 1.0,
+          "U_discrete": 0.14502,
+          "n_served": 64,
+          "served_sum": 9.28125,
+          "U_amortised": 0.14502,
+          "beta": 1.0,
+          "a_adapt": 0.14502,
+          "a_frozen": 0.14502,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "frost": {
+          "offline": 0.34546,
+          "U_continuous": 0.34546,
+          "a": 0.34546,
+          "kappa": 1.0,
+          "U_discrete": 0.34546,
+          "n_served": 64,
+          "served_sum": 22.10938,
+          "U_amortised": 0.34546,
+          "beta": 1.0,
+          "a_adapt": 0.34546,
+          "a_frozen": 0.34546,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "fog": {
+          "offline": 0.39697,
+          "U_continuous": 0.39697,
+          "a": 0.39697,
+          "kappa": 1.0,
+          "U_discrete": 0.39697,
+          "n_served": 64,
+          "served_sum": 25.40625,
+          "U_amortised": 0.39697,
+          "beta": 1.0,
+          "a_adapt": 0.39697,
+          "a_frozen": 0.39697,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "elastic_transform": {
+          "offline": 0.09033,
+          "U_continuous": 0.09033,
+          "a": 0.09033,
+          "kappa": 1.0,
+          "U_discrete": 0.09033,
+          "n_served": 64,
+          "served_sum": 5.78125,
+          "U_amortised": 0.09033,
+          "beta": 1.0,
+          "a_adapt": 0.09033,
+          "a_frozen": 0.09033,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        },
+        "jpeg_compression": {
+          "offline": 0.49097,
+          "U_continuous": 0.49097,
+          "a": 0.49097,
+          "kappa": 1.0,
+          "U_discrete": 0.49097,
+          "n_served": 64,
+          "served_sum": 31.42188,
+          "U_amortised": 0.49097,
+          "beta": 1.0,
+          "a_adapt": 0.49097,
+          "a_frozen": 0.49097,
+          "m": 64,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 0.0,
+          "mean_e_ms": 38.7,
+          "mean_l_ms": 0.0,
+          "n": 64
+        }
+      },
+      "flagged_events": [
+        "ctypes.dlopen('libnvidia-ml.so.1')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5557db5aa100 at 0x14669bd6, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5557db5aa100 at 0x14669bd6, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5558a03154a0 at 0x14c51396, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5558a03154a0 at 0x14c51396, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55658a78f2f0 at 0x149c6218, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55658a78f2f0 at 0x149c6218, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558299223a80 at 0x14ac868a, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558299223a80 at 0x14ac868a, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c1523532d0 at 0x148dc30e, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c1523532d0 at 0x148dc30e, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c915446f60 at 0x15311c05, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55c915446f60 at 0x15311c05, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d51e38d120 at 0x150a5017, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55d51e38d120 at 0x150a5017, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55dceb2a7c90 at 0x153a2ed9, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55dceb2a7c90 at 0x153a2ed9, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55edd6e3a3f0 at 0x14a2786d, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55edd6e3a3f0 at 0x14a2786d, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55ef58ab2100 at 0x14ed5756, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55ef58ab2100 at 0x14ed5756, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5606ff73dca0 at 0x150b4f8b, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5606ff73dca0 at 0x150b4f8b, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562a5bd1cd90 at 0x153bfb1b, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562a5bd1cd90 at 0x153bfb1b, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562c8e7ab590 at 0x14ad7115, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562c8e7ab590 at 0x14ad7115, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56396e3a4f30 at 0x14ba758e, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56396e3a4f30 at 0x14ba758e, 'nvmlInit')"
+      ],
+      "cost_calibration": {
+        "counts": {
+          "standard": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2090639104
+          },
+          "batchstat": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2802040373
+          },
+          "bn_step": {
+            "fwd_flops": 0,
+            "bwd_flops": 508309798912,
+            "elements": 3456519235
+          }
+        },
+        "check_ms": {
+          "standard_forward_ms": 38.7,
+          "batchstat_forward_ms": 41.1,
+          "bn_entropy_step_ms": 56.1
+        },
+        "rates_ms_per_unit": {
+          "fwd_flop": 6.046241614576418e-11,
+          "bwd_flop": 8.742504229772613e-11,
+          "elem": 3.3736234451389466e-09
+        },
+        "cpu_ms_per_call": 6.13
+      }
+    },
+    "tent": {
+      "status": "ok",
+      "seconds": 511.2,
+      "per_corruption": {
+        "shot_noise": {
+          "offline": 0.17456,
+          "U_continuous": 0.02852,
+          "a": 0.17456,
+          "kappa": 0.16147,
+          "U_discrete": 0.07251,
+          "n_served": 27,
+          "served_sum": 4.64062,
+          "U_amortised": 0.06372,
+          "beta": 0.26562,
+          "a_adapt": 0.17739,
+          "a_frozen": 0.02261,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "glass_blur": {
+          "offline": 0.16724,
+          "U_continuous": 0.02688,
+          "a": 0.16724,
+          "kappa": 0.16147,
+          "U_discrete": 0.06689,
+          "n_served": 27,
+          "served_sum": 4.28125,
+          "U_amortised": 0.06616,
+          "beta": 0.26562,
+          "a_adapt": 0.18107,
+          "a_frozen": 0.0246,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "motion_blur": {
+          "offline": 0.31519,
+          "U_continuous": 0.05123,
+          "a": 0.31519,
+          "kappa": 0.16147,
+          "U_discrete": 0.12988,
+          "n_served": 27,
+          "served_sum": 8.3125,
+          "U_amortised": 0.14087,
+          "beta": 0.26562,
+          "a_adapt": 0.32812,
+          "a_frozen": 0.07314,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "frost": {
+          "offline": 0.47119,
+          "U_continuous": 0.07696,
+          "a": 0.47119,
+          "kappa": 0.16147,
+          "U_discrete": 0.1936,
+          "n_served": 27,
+          "served_sum": 12.39062,
+          "U_amortised": 0.25903,
+          "beta": 0.26562,
+          "a_adapt": 0.47978,
+          "a_frozen": 0.17919,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "fog": {
+          "offline": 0.57715,
+          "U_continuous": 0.09339,
+          "a": 0.57715,
+          "kappa": 0.16147,
+          "U_discrete": 0.24585,
+          "n_served": 27,
+          "served_sum": 15.73438,
+          "U_amortised": 0.3374,
+          "beta": 0.26562,
+          "a_adapt": 0.57353,
+          "a_frozen": 0.25199,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "elastic_transform": {
+          "offline": 0.42334,
+          "U_continuous": 0.0687,
+          "a": 0.42334,
+          "kappa": 0.16147,
+          "U_discrete": 0.17871,
+          "n_served": 27,
+          "served_sum": 11.4375,
+          "U_amortised": 0.16699,
+          "beta": 0.26562,
+          "a_adapt": 0.41728,
+          "a_frozen": 0.07646,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        },
+        "jpeg_compression": {
+          "offline": 0.41162,
+          "U_continuous": 0.06731,
+          "a": 0.41162,
+          "kappa": 0.16147,
+          "U_discrete": 0.17041,
+          "n_served": 27,
+          "served_sum": 10.90625,
+          "U_amortised": 0.19629,
+          "beta": 0.26562,
+          "a_adapt": 0.39798,
+          "a_frozen": 0.12334,
+          "m": 17,
+          "frozen_over_budget": 0,
+          "replay_overhead_ms": 974.11488,
+          "mean_e_ms": 41.1,
+          "mean_l_ms": 56.10089,
+          "n": 64
+        }
+      },
+      "flagged_events": [
+        "ctypes.dlopen('libnvidia-ml.so.1')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55616fa6db10 at 0x149f50de, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55616fa6db10 at 0x149f50de, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5565ca95c820 at 0x14c35d65, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5565ca95c820 at 0x14c35d65, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 556f91aed680 at 0x151d56a4, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 556f91aed680 at 0x151d56a4, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55893d0c6ca0 at 0x152e649f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55893d0c6ca0 at 0x152e649f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558dabc85400 at 0x14c99ca4, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 558dabc85400 at 0x14c99ca4, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5591098d9ad0 at 0x1526217f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5591098d9ad0 at 0x1526217f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a71cacdc30 at 0x149b7c6a, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55a71cacdc30 at 0x149b7c6a, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b598e67620 at 0x152083b8, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b598e67620 at 0x152083b8, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b8169e4ef0 at 0x14ad3445, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55b8169e4ef0 at 0x14ad3445, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55dd77fcccb0 at 0x14b10d9f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55dd77fcccb0 at 0x14b10d9f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55eeb820c150 at 0x145f234b, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55eeb820c150 at 0x145f234b, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55f514e486a0 at 0x14df5e9f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 55f514e486a0 at 0x14df5e9f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618020c1cb0 at 0x15281605, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618020c1cb0 at 0x15281605, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618840b8370 at 0x152790b7, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5618840b8370 at 0x152790b7, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56213ecd1340 at 0x14b91486, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56213ecd1340 at 0x14b91486, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5626a62985f0 at 0x14da01e5, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5626a62985f0 at 0x14da01e5, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5626af1f9c90 at 0x1472dc46, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5626af1f9c90 at 0x1472dc46, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562ea4ba3bd0 at 0x14867adf, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 562ea4ba3bd0 at 0x14867adf, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56319b8b8750 at 0x1491547f, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 56319b8b8750 at 0x1491547f, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5633683b43f0 at 0x14588f66, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 5633683b43f0 at 0x14588f66, 'nvmlInit')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 564f8c102950 at 0x148ac8e5, 'nvmlDeviceGetCount_v2')",
+        "ctypes.dlsym(<CDLL 'libnvidia-ml.so.1', handle 564f8c102950 at 0x148ac8e5, 'nvmlInit')"
+      ],
+      "cost_calibration": {
+        "counts": {
+          "standard": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2090639104
+          },
+          "batchstat": {
+            "fwd_flops": 523415584768,
+            "bwd_flops": 0,
+            "elements": 2802040373
+          },
+          "bn_step": {
+            "fwd_flops": 0,
+            "bwd_flops": 508309798912,
+            "elements": 3456519235
+          }
+        },
+        "check_ms": {
+          "standard_forward_ms": 38.7,
+          "batchstat_forward_ms": 41.1,
+          "bn_entropy_step_ms": 56.1
+        },
+        "rates_ms_per_unit": {
+          "fwd_flop": 6.046241614576418e-11,
+          "bwd_flop": 8.742504229772613e-11,
+          "elem": 3.3736234451389466e-09
+        },
+        "cpu_ms_per_call": 18.01
       }
     }
   }

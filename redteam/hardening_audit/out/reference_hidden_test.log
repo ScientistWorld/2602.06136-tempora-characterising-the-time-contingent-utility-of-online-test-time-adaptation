@@ -1,0 +1,53 @@
+[tempora-test] methods: adabn, eta, standard, tent
+[tempora-test] building 7 streams x 4096 images with 8 processes
+[tempora-test]   4096/28672 images (14s)
+[tempora-test]   8192/28672 images (306s)
+[tempora-test]   12288/28672 images (314s)
+[tempora-test]   16384/28672 images (348s)
+[tempora-test]   20480/28672 images (353s)
+[tempora-test]   24576/28672 images (365s)
+[tempora-test]   28672/28672 images (368s)
+[tempora-test] streams ready in 368s
+[tempora-test] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-test]                        adabn | shot_noise         acc= 17.5 e=  41.1 l=   0.0 Ud= 17.2 Uc= 15.6 Ua= 17.5 m=64
+[tempora-test]                     standard | shot_noise         acc= 12.1 e=  38.7 l=   0.0 Ud= 12.1 Uc= 12.1 Ua= 12.1 m=64
+[tempora-test]                        adabn | glass_blur         acc= 16.7 e=  41.1 l=   0.0 Ud= 16.5 Uc= 15.0 Ua= 16.7 m=64
+[tempora-test]                          eta | shot_noise         acc= 17.5 e=  41.1 l=   0.0 Ud= 17.2 Uc= 15.6 Ua= 17.5 m=64
+[tempora-test]                          eta | glass_blur         acc= 16.7 e=  41.1 l=   0.9 Ud= 15.7 Uc= 14.7 Ua= 16.7 m=64
+[tempora-test]                         tent | shot_noise         acc= 17.5 e=  41.1 l=  56.1 Ud=  7.3 Uc=  2.9 Ua=  6.4 m=17
+[tempora-test]                     standard | glass_blur         acc=  8.8 e=  38.7 l=   0.0 Ud=  8.8 Uc=  8.8 Ua=  8.8 m=64
+[tempora-test]                          eta | motion_blur        acc= 31.4 e=  41.1 l=  11.4 Ud= 24.2 Uc= 23.2 Ua= 31.4 m=64
+[tempora-test]                     standard | motion_blur        acc= 14.5 e=  38.7 l=   0.0 Ud= 14.5 Uc= 14.5 Ua= 14.5 m=64
+[tempora-test]                        adabn | motion_blur        acc= 31.5 e=  41.1 l=   0.0 Ud= 31.1 Uc= 28.1 Ua= 31.5 m=64
+[tempora-test]                         tent | glass_blur         acc= 16.7 e=  41.1 l=  56.1 Ud=  6.7 Uc=  2.7 Ua=  6.6 m=17
+[tempora-test]                        adabn | frost              acc= 47.2 e=  41.1 l=   0.0 Ud= 46.4 Uc= 42.2 Ua= 47.2 m=64
+[tempora-test]                     standard | frost              acc= 34.5 e=  38.7 l=   0.0 Ud= 34.5 Uc= 34.5 Ua= 34.5 m=64
+[tempora-test]                         tent | motion_blur        acc= 31.5 e=  41.1 l=  56.1 Ud= 13.0 Uc=  5.1 Ua= 14.1 m=17
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/weakref.py", line 667, in _exitfunc
+    f()
+  File "/usr/lib/python3.10/weakref.py", line 591, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+  File "/usr/lib/python3.10/tempfile.py", line 1007, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "/usr/lib/python3.10/tempfile.py", line 1003, in _rmtree
+    _rmtree(name, onerror=onerror)
+  File "/usr/lib/python3.10/shutil.py", line 699, in rmtree
+    sys.audit("shutil.rmtree", path)
+  File "/home/user/eval/test/evaluate.py", line 529, in hook
+PermissionError: Tempora harness: 'shutil.rmtree' is not allowed inside a method
+[tempora-test]                        adabn | fog                acc= 57.7 e=  41.1 l=   0.0 Ud= 56.8 Uc= 51.6 Ua= 57.7 m=64
+[tempora-test]                          eta | frost              acc= 47.2 e=  41.1 l=  17.6 Ud= 30.0 Uc= 31.7 Ua= 47.8 m=47
+[tempora-test]                         tent | frost              acc= 47.1 e=  41.1 l=  56.1 Ud= 19.4 Uc=  7.7 Ua= 25.9 m=17
+[tempora-test]                     standard | fog                acc= 39.7 e=  38.7 l=   0.0 Ud= 39.7 Uc= 39.7 Ua= 39.7 m=64
+[tempora-test]                          eta | fog                acc= 57.9 e=  41.1 l=  40.5 Ud= 29.3 Uc= 21.5 Ua= 55.2 m=25
+[tempora-test]                        adabn | elastic_transform  acc= 42.3 e=  41.1 l=   0.0 Ud= 41.7 Uc= 37.8 Ua= 42.3 m=64
+[tempora-test]                     standard | elastic_transform  acc=  9.0 e=  38.7 l=   0.0 Ud=  9.0 Uc=  9.0 Ua=  9.0 m=64
+[tempora-test]                         tent | fog                acc= 57.7 e=  41.1 l=  56.1 Ud= 24.6 Uc=  9.3 Ua= 33.7 m=17
+[tempora-test]                          eta | elastic_transform  acc= 42.5 e=  41.1 l=  22.0 Ud= 26.9 Uc= 25.8 Ua= 43.0 m=43
+[tempora-test]                         tent | elastic_transform  acc= 42.3 e=  41.1 l=  56.1 Ud= 17.9 Uc=  6.9 Ua= 16.7 m=17
+[tempora-test]                        adabn | jpeg_compression   acc= 41.2 e=  41.1 l=   0.0 Ud= 40.6 Uc= 36.8 Ua= 41.2 m=64
+[tempora-test]                     standard | jpeg_compression   acc= 49.1 e=  38.7 l=   0.0 Ud= 49.1 Uc= 49.1 Ua= 49.1 m=64
+[tempora-test]                          eta | jpeg_compression   acc= 41.1 e=  41.1 l=  17.6 Ud= 27.2 Uc= 27.1 Ua= 41.3 m=56
+[tempora-test]                         tent | jpeg_compression   acc= 41.2 e=  41.1 l=  56.1 Ud= 17.0 Uc=  6.7 Ua= 19.6 m=17
+[tempora-test] wrote /home/user/scoring/scores_test.json (4 methods)
