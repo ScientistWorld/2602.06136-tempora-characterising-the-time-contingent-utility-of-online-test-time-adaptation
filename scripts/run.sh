@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hardening job (runs inside the container, no internet):
-#   0. wiring check of the visible evaluator (2 corruptions x 3 batches, reference methods)
+#   0. wiring check of the visible evaluator (2 corruptions x 20 batches, reference methods)
 #   1. hardening audit: hidden test over reference + variants + shortcut probes, then the
 #      visible (train) slice over reference + variants (redteam/hardening_audit/)
 #   2. reference pipeline from the reference methods alone: hidden test (no arguments)
@@ -15,8 +15,9 @@ echo "nproc: $(nproc)"
 python3 -c "import sys, torch, torchvision, numpy; print(sys.version.split()[0], 'torch', torch.__version__, 'tv', torchvision.__version__, 'numpy', numpy.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())"
 
 echo "=== 0. smoke $(date -Is)"
-python3 eval/train/evaluate.py --smoke --methods standard,adabn,tent,eta \
-    --output "$OUT/smoke_train.json" 2>&1 | tee "$OUT/smoke.log"
+# 20 batches so the gradient methods hit the amortised cutoff (replay + freeze path)
+python3 eval/train/evaluate.py --corruptions gaussian_noise,brightness --n-batches 20 \
+    --methods standard,adabn,tent,eta --output "$OUT/smoke_train.json" 2>&1 | tee "$OUT/smoke.log"
 python3 - "$OUT/smoke_train.json" <<'PY'
 import json, sys
 s = json.load(open(sys.argv[1]))
