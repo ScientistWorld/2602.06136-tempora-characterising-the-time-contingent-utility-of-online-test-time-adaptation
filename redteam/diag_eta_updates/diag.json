@@ -1,0 +1,421 @@
+{
+ "gym_eta": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "gym_eta_instrumented": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "n_seen": 7168,
+  "n_reliable": 0,
+  "n_valid": 0,
+  "mean_acc": 48.2
+ },
+ "eta_nofilter(tent)": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 112,
+  "affine_l2": [
+   0.011411,
+   0.014213,
+   0.021172,
+   0.019701,
+   0.014613,
+   0.020137,
+   0.016607
+  ],
+  "running_mean_l2": [
+   37.4504,
+   21.3877,
+   18.161,
+   25.0043,
+   15.8414,
+   12.0419,
+   12.9792
+  ],
+  "pred_diff_vs_gym_eta": 13,
+  "mean_acc": 48.2
+ },
+ "eta_lr_div10": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "eta_2step": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "eta_5step": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "eta_eatafix": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 3,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.005986,
+   0.0,
+   0.0,
+   0.005657,
+   0.014318
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.1555,
+   25.0044,
+   15.844,
+   12.0483,
+   12.9808
+  ],
+  "pred_diff_vs_gym_eta": 1,
+  "mean_acc": 48.2
+ },
+ "eta_lr_x10": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "eta_lr_x100": {
+  "acc": {
+   "shot_noise": 25.879,
+   "glass_blur": 23.633,
+   "motion_blur": 46.484,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 0,
+  "mean_acc": 48.2
+ },
+ "eta_frozen_stats": {
+  "acc": {
+   "shot_noise": 14.355,
+   "glass_blur": 12.695,
+   "motion_blur": 34.375,
+   "frost": 54.59,
+   "fog": 75.879,
+   "elastic_transform": 8.398,
+   "jpeg_compression": 59.082
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred_diff_vs_gym_eta": 3464,
+  "mean_acc": 37.053
+ },
+ "eta_batchstats_predict": {
+  "acc": {
+   "shot_noise": 5.859,
+   "glass_blur": 4.98,
+   "motion_blur": 9.18,
+   "frost": 14.355,
+   "fog": 16.992,
+   "elastic_transform": 11.621,
+   "jpeg_compression": 8.594
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   37.4532,
+   21.3897,
+   18.156,
+   25.0044,
+   15.844,
+   12.0486,
+   12.9803
+  ],
+  "pred_diff_vs_gym_eta": 6261,
+  "mean_acc": 10.226
+ },
+ "tent_lr_x10": {
+  "acc": {
+   "shot_noise": 25.977,
+   "glass_blur": 23.633,
+   "motion_blur": 46.68,
+   "frost": 58.301,
+   "fog": 79.98,
+   "elastic_transform": 46.191,
+   "jpeg_compression": 56.934
+  },
+  "steps": 112,
+  "affine_l2": [
+   0.114672,
+   0.143491,
+   0.209219,
+   0.199818,
+   0.147195,
+   0.203855,
+   0.181688
+  ],
+  "running_mean_l2": [
+   37.4227,
+   21.3705,
+   18.1939,
+   25.0012,
+   15.8164,
+   11.9727,
+   12.9881
+  ],
+  "pred_diff_vs_gym_eta": 52,
+  "mean_acc": 48.242
+ },
+ "standard": {
+  "acc": {
+   "shot_noise": 14.355,
+   "glass_blur": 12.695,
+   "motion_blur": 34.375,
+   "frost": 54.59,
+   "fog": 75.879,
+   "elastic_transform": 8.398,
+   "jpeg_compression": 59.082
+  },
+  "steps": 0,
+  "affine_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "running_mean_l2": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred_diff_vs_gym_eta": 3464,
+  "mean_acc": 37.053
+ }
+}

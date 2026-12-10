@@ -1,0 +1,5 @@
+Formatting test-slice results from: results/results_paper_latency.json
+Using train score roster: scoring/scores_train.json
+Writing test scores to: scoring/scores_test.json
+Wrote test scores for 2 methods to scoring/scores_test.json
+Test evaluation complete.
