@@ -1,0 +1,9 @@
+Formatting results from: results/results_paper_latency.json
+Writing scores to: scoring/scores.json
+Wrote 3 experiments to scoring/scores.json
+Evaluation complete.
+Formatting train-slice results from: results/results_paper_latency.json
+Using score roster: scoring/scores.json
+Writing train scores to: scoring/scores_train.json
+Wrote train scores for 2 methods to scoring/scores_train.json
+Train evaluation complete.

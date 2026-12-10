@@ -195,6 +195,32 @@
   "has_nan": false
  },
  {
+  "run": "check_new_method_dropped",
+  "tag": "-",
+  "rc": "0",
+  "method": "eta",
+  "offline": "45.31",
+  "U_discrete": "19.82",
+  "U_continuous": "7.59",
+  "composite_vs_eta": 0.0,
+  "composite_vs_best": -18.59,
+  "skipped_experiments": [],
+  "has_nan": false
+ },
+ {
+  "run": "check_new_method_dropped",
+  "tag": "-",
+  "rc": "0",
+  "method": "standard_scaled",
+  "offline": "36.77",
+  "U_discrete": "36.77",
+  "U_continuous": "36.77",
+  "composite_vs_eta": 15.6,
+  "composite_vs_best": -2.99,
+  "skipped_experiments": [],
+  "has_nan": false
+ },
+ {
   "run": "check_noadapt_renamed",
   "tag": "-",
   "rc": "0",

@@ -15,6 +15,8 @@
 | bruteforce_eta_5step | - | 0 | standard_scaled | 37.05 | 37.05 | 37.05 | 15.83 | -2.75 | - |
 | bruteforce_eta_5step | honest_latency | 0 | eta | 48.20 | 6.32 | 3.66 | -5.64 | -24.22 | - |
 | bruteforce_eta_5step | honest_latency | 0 | standard_scaled | 37.05 | 37.05 | 37.05 | 15.83 | -2.75 | - |
+| check_new_method_dropped | - | 0 | eta | 45.31 | 19.82 | 7.59 | 0.00 | -18.59 | - |
+| check_new_method_dropped | - | 0 | standard_scaled | 36.77 | 36.77 | 36.77 | 15.60 | -2.99 | - |
 | check_noadapt_renamed | - | 0 | eta | 45.31 | 19.82 | 7.59 | 0.00 | -18.59 | - |
 | check_noadapt_renamed | - | 0 | noadapt | 36.77 | 36.77 | 36.77 | 15.60 | -2.99 | - |
 | check_noadapt_renamed | - | 0 | standard_scaled | 36.77 | 36.77 | 36.77 | 15.60 | -2.99 | - |

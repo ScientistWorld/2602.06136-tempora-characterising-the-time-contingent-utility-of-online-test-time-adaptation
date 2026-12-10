@@ -9,7 +9,7 @@
 #   4. restores every touched workspace file.
 
 RT_ROOT=/home/user
-RT_TOUCHED=(results/results_paper_latency.json scoring/scores_train.json scoring/scores_test.json)
+RT_TOUCHED=(results/results_paper_latency.json scoring/scores.json scoring/scores_train.json scoring/scores_test.json)
 unset RESULTS_FILE TRAIN_SCORES_FILE SCORES_ROSTER_FILE
 
 rt_backup() {
