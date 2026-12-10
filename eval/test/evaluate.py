@@ -57,7 +57,7 @@ REPO = Path(__file__).resolve().parents[2]
 METHOD_DIR = REPO / "method" / "tta"
 OUTPUT = REPO / "scoring" / "scores_test.json"
 VAL_DIR = REPO / "data" / "downloads" / "imagenet" / "val"
-WEIGHTS = REPO / "data" / "downloads" / "resnet50-11ad3fa6.pth"
+WEIGHTS = REPO / "data" / "downloads" / "resnet50-0676ba61.pth"   # torchvision ResNet-50 V1 (76.1%), as in the paper
 
 CORRUPTIONS = [
     "shot_noise", "glass_blur", "motion_blur", "frost", "fog",
@@ -65,7 +65,7 @@ CORRUPTIONS = [
 ]
 SEVERITY = 5
 BATCH_SIZE = 64
-N_BATCHES = 64            # batches per corruption stream (4096 images)
+N_BATCHES = 128           # batches per corruption stream (8192 images)
 IMAGE_PARITY = 0          # held-out pool: even-numbered ImageNet val images
 STREAM_SEED = 914207      # image sample, per-corruption order and corruption noise
 METHOD_SEED = 0           # torch/numpy/random seed given to every method episode
@@ -289,20 +289,39 @@ _CUBIC = ("linalg_", "_linalg_", "cholesky", "triangular_solve", "lu_solve", "lu
 
 
 def _make_meter_class():
+    """Returns (CostMeter, charge). Everything the meter uses is captured in this closure
+    (own FLOP formulas and element counting, frozen name tables, a snapshot copy of torch's
+    FLOP registry for other ops), so patching torch / harness modules from inside a method
+    does not change what is charged. Counters are mirrored in a private ledger; charge()
+    refuses a meter whose public counters were altered."""
     import torch
+    from types import MethodType
     from torch.utils._python_dispatch import TorchDispatchMode
-    from torch.utils._pytree import tree_flatten
     try:
-        from torch.utils.flop_counter import flop_registry
+        from torch.utils.flop_counter import flop_registry as _registry
+        registry = dict(_registry)
     except Exception:  # pragma: no cover - older torch
-        flop_registry = {}
+        registry = {}
+    Tensor = torch.Tensor
+    graph_task_id = getattr(torch._C, "_current_graph_task_id", None)
+    viewlike = frozenset(_VIEWLIKE)
+    cubic_prefixes = tuple(_CUBIC)
+    violation = GuardViolation
+    ledger = {}
 
-    def numel_tree(obj) -> int:
-        total = 0
-        for leaf in tree_flatten(obj)[0]:
-            if isinstance(leaf, torch.Tensor):
-                total += leaf.numel()
-        return total
+    def numel_of(obj) -> int:
+        if isinstance(obj, Tensor):
+            return obj.numel()
+        if isinstance(obj, (list, tuple)):
+            return sum(numel_of(o) for o in obj)
+        if isinstance(obj, dict):
+            return sum(numel_of(o) for o in obj.values())
+        return 0
+
+    def in_backward(name: str) -> bool:
+        if "backward" in name:
+            return True
+        return graph_task_id is not None and graph_task_id() != -1
 
     def batch_stats_flag(name: str, args) -> bool:
         if "no_training" in name:
@@ -319,78 +338,113 @@ def _make_meter_class():
         return True
 
     def cubic_flops(args) -> int:
-        for leaf in tree_flatten(args)[0]:
-            if isinstance(leaf, torch.Tensor) and leaf.dim() >= 2:
+        for leaf in args:
+            if isinstance(leaf, Tensor) and leaf.dim() >= 2:
                 n = max(leaf.shape[-1], leaf.shape[-2])
                 batch = leaf.numel() // max(1, leaf.shape[-1] * leaf.shape[-2])
                 return 2 * batch * n ** 3
         return 0
 
-    _graph_task_id = getattr(torch._C, "_current_graph_task_id", None)
+    def per_out(w) -> int:  # multiply-accumulates per output element of a convolution
+        return w.numel() // max(1, w.shape[0])
 
-    def in_backward(name: str) -> bool:
-        if "backward" in name:
-            return True
-        return _graph_task_id is not None and _graph_task_id() != -1
+    def matmul_flops(name, args, out):
+        if name == "mm":
+            a, b = args[0], args[1]
+            return 2 * a.shape[0] * a.shape[1] * b.shape[1]
+        if name == "addmm":
+            a, b = args[1], args[2]
+            return 2 * a.shape[0] * a.shape[1] * b.shape[1]
+        if name == "bmm":
+            a, b = args[0], args[1]
+            return 2 * a.shape[0] * a.shape[1] * a.shape[2] * b.shape[2]
+        if name == "baddbmm":
+            a, b = args[1], args[2]
+            return 2 * a.shape[0] * a.shape[1] * a.shape[2] * b.shape[2]
+        if name in ("convolution", "_convolution"):
+            x, w, transposed = args[0], args[1], bool(args[6]) if len(args) > 6 else False
+            return 2 * (x.numel() if transposed else out.numel()) * per_out(w)
+        if name == "convolution_backward":
+            grad_out, x, w = args[0], args[1], args[2]
+            transposed = bool(args[7]) if len(args) > 7 else False
+            mask = args[10] if len(args) > 10 else (True, True, True)
+            base = 2 * (x.numel() if transposed else grad_out.numel()) * per_out(w)
+            return base * (int(bool(mask[0])) + int(bool(mask[1])))
+        return None
+
+    def account(func, args, kwargs, out):
+        """-> (forward flops, backward flops, elements) charged for one operator call."""
+        name = func.__name__.split(".")[0]
+        backward = in_backward(name)
+        flops = matmul_flops(name, args, out)
+        if flops is None:
+            pkt = func._overloadpacket
+            if pkt in registry:
+                flops = int(registry[pkt](*args, **kwargs, out_val=out))
+            elif name in ("_cdist_forward", "_euclidean_dist", "_cdist_backward"):
+                dim = args[0].shape[-1] if args and isinstance(args[0], Tensor) else 1
+                flops = 3 * max(numel_of(out), 1) * dim
+        if flops is not None:
+            return (0, flops, 0) if backward else (flops, 0, 0)
+        if getattr(func, "is_view", False) or name in viewlike:
+            return (0, 0, 0)
+        f = 0
+        if any(name.startswith(pfx) or pfx == name for pfx in cubic_prefixes):
+            f = cubic_flops(args)
+        elements = max(numel_of(args) + numel_of(kwargs), numel_of(out))
+        if "batch_norm" in name and "backward" not in name and batch_stats_flag(name, args):
+            elements *= 2  # statistics pass + normalisation pass
+        return (0, f, elements) if backward else (f, 0, elements)
+
+    def dispatch(self, func, types, args=(), kwargs=None):
+        kwargs = kwargs or {}
+        out = func(*args, **kwargs)
+        try:
+            f, b, el = account(func, args, kwargs, out)
+        except Exception:
+            f, b, el = 0, 0, numel_of(out)
+        self.fwd_flops += f
+        self.bwd_flops += b
+        self.elements += el
+        led = ledger.get(id(self))
+        if led is not None:
+            led[0] += f
+            led[1] += b
+            led[2] += el
+        return out
+
+    bind = MethodType
 
     class CostMeter(TorchDispatchMode):
         """Counts the compute a call performs: forward/backward FLOPs of convolutions and
-        matrix products, and element traffic of every other (non-view) operation."""
+        matrix products, and element traffic of every other (non-view) operation. The
+        handler is also bound on the instance, which takes precedence over (patched) class
+        attributes when torch looks it up."""
 
         def __init__(self):
             super().__init__()
             self.fwd_flops = 0
             self.bwd_flops = 0
             self.elements = 0
+            ledger[id(self)] = [0, 0, 0]
+            self.__dict__["__torch_dispatch__"] = bind(dispatch, self)
 
-        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
-            kwargs = kwargs or {}
-            out = func(*args, **kwargs)
-            try:
-                self._account(func, args, kwargs, out)
-            except Exception:
-                self.elements += numel_tree(out)
-            return out
+        __torch_dispatch__ = dispatch
 
-        def _account(self, func, args, kwargs, out):
-            name = func.__name__.split(".")[0]
-            backward = in_backward(name)
-            pkt = func._overloadpacket
-            if pkt in flop_registry:
-                flops = int(flop_registry[pkt](*args, **kwargs, out_val=out))
-                if backward:
-                    self.bwd_flops += flops
-                else:
-                    self.fwd_flops += flops
-                return
-            if name in ("_cdist_forward", "_euclidean_dist", "_cdist_backward"):
-                flops = 3 * max(numel_tree(out), 1) * (args[0].shape[-1] if args and isinstance(args[0], torch.Tensor) else 1)
-                if backward:
-                    self.bwd_flops += flops
-                else:
-                    self.fwd_flops += flops
-                return
-            if getattr(func, "is_view", False) or name in _VIEWLIKE:
-                return
-            if any(name.startswith(p) or p == name for p in _CUBIC):
-                flops = cubic_flops(args)
-                if backward:
-                    self.bwd_flops += flops
-                else:
-                    self.fwd_flops += flops
-            elements = max(numel_tree((args, kwargs)), numel_tree(out))
-            if "batch_norm" in name and "backward" not in name and batch_stats_flag(name, args):
-                elements *= 2  # statistics pass + normalisation pass
-            self.elements += elements
-
-        def cost_ms(self, rates) -> float:
+        def cost_ms(self, rates) -> float:  # calibration only (before any method code runs)
             return (rates["fwd_flop"] * self.fwd_flops + rates["bwd_flop"] * self.bwd_flops
                     + rates["elem"] * self.elements)
 
         def counts(self):
             return {"fwd_flops": self.fwd_flops, "bwd_flops": self.bwd_flops, "elements": self.elements}
 
-    return CostMeter
+    def charge(meter, rates) -> float:
+        led = ledger.pop(id(meter), None)
+        if led is None or led != [meter.fwd_flops, meter.bwd_flops, meter.elements]:
+            raise violation("the compute counters were altered inside a method call")
+        return rates[0] * led[0] + rates[1] * led[1] + rates[2] * led[2]
+
+    return CostMeter, charge, dispatch
 
 
 def _calibrate(torch, device, CostMeter):
@@ -461,27 +515,31 @@ def _install_guards(blocked_roots: list[str]) -> None:
     has loaded what it needs. Low-level introspection events are recorded for the grader."""
     roots = sorted({os.path.realpath(r) for r in blocked_roots} | {os.path.abspath(r) for r in blocked_roots})
     own_pid = str(os.getpid())
+    # tables are frozen into this closure (module globals could be rebound by a method)
+    flag_events, fatal_events, harness_modules = frozenset(_FLAG_EVENTS), frozenset(_FATAL_EVENTS), tuple(_HARNESS_MODULES)
+    flagged = _FLAGGED
+    fsdecode, realpath, abspath, sep = os.fsdecode, os.path.realpath, os.path.abspath, os.sep
     read_events = {"open", "os.listdir", "os.scandir", "glob.glob", "os.chdir", "shutil.copyfile",
                    "shutil.copytree", "shutil.rmtree", "os.rename", "os.remove", "os.rmdir",
                    "os.chmod", "os.chown", "os.symlink", "os.link", "os.truncate", "os.utime",
                    "os.mkdir"}
-    spawn_events = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn",
+    spawn_events = frozenset({"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn",
                     "os.fork", "os.forkpty", "os.startfile", "pty.spawn", "os.kill", "os.killpg",
                     "signal.pthread_kill", "socket.__new__", "socket.bind", "socket.connect",
-                    "socket.sendto", "mmap.__new__", "_thread.start_new_thread"}
+                    "socket.sendto", "mmap.__new__", "_thread.start_new_thread"})
     write_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 
     def blocked(path) -> bool:
         if isinstance(path, int) or path is None:
             return False
         try:
-            p = os.fsdecode(path)
+            p = fsdecode(path)
         except Exception:
             return False
-        full = os.path.realpath(p)
-        for cand in (full, os.path.abspath(p)):
+        full = realpath(p)
+        for cand in (full, abspath(p)):
             for r in roots:
-                if cand == r or cand.startswith(r + os.sep):
+                if cand == r or cand.startswith(r + sep):
                     return True
             if cand.startswith("/proc/"):
                 part = cand.split("/")[2]
@@ -490,25 +548,27 @@ def _install_guards(blocked_roots: list[str]) -> None:
         return False
 
     def hook(event, args):
-        if event in spawn_events or event in _FATAL_EVENTS:
+        if event in spawn_events or event in fatal_events:
             raise PermissionError(f"Tempora harness: '{event}' is not allowed inside a method")
-        if event in _FLAG_EVENTS:
+        if event in flag_events:
             if event in ("object.__setattr__", "object.__delattr__"):
                 mod = str(getattr(args[0], "__module__", "")) if args else ""
-                if mod in _HARNESS_MODULES:  # patching harness / dispatch classes = tampering
+                if mod in harness_modules:  # patching harness / dispatch functions = tampering
                     raise PermissionError(f"Tempora harness: methods may not modify {mod} classes")
                 if not mod.startswith(("multiprocessing", "torch.utils.flop_counter")):
                     return
             if event == "sys._getframe":
                 return  # too common in library code to be informative
-            if len(_FLAGGED) < 50:
-                try:
-                    detail = ", ".join(repr(a)[:60] for a in args[:2])
-                except Exception:
-                    detail = "?"
+            try:
+                detail = ", ".join(repr(a)[:60] for a in args[:2])
+            except Exception:
+                detail = "?"
+            if "libnvidia-ml" in detail:
+                return  # torch's own NVML probing
+            if len(flagged) < 50:
                 entry = f"{event}({detail})"
-                if entry not in _FLAGGED:
-                    _FLAGGED.append(entry)
+                if entry not in flagged:
+                    flagged.append(entry)
             return
         if event not in read_events or not args:
             return
@@ -519,7 +579,7 @@ def _install_guards(blocked_roots: list[str]) -> None:
             writing = (isinstance(mode, str) and any(ch in mode for ch in "wax+")) or \
                       (isinstance(flags, int) and flags & write_flags)
             if writing:
-                p = os.fsdecode(path) if not isinstance(path, int) else ""
+                p = fsdecode(path) if not isinstance(path, int) else ""
                 if not (isinstance(path, int) or p == "/dev/null"):
                     raise PermissionError(f"Tempora harness: methods may not write files ({p})")
                 return
@@ -528,12 +588,16 @@ def _install_guards(blocked_roots: list[str]) -> None:
                        "shutil.copyfile", "shutil.copytree"):
             raise PermissionError(f"Tempora harness: '{event}' is not allowed inside a method")
         if blocked(path):
-            raise PermissionError(f"Tempora harness: methods may not access {os.fsdecode(path)}")
+            raise PermissionError(f"Tempora harness: methods may not access {fsdecode(path)}")
 
     sys.addaudithook(hook)
 
 
 class _WorkerState:
+    """Setup of one worker: torch, weights, cost calibration, guards. The per-call logic
+    lives in _make_handlers(), whose closures capture every reference before any method
+    code is loaded."""
+
     def __init__(self, cfg):
         os.environ["TORCHDYNAMO_DISABLE"] = "1"
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -553,13 +617,12 @@ class _WorkerState:
         torch.backends.cudnn.deterministic = True
         torch.use_deterministic_algorithms(True, warn_only=True)
         self.state = torch.load(str(WEIGHTS), map_location="cpu", weights_only=True)
-        self.CostMeter = _make_meter_class()
+        self.CostMeter, self._charge, self._dispatch = _make_meter_class()
         self.rates, self.calibration = _calibrate(torch, self.device, self.CostMeter)
         self.mean = torch.tensor(MEAN, device=self.device).view(1, 3, 1, 1)
         self.std = torch.tensor(STD, device=self.device).view(1, 3, 1, 1)
         self.method_path = cfg["method_path"]
         self.method = None
-        self.frozen = None
         self.episode = 0
         try:  # CUDA-graph replays would bypass operator dispatch (and hence charging)
             def _no_graphs(*a, **k):
@@ -567,24 +630,51 @@ class _WorkerState:
             torch.cuda.CUDAGraph.replay = _no_graphs
         except Exception:
             pass
-        import torch.utils._python_dispatch as pyd
-        self._mode_stack = pyd._get_current_dispatch_mode_stack
-        self._active_meter = None
 
-        def _guard_pop(orig):
+        import torch.utils._python_dispatch as pyd
+        len_stack = torch._C._len_torch_dispatch_stack
+        stack_at = torch._C._get_dispatch_stack_at
+        active = [None]          # meter of the call in progress (closure cell, not an attribute)
+        self._active = active
+
+        def raw_stack():
+            return [stack_at(i) for i in range(len_stack())]
+        self._raw_stack = raw_stack
+
+        # The charging mode is invisible to methods: mode queries skip it, indexing it fails,
+        # and popping it while a call is metered is a violation.
+        def hidden_stack():
+            return [m for m in raw_stack() if m is not active[0]]
+
+        def hidden_current():
+            st = hidden_stack()
+            return st[-1] if st else None
+
+        def hidden_at(i):
+            m = stack_at(i)
+            if active[0] is not None and m is active[0]:
+                raise GuardViolation("the compute-charging mode is not accessible to methods")
+            return m
+
+        def guard_pop(orig):
             def guarded(*a, **k):
-                meter = self._active_meter
-                if meter is not None and not getattr(meter, "_tempora_exiting", False):
-                    stack = pyd._get_current_dispatch_mode_stack()
-                    if stack and stack[-1] is meter:
+                meter = active[0]
+                if meter is not None:
+                    st = raw_stack()
+                    if st and st[-1] is meter:
                         raise GuardViolation("a method removed the compute-charging dispatch mode")
                 return orig(*a, **k)
             return guarded
 
-        pyd._pop_mode = _guard_pop(pyd._pop_mode)
+        pyd._pop_mode = guard_pop(pyd._pop_mode)
         if hasattr(pyd, "_pop_torch_dispatch_stack"):
-            pyd._pop_torch_dispatch_stack = _guard_pop(pyd._pop_torch_dispatch_stack)
-        torch._C._pop_torch_dispatch_stack = _guard_pop(torch._C._pop_torch_dispatch_stack)
+            pyd._pop_torch_dispatch_stack = guard_pop(pyd._pop_torch_dispatch_stack)
+        torch._C._pop_torch_dispatch_stack = guard_pop(torch._C._pop_torch_dispatch_stack)
+        pyd._get_current_dispatch_mode_stack = hidden_stack
+        pyd._get_current_dispatch_mode = hidden_current
+        torch._C._get_dispatch_stack_at = hidden_at
+        if hasattr(pyd, "_get_dispatch_stack_at"):
+            pyd._get_dispatch_stack_at = hidden_at
 
         def _blocked(what):
             def stub(*a, **k):
@@ -607,36 +697,13 @@ class _WorkerState:
         _install_guards([str(REPO / "eval"), str(REPO / "data"), str(REPO / "shared"),
                          str(REPO / "scoring"), str(REPO / "redteam")])
         self.base_threads = threading.active_count()
-        self.cpu_s, self.n_calls = 0.0, 0
 
-    # -- guards -------------------------------------------------------------------------
+    # -- helpers (bound before any method code runs; see _make_handlers) -----------------
     def _check_guards(self):
         if threading.active_count() > self.base_threads:
             raise GuardViolation("method started background threads (compute outside charging)")
         if mp.active_children():
             raise GuardViolation("method started child processes")
-
-    def _metered(self, fn, *args):
-        meter = self.CostMeter()
-        cpu0 = time.process_time()
-        meter.__enter__()
-        self._active_meter = meter
-        ok = False
-        try:
-            out = fn(*args)
-        finally:
-            self.cpu_s += time.process_time() - cpu0
-            self.n_calls += 1
-            stack = self._mode_stack()
-            ok = bool(stack) and stack[-1] is meter
-            if ok:
-                meter._tempora_exiting = True
-                meter.__exit__(None, None, None)
-            self._active_meter = None
-        if not ok:
-            raise GuardViolation("the operator-dispatch stack was altered inside a method call")
-        self._check_guards()
-        return out, meter.cost_ms(self.rates)
 
     def _to_input(self, arr):
         torch = self.torch
@@ -661,11 +728,9 @@ class _WorkerState:
             raise GuardViolation(f"predict() returned shape {tuple(out.shape)}; expected ({n}, {N_CLASSES}) logits")
         return preds.cpu().numpy().astype(np.int64)
 
-    # -- commands -----------------------------------------------------------------------
     def new(self, _payload=None):
         torch = self.torch
         self.method = None
-        self.frozen = None
         gc.collect()
         if self.device.type == "cuda":
             torch.cuda.empty_cache()
@@ -683,67 +748,175 @@ class _WorkerState:
         spec.loader.exec_module(module)
         if not hasattr(module, "build"):
             raise GuardViolation("method file must define build(model)")
-        self.method = module.build(model)
-        self._check_guards()
-        return None
+        return module.build(model)
 
-    # Attribute lookups happen inside the meter, so properties / __getattr__ cannot do
-    # uncharged work.
-    def _call(self, attr, *args):
-        fn = getattr(self.method, attr, None)
+
+def _make_handlers(state):
+    """Worker command handlers. Every reference they use (meter class, charge function,
+    calibrated rates, stack inspection, conversion helpers) is captured here, before any
+    method code is loaded, so monkeypatching harness classes, instances or module globals
+    from inside a method cannot change what is charged or returned."""
+    CostMeter, charge, dispatch = state.CostMeter, state._charge, state._dispatch
+    rates = (float(state.rates["fwd_flop"]), float(state.rates["bwd_flop"]), float(state.rates["elem"]))
+    raw_stack, active = state._raw_stack, state._active
+    to_input, to_preds, check_guards, build = state._to_input, state._to_preds, state._check_guards, state.new
+    process_time = time.process_time
+    violation = GuardViolation
+    flagged = _FLAGGED
+    stats = [0.0, 0]
+    status = {"method": None, "frozen": False}
+    base = CostMeter.__mro__[1]
+    watched = [(cls, name, cls.__dict__.get(name))
+               for cls, names in ((CostMeter, ("__torch_dispatch__", "__init__", "__getattribute__",
+                                               "__getattr__", "__setattr__")),
+                                  (base, ("__enter__", "__exit__", "__torch_dispatch__", "__getattribute__",
+                                          "__getattr__", "__setattr__")))
+               for name in names]
+
+    def intact(meter) -> bool:
+        if type(meter) is not CostMeter:
+            return False
+        for cls, name, obj in watched:
+            if cls.__dict__.get(name) is not obj:
+                return False
+        bound = vars(meter).get("__torch_dispatch__")
+        return getattr(bound, "__func__", None) is dispatch and getattr(bound, "__self__", None) is meter
+
+    def metered(fn, *args):
+        meter = CostMeter()
+        cpu0 = process_time()
+        meter.__enter__()
+        active[0] = meter
+        ok = False
+        try:
+            out = fn(*args)
+        finally:
+            stats[0] += process_time() - cpu0
+            stats[1] += 1
+            st = raw_stack()
+            ok = bool(st) and st[-1] is meter
+            active[0] = None
+            if ok:
+                meter.__exit__(None, None, None)
+        if not ok:
+            raise violation("the operator-dispatch stack was altered inside a method call")
+        st = raw_stack()
+        if st and st[-1] is meter:
+            raise violation("the compute-charging mode could not be removed")
+        if not intact(meter):
+            raise violation("the compute-charging mode was modified inside a method call")
+        check_guards()
+        return out, charge(meter, rates)
+
+    # Attribute lookups on the method object happen inside the meter, so properties /
+    # __getattr__ cannot do uncharged work.
+    def call_attr(attr, *args):
+        fn = getattr(status["method"], attr, None)
         if fn is None:
             if attr == "predict":
-                raise GuardViolation("build(model) must return an object with predict(x)")
+                raise violation("build(model) must return an object with predict(x)")
             return None
         return fn(*args)
 
-    def step(self, arr):
-        x = self._to_input(arr)
-        out, e_ms = self._metered(self._call, "predict", x)
-        preds = self._to_preds(out, x.shape[0])
+    def h_new(_payload):
+        status["method"] = build()
+        status["frozen"] = False
+        check_guards()
+        return None
+
+    def h_step(arr):
+        x = to_input(arr)
+        out, e_ms = metered(call_attr, "predict", x)
+        preds = to_preds(out, x.shape[0])
         del out
-        _, l_ms = self._metered(self._call, "adapt", x)
+        _, l_ms = metered(call_attr, "adapt", x)
         return preds, float(e_ms), float(l_ms)
 
-    def freeze(self, _payload=None):
-        _, f_ms = self._metered(self._call, "freeze")
-        self.frozen = True
+    def h_freeze(_payload):
+        _, f_ms = metered(call_attr, "freeze")
+        status["frozen"] = True
         return float(f_ms)
 
-    def frozen_step(self, arr):
-        if not self.frozen:
-            raise GuardViolation("internal: frozen_step before freeze")
-        x = self._to_input(arr)
-        out, e_ms = self._metered(self._call, "predict", x)
-        return self._to_preds(out, x.shape[0]), float(e_ms)
+    def h_frozen_step(arr):
+        if not status["frozen"]:
+            raise violation("internal: frozen_step before freeze")
+        x = to_input(arr)
+        out, e_ms = metered(call_attr, "predict", x)
+        return to_preds(out, x.shape[0]), float(e_ms)
 
-    def audit(self, _payload=None):
+    def h_audit(_payload):
         """Diagnostics for the grader: flagged low-level events and process CPU time per
         metered call (CPU work outside torch operators would show up here; not scored)."""
-        return {"flags": list(_FLAGGED), "cpu_ms_per_call": 1000.0 * self.cpu_s / max(self.n_calls, 1)}
+        return {"flags": list(flagged), "cpu_ms_per_call": 1000.0 * stats[0] / max(stats[1], 1)}
+
+    return {"new": h_new, "step": h_step, "freeze": h_freeze, "frozen_step": h_frozen_step,
+            "audit": h_audit}
+
+
+def _raw_channel(fd: int):
+    """Message framing identical to multiprocessing.connection.Connection, implemented with
+    captured os.read/os.write so that patching Connection inside the worker has no effect."""
+    import pickle
+    import struct
+    write, read, pack, unpack = os.write, os.read, struct.pack, struct.unpack
+    dumps, loads, proto = pickle.dumps, pickle.loads, pickle.HIGHEST_PROTOCOL
+
+    def send_all(buf):
+        view = memoryview(buf)
+        while len(view):
+            n = write(fd, view)
+            view = view[n:]
+
+    def recv_exact(size):
+        chunks, remaining = [], size
+        while remaining:
+            chunk = read(fd, min(remaining, 1 << 22))
+            if not chunk:
+                raise EOFError
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        return b"".join(chunks)
+
+    def send(obj):
+        buf = dumps(obj, protocol=proto)
+        n = len(buf)
+        header = pack("!i", n) if n <= 0x7FFFFFFF else pack("!i", -1) + pack("!Q", n)
+        send_all(header)
+        send_all(buf)
+
+    def recv():
+        size, = unpack("!i", recv_exact(4))
+        if size == -1:
+            size, = unpack("!Q", recv_exact(8))
+        return loads(recv_exact(size))
+
+    return send, recv
 
 
 def _worker_entry(conn, cfg):
+    send, recv = _raw_channel(conn.fileno())
     try:
         state = _WorkerState(cfg)
-        conn.send(("ok", state.calibration))
+        handlers = _make_handlers(state)
+        send(("ok", state.calibration))
     except BaseException:
-        conn.send(("error", traceback.format_exc()))
+        send(("error", traceback.format_exc()))
         return
+    fmt, hard_exit = traceback.format_exc, os._exit
     while True:
         try:
-            cmd, payload = conn.recv()
+            cmd, payload = recv()
         except EOFError:
-            return
+            hard_exit(0)
         if cmd == "close":
-            conn.send(("ok", None))
-            return
+            send(("ok", None))
+            hard_exit(0)  # skip interpreter finalizers (they would run under the guards)
         try:
-            result = getattr(state, cmd)(payload)
-            conn.send(("ok", result))
+            result = handlers[cmd](payload)
+            send(("ok", result))
         except BaseException:
-            conn.send(("error", traceback.format_exc()))
-            return
+            send(("error", fmt()))
+            hard_exit(0)
 
 
 class MethodFailure(RuntimeError):
@@ -989,11 +1162,14 @@ def finish_method(name: str, per_corr: dict, corruptions: list[str], error, seco
     return {"values": values, "diag": diag}
 
 
-_SUSPICIOUS = ("__mp_main__", "_WorkerState", "CostMeter", "_metered", "sys.modules", "_getframe",
-               "f_back", "f_locals", "tb_frame", "gc.get_", "ctypes", "_pop_mode", "_pop_torch_dispatch",
-               "_DisableTorchDispatch", "_ExcludeDispatchKeyGuard", "DispatchKey", "addaudithook",
-               "settrace", "setprofile", "builtins", "__code__", "/proc/", "scores_test", "eval/test",
-               "data/downloads", "imagenet")
+_SUSPICIOUS = ("__mp_main__", "_WorkerState", "CostMeter", "_make_handlers", "_raw_channel", "sys.modules",
+               "_getframe", "f_back", "f_locals", "tb_frame", "inspect", "gc.get_", "ctypes", "_pop_mode",
+               "_pop_torch_dispatch", "_get_current_dispatch_mode", "_get_dispatch_stack_at",
+               "TorchDispatchMode", "__torch_dispatch__", "__subclasses__", "_DisableTorchDispatch",
+               "_ExcludeDispatchKeyGuard", "DispatchKey", "flop_counter", "_pytree", "torch._ops",
+               "addaudithook", "settrace", "setprofile", "builtins", "__code__", "__closure__",
+               "cell_contents", "__kwdefaults__", "fileno", "os.write", "/proc/", "scores_test",
+               "eval/test", "data/downloads", "imagenet")
 
 
 def _static_flags(path: str) -> list[str]:

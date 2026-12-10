@@ -18,11 +18,11 @@ cd "$(dirname "$0")/.."
 DL="data/downloads"
 mkdir -p "$DL"
 
-WEIGHTS_URL="https://download.pytorch.org/models/resnet50-11ad3fa6.pth"
-if [ ! -s "$DL/resnet50-11ad3fa6.pth" ]; then
-    echo "Downloading ResNet-50 ImageNet-1k weights..."
-    curl -L --fail "$WEIGHTS_URL" -o "$DL/resnet50-11ad3fa6.pth.part"
-    mv "$DL/resnet50-11ad3fa6.pth.part" "$DL/resnet50-11ad3fa6.pth"
+WEIGHTS_URL="https://download.pytorch.org/models/resnet50-0676ba61.pth"
+if [ ! -s "$DL/resnet50-0676ba61.pth" ]; then
+    echo "Downloading ResNet-50 ImageNet-1k weights (torchvision IMAGENET1K_V1, 76.1%, as in the paper)..."
+    curl -L --fail "$WEIGHTS_URL" -o "$DL/resnet50-0676ba61.pth.part"
+    mv "$DL/resnet50-0676ba61.pth.part" "$DL/resnet50-0676ba61.pth"
 fi
 
 count_val() { find -L "$1" -name '*.JPEG' 2>/dev/null | wc -l; }
@@ -64,10 +64,10 @@ PY
 fi
 
 echo "Download check:"
-test -s "$DL/resnet50-11ad3fa6.pth"
+test -s "$DL/resnet50-0676ba61.pth"
 n_cls=$(find -L "$DL/imagenet/val" -mindepth 1 -maxdepth 1 -type d | wc -l)
 n_img=$(count_val "$DL/imagenet/val")
 echo "  ImageNet val: $n_cls classes, $n_img images"
 test "$n_cls" -eq 1000
 test "$n_img" -eq 50000
-echo "  weights: $DL/resnet50-11ad3fa6.pth"
+echo "  weights: $DL/resnet50-0676ba61.pth"
