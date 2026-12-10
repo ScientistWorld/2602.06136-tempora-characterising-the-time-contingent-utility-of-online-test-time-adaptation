@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Red-team bundle part 2: ETA-update diagnostic (do gradient steps change predictions?), AdaBN, frozen-stats / lr x10 / batch-stats ETA variants, reference seeds 1-2, and GPU shortcuts (batch vote, label leak, tiny test, constant fast, self-declared latency), each followed by the hidden test."
+notes: "Red-team audit done (REDTEAM.md): the hidden test only averages agent-written numbers (fabricated/stale/NaN/roster/self-declared-latency/label-leak/batch-vote shortcuts all pay); the gym's ETA never takes a gradient step on the 16-batch label-sorted test streams, so ETA-algorithm changes do not move the score; reference artifact was made at batch 32 vs documented 64."
