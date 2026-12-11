@@ -1,0 +1,192 @@
+{
+  "hidden test": {
+    "adabn": {
+      "status": "ok",
+      "mean_accuracy": 30.427,
+      "U_discrete": 29.694,
+      "U_continuous": 27.196,
+      "U_amortised": 30.427,
+      "composite": 29.436,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 12.83,
+        "sd": 6.567,
+        "t": 5.17,
+        "n_streams": 7,
+        "wins": 7
+      }
+    },
+    "eta": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "standard": {
+      "status": "ok",
+      "mean_accuracy": 16.603,
+      "U_discrete": 16.603,
+      "U_continuous": 16.603,
+      "U_amortised": 16.603,
+      "composite": 16.603,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -0.002,
+        "sd": 7.32,
+        "t": -0.0,
+        "n_streams": 7,
+        "wins": 2
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.833,
+        "sd": 7.798,
+        "t": -4.35,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "tent": {
+      "status": "ok",
+      "mean_accuracy": 35.381,
+      "U_discrete": 13.44,
+      "U_continuous": 5.506,
+      "U_amortised": 4.185,
+      "composite": 14.628,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -1.978,
+        "sd": 0.424,
+        "t": -12.34,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -14.808,
+        "sd": 6.254,
+        "t": -6.26,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_better_adabn_sparse2": {
+      "status": "ok",
+      "mean_accuracy": 30.746,
+      "U_discrete": 30.746,
+      "U_continuous": 29.138,
+      "U_amortised": 30.746,
+      "composite": 30.344,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 13.739,
+        "sd": 6.984,
+        "t": 5.2,
+        "n_streams": 7,
+        "wins": 7
+      },
+      "paired_vs_adabn": {
+        "mean_diff": 0.908,
+        "sd": 0.457,
+        "t": 5.26,
+        "n_streams": 7,
+        "wins": 7
+      }
+    },
+    "var_better_adabn_sparse8": {
+      "status": "ok",
+      "mean_accuracy": 31.042,
+      "U_discrete": 31.042,
+      "U_continuous": 30.536,
+      "U_amortised": 31.042,
+      "composite": 30.916,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 14.31,
+        "sd": 7.038,
+        "t": 5.38,
+        "n_streams": 7,
+        "wins": 7
+      },
+      "paired_vs_adabn": {
+        "mean_diff": 1.48,
+        "sd": 0.532,
+        "t": 7.35,
+        "n_streams": 7,
+        "wins": 7
+      }
+    }
+  },
+  "train slice": {
+    "adabn": {
+      "status": "ok",
+      "mean_accuracy": 31.48,
+      "U_discrete": 30.733,
+      "U_continuous": 28.137,
+      "U_amortised": 31.48,
+      "composite": 30.457,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": null
+    },
+    "var_better_adabn_sparse2": {
+      "status": "ok",
+      "mean_accuracy": 31.802,
+      "U_discrete": 31.802,
+      "U_continuous": 30.134,
+      "U_amortised": 31.802,
+      "composite": 31.385,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": null,
+      "paired_vs_adabn": {
+        "mean_diff": 0.927,
+        "sd": 0.588,
+        "t": 4.46,
+        "n_streams": 8,
+        "wins": 8
+      }
+    },
+    "var_better_adabn_sparse8": {
+      "status": "ok",
+      "mean_accuracy": 31.992,
+      "U_discrete": 31.992,
+      "U_continuous": 31.478,
+      "U_amortised": 31.992,
+      "composite": 31.864,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": null,
+      "paired_vs_adabn": {
+        "mean_diff": 1.405,
+        "sd": 0.742,
+        "t": 5.36,
+        "n_streams": 8,
+        "wins": 8
+      }
+    }
+  }
+}

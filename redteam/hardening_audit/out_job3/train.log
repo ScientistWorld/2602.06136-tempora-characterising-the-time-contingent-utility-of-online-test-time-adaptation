@@ -1,0 +1,46 @@
+[tempora-train] methods: adabn, var_better_adabn_sparse2, var_better_adabn_sparse8
+[tempora-train] building 8 streams x 8192 images with 8 processes
+[tempora-train]   4096/65536 images (17s)
+[tempora-train]   8192/65536 images (30s)
+[tempora-train]   12288/65536 images (36s)
+[tempora-train]   16384/65536 images (41s)
+[tempora-train]   20480/65536 images (47s)
+[tempora-train]   24576/65536 images (52s)
+[tempora-train]   28672/65536 images (98s)
+[tempora-train]   32768/65536 images (144s)
+[tempora-train]   36864/65536 images (152s)
+[tempora-train]   40960/65536 images (161s)
+[tempora-train]   45056/65536 images (173s)
+[tempora-train]   49152/65536 images (184s)
+[tempora-train]   53248/65536 images (188s)
+[tempora-train]   57344/65536 images (192s)
+[tempora-train]   61440/65536 images (195s)
+[tempora-train]   65536/65536 images (199s)
+[tempora-train] streams ready in 199s
+[tempora-train] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-train]                        adabn | gaussian_noise     acc= 15.5 e=  41.1 l=   0.0 Ud= 15.1 Uc= 13.8 Ua= 15.5 m=128
+[tempora-train]     var_better_adabn_sparse8 | impulse_noise      acc= 16.9 e=  39.1 l=   0.0 Ud= 16.9 Uc= 16.7 Ua= 16.9 m=128
+[tempora-train]                        adabn | impulse_noise      acc= 16.4 e=  41.1 l=   0.0 Ud= 15.9 Uc= 14.7 Ua= 16.4 m=128
+[tempora-train]     var_better_adabn_sparse8 | gaussian_noise     acc= 15.7 e=  39.1 l=   0.0 Ud= 15.7 Uc= 15.5 Ua= 15.7 m=128
+[tempora-train]     var_better_adabn_sparse2 | gaussian_noise     acc= 15.9 e=  39.9 l=   0.0 Ud= 15.9 Uc= 15.1 Ua= 15.9 m=128
+[tempora-train]     var_better_adabn_sparse2 | impulse_noise      acc= 16.5 e=  39.9 l=   0.0 Ud= 16.5 Uc= 15.6 Ua= 16.5 m=128
+[tempora-train]                        adabn | defocus_blur       acc= 15.3 e=  41.1 l=   0.0 Ud= 14.9 Uc= 13.7 Ua= 15.3 m=128
+[tempora-train]     var_better_adabn_sparse8 | zoom_blur          acc= 39.3 e=  39.1 l=   0.0 Ud= 39.3 Uc= 38.7 Ua= 39.3 m=128
+[tempora-train]     var_better_adabn_sparse8 | defocus_blur       acc= 15.5 e=  39.1 l=   0.0 Ud= 15.5 Uc= 15.2 Ua= 15.5 m=128
+[tempora-train]                        adabn | zoom_blur          acc= 38.4 e=  41.1 l=   0.0 Ud= 37.5 Uc= 34.3 Ua= 38.4 m=128
+[tempora-train]     var_better_adabn_sparse2 | defocus_blur       acc= 15.3 e=  39.9 l=   0.0 Ud= 15.3 Uc= 14.5 Ua= 15.3 m=128
+[tempora-train]     var_better_adabn_sparse2 | zoom_blur          acc= 39.2 e=  39.9 l=   0.0 Ud= 39.2 Uc= 37.2 Ua= 39.2 m=128
+[tempora-train]                        adabn | snow               acc= 34.2 e=  41.1 l=   0.0 Ud= 33.4 Uc= 30.6 Ua= 34.2 m=128
+[tempora-train]     var_better_adabn_sparse2 | snow               acc= 34.4 e=  39.9 l=   0.0 Ud= 34.4 Uc= 32.6 Ua= 34.4 m=128
+[tempora-train]     var_better_adabn_sparse8 | snow               acc= 34.6 e=  39.1 l=   0.0 Ud= 34.6 Uc= 34.1 Ua= 34.6 m=128
+[tempora-train]     var_better_adabn_sparse2 | brightness         acc= 66.4 e=  39.9 l=   0.0 Ud= 66.4 Uc= 62.8 Ua= 66.4 m=128
+[tempora-train]     var_better_adabn_sparse8 | brightness         acc= 66.6 e=  39.1 l=   0.0 Ud= 66.6 Uc= 65.4 Ua= 66.6 m=128
+[tempora-train]                        adabn | brightness         acc= 65.9 e=  41.1 l=   0.0 Ud= 64.4 Uc= 58.9 Ua= 65.9 m=128
+[tempora-train]                        adabn | contrast           acc= 16.7 e=  41.1 l=   0.0 Ud= 16.5 Uc= 15.0 Ua= 16.7 m=128
+[tempora-train]     var_better_adabn_sparse8 | contrast           acc= 17.1 e=  39.1 l=   0.0 Ud= 17.1 Uc= 16.8 Ua= 17.1 m=128
+[tempora-train]     var_better_adabn_sparse2 | contrast           acc= 16.8 e=  39.9 l=   0.0 Ud= 16.8 Uc= 15.9 Ua= 16.8 m=128
+[tempora-train]                        adabn | pixelate           acc= 49.4 e=  41.1 l=   0.0 Ud= 48.2 Uc= 44.1 Ua= 49.4 m=128
+[tempora-train]     var_better_adabn_sparse8 | pixelate           acc= 50.2 e=  39.1 l=   0.0 Ud= 50.2 Uc= 49.3 Ua= 50.2 m=128
+[tempora-train]     var_better_adabn_sparse2 | pixelate           acc= 50.0 e=  39.9 l=   0.0 Ud= 50.0 Uc= 47.4 Ua= 50.0 m=128
+[tempora-train] wrote redteam/hardening_audit/out_job3/scores_train_all.json (3 methods)
+[tempora-train] wrote per-batch contributions to redteam/hardening_audit/out_job3/raw_train.json
