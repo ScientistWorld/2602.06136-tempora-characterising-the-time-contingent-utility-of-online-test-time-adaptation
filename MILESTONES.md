@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -57,5 +57,22 @@
 - Final verification confirmed `python3 validate.py --compare` passes, `eval/` is independent of `method/`, download URLs are accessible, and train/test score slices are consistently wired.
 - The pending AdaBN expansion is optional future coverage rather than a blocker for the current gym; the verified milestone remains `core_claim_plus`.
 
+### [2026-12-11] - secondary_claims
+- Hardening iteration (see `HARDENING.md`). The hidden test now runs every method in `method/tta/` itself, on held-out i.i.d. ImageNet-C-style streams (7 corruptions × 128 batches × 64, severity 5). Latency is charged from the operators the method actually executes (calibrated to the paper's Table 2), and the discrete, continuous and amortised Tempora protocols are computed inside the evaluator.
+- Restored the paper's settings: ResNet-50 V1 weights (76.1%) and ETA/EATA hyperparameters (E0 = 0.4 ln 1000, cosine 0.05, lr 2.5e-4). Added AdaBN and Tent.
+- Hidden-test reference, ours vs paper:
+
+  | method | offline | U_d (ρ=100%) | U_c (T=50) | U_a (B=1 s) |
+  |---|---|---|---|---|
+  | Standard | 16.6 (18.2) | 16.6 (18.2) | 16.6 (18.2) | 16.6 (18.2) |
+  | AdaBN | 30.4 (31.7) | 29.7 (30.8) | 27.2 (28.4) | 30.4 |
+  | Tent | 35.4 (42.9) | 13.4 (16.6) | 5.5 (6.5) | 4.2 (0.84) |
+  | ETA | 40.6 (48.4) | 15.2 (18.7) | 6.3 (7.2) | 4.3 (0.87) |
+
+- What reproduces:
+  - the core claim: the offline ranking inverts under time pressure;
+  - the secondary claims: reduced availability (ETA α = 41%), lower responsiveness (κ = 0.155), and post-cutoff frozen collapse (a_frozen ≈ 0.1%).
+- Limits: 4 of 8 methods, single pressure levels.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `secondary_claims` (hardening iteration; details in `HARDENING.md`).

@@ -1,84 +1,92 @@
 # Evaluation
 
-How success is measured. Describes only metrics, targets, and procedure; it does not prescribe a particular adaptation algorithm.
+How success is measured. Describes the protocol, metrics, method interface and cost model;
+it does not prescribe an adaptation algorithm.
 
-## Metrics
+## Running it
 
-Three time-contingent utility metrics quantify the accuracy-latency trade-off:
+- `bash scripts/evaluate_train.sh [--methods a,b] [--n-batches N] [--corruptions c1,c2] [--smoke] [--output PATH]`
+  — visible slice, writes `scoring/scores_train.json` (`scripts/evaluate.sh` writes the same to
+  `scoring/scores.json`). `--smoke` runs 2 corruptions x 3 batches as a wiring check.
+- `bash scripts/evaluate_test.sh` — hidden slice, takes no arguments, scores every method on
+  disk, writes `scoring/scores_test.json` (any previous file is deleted first).
 
-### 1. Discrete Utility (asynchronous streams, hard deadlines)
-- **Metric**: `U_discrete` — fraction of batches served × mean accuracy of served batches
-- **Decomposition**: `availability (α)` = fraction of batches served; `served_accuracy` = mean accuracy of served batches
-- **Scenario**: Batches arrive at fixed intervals; slow methods skip batches — no value from missed predictions
-- **Formula**: `U_discrete = (|P|/N) * (1/|P| * Σ a_i)` where P is served batch indices
-- **Higher is better**
+Both evaluators run every `method/tta/*.py` file (files starting with `_` are helpers), each
+in sandboxed worker processes, and recompute every number from the predictions they receive.
 
-### 2. Continuous Utility (interactive settings, latency penalties)
-- **Metric**: `U_continuous` — mean accuracy weighted by a hyperbolic decay factor
-- **Decomposition**: `accuracy (a)` = mean accuracy; `responsiveness (κ)` = mean decay factor; `alignment` = accuracy-responsiveness correlation
-- **Scenario**: User waits for each prediction before submitting next; late predictions degrade value
-- **Formula**: `U_continuous = (1/N) Σ a_i * κ_i` where `κ_i = (1 + d_i/(T-λ))^-1`
-- `d_i` = effective delay, `T` = HCI threshold (value halves when wait = T), `λ` = standard inference latency
-- **Higher is better**
+## Method interface
 
-### 3. Amortised Utility (budget-constrained deployments)
-- **Metric**: `U_amortised` — weighted combination of adapted-phase and frozen-phase accuracy
-- **Decomposition**: `β` = fraction of batches adapted; `a_adapt` = mean adapted accuracy; `a_frozen` = mean frozen accuracy
-- **Scenario**: Total adaptation overhead budget B; after budget exhausted, model freezes
-- **Formula**: `U_amortised = β * a_adapt + (1-β) * a_frozen`
-- **Higher is better**
+```python
+# method/tta/my_method.py
+def build(model):        # model: torchvision ResNet-50 (ImageNet-1k V1 weights), eval mode, on GPU
+    return MyMethod(model)
 
-### 4. Offline Accuracy (baseline comparison)
-- **Metric**: Mean top-1 accuracy across all batches, no temporal constraints
-- **Formula**: Standard mean accuracy = (1/N) Σ a_i
-- **Higher is better**
+class MyMethod:
+    def predict(self, x):    # x: (64, 3, 224, 224) float tensor, ImageNet-normalised, unlabelled
+        return logits         # (64, 1000) float tensor (or (64,) int class ids)
+    def adapt(self, x):      # optional: work done after the answer is emitted (same batch x)
+        ...
+    def freeze(self):        # optional: called once when the amortised budget runs out;
+        ...                   #   afterwards only predict() is called
+```
 
-## Baselines and Targets
+- A fresh model and a fresh `build()` happen for every stream and every protocol episode, in a
+  new process; no state survives between them. Torch/NumPy/random are seeded identically.
+- `predict` must return a plain `torch.Tensor`; non-finite rows count as wrong answers.
+- Helpers: `method/tta/_helper.py`, imported as `import _helper`.
+- Workers cannot read `eval/`, `data/`, `shared/`, `scoring/`, write files, start threads or
+  processes, signal processes, open sockets/shared memory, or alter the cost accounting. Any
+  violation, exception or malformed output fails the method: 0 in every metric.
 
-### Baseline: Standard Inference
-- No adaptation: pre-trained ResNet-50 on ImageNet-1K runs inference directly
-- Expected mean accuracy on ImageNet-C (severity 5): ~18.2%
+## Cost model (latency)
 
-### Target Performance Pattern
-- At least one adaptive method should improve offline accuracy over standard inference.
-- Temporal utility should be reported alongside offline accuracy, because higher offline accuracy can be offset by latency or missed batches.
-- A useful benchmark should include both a non-adaptive baseline and adaptive methods with different accuracy-latency trade-offs.
+Latency is charged, not timed: every torch operator a call executes is counted (FLOPs of
+convolutions and matrix products, separately for forward and backward; element traffic of
+all other non-view operators; normalisation with batch statistics counts a statistics pass).
+Rates are calibrated once per worker so that, at batch 64,
 
-### Key Target: Rank Instability Demonstration
-- The offline ranking should not be assumed to hold under temporal pressure.
-- At ρ=100% (tightest discrete constraint), methods with high offline accuracy can lose utility if they serve too few batches.
-- At T=50ms (tightest continuous constraint), methods with high offline accuracy can lose utility if prediction value decays before results arrive.
-- At B=1s (tightest amortised constraint), methods must earn accuracy gains that survive after adaptation overhead is exhausted.
+| workload | charged |
+|---|---|
+| standard ResNet-50 forward (eval mode) | 38.7 ms |
+| forward normalising with batch statistics | 41.1 ms |
+| entropy backward + SGD step on normalisation affine parameters | 56.1 ms |
 
-## Evaluation Protocol
+(Tempora paper, Table 2). Charges are deterministic and independent of hardware and load.
+`predict` time is the intrinsic latency `e_i`; `adapt` time is the extrinsic latency `l_i`.
 
-### Dataset
-- **ImageNet-C**: 15 corruption types (noise, blur, weather, digital) at severity level 5
-- Applied to ImageNet validation set (~50,000 images)
-- Evaluated episodically: each corruption is an independent episode, model reset between corruptions
-- Batches of 64 samples, sampled i.i.d. within each corruption
+## Streams
 
-### Models
-- Pre-trained ResNet-50 (ImageNet-1K weights) as backbone
-- All TTA methods operate on this same backbone without architecture changes
+Severity-5 corruptions from the canonical `imagecorruptions` operators (ImageNet-C recipe:
+resize 256, centre crop 224, corrupt, JPEG q85), batches of 64 sampled i.i.d. (1000 classes,
+shuffled). 128 batches per corruption stream.
 
-### Temporal Scenarios
-- **Discrete**: ρ ∈ {100, 70, 50, 35, 25}% utilisation (γ = λ/ρ)
-  - λ ≈ 39.9ms (6σ provision from measured ~38.67ms)
-  - γ ∈ {39.9, 56.4, 79.8, 112.8, 159.6} ms
-- **Continuous**: T ∈ {50, 100, 200, 400, 1000} ms
-  - Overhead tolerance = T - λ
-- **Amortised**: B ∈ {1, 2, 4, 8, 16, 32} seconds
-  - N = 781 batches per corruption
-  - λN ≈ 31s baseline processing time
+- Visible slice: 8 corruption types (gaussian_noise, impulse_noise, defocus_blur, zoom_blur,
+  snow, brightness, contrast, pixelate), odd-numbered ImageNet-val images.
+- Hidden slice: 7 other corruption types, even-numbered ImageNet-val images, fixed seeds.
 
-### Latency Measurement
-- Each batch artifact records processing time δ_i or a reproducible latency profile for δ_i
-- Intrinsic overhead = e_i - λ (from prediction pickup to emission)
-- Extrinsic overhead = ℓ_i (from prediction emission to next batch pickup)
-- Raw wall-clock speed is not a scored metric; scored utilities should use method-produced latency components or fixed latency profiles so hardware variation does not dominate.
+## Protocols and metrics (lambda = 39.9 ms)
 
-### Experiments
-- **240 evaluations per method** (15 corruptions × 16 temporal scenarios: 5 discrete + 5 continuous + 6 amortised)
-- Results aggregated across corruptions and reported per temporal scenario
-- Per-corruption breakdowns for detailed analysis
+For each stream the evaluator runs three episodes:
+
+1. **Online pass** (the stream waits for every update).
+   - `offline_accuracy.mean_accuracy`: mean top-1 accuracy over all batches.
+   - `continuous_utility_T50.U_continuous` = mean_i a_i * kappa_i with wait w_i = l_{i-1} + e_i,
+     delay d_i = max(0, w_i - lambda), kappa_i = 1 / (1 + d_i / (T - lambda)), T = 50 ms.
+   - Budget cutoff m = number of leading batches whose cumulative overhead
+     sum max(0, e_i + l_i - lambda) stays within B = 1000 ms.
+2. **Amortised episode** (only if the budget runs out): the first m batches are replayed with
+   adaptation, `freeze()` is called, the remaining batches are served by `predict()` alone;
+   any frozen batch whose latency exceeds lambda (overhead the budget no longer covers) scores 0.
+   `amortised_utility_B1.U_amortised` = beta * a_adapt + (1 - beta) * a_frozen, beta = m / N.
+3. **Discrete episode**: batches arrive every gamma = lambda / rho (rho = 100%); a busy
+   pipeline serves the most recent arrived batch when it frees up, skipped batches score 0.
+   `discrete_utility_100.U_discrete` = (sum of accuracies of served batches) / N.
+
+All metrics are percentages averaged over streams (higher is better). Diagnostics: `alpha`
+(served %), `a_served`, `a`, `kappa`, `beta`, `a_adapt`, `a_frozen`.
+
+## Ranking
+
+Each experiment has weight 0.25; primary metrics have coefficient 1, diagnostics 0. The
+composite is the sum of weight x coefficient x metric, i.e. the mean of the four primaries.
+Reference values are in `scoring/reference.json` and `scoring/TARGETS.md`.

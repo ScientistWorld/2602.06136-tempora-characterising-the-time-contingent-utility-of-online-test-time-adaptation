@@ -221,3 +221,4 @@ wheels/
 python_wheels/
 *.bundle
 *.bundle.lock
+*.json.tmp

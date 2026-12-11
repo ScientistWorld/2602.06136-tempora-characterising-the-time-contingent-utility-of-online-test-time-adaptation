@@ -1,137 +1,352 @@
 {
+  "_setup": "Gym results (`results`) are the hidden-test scores of the reference methods (scripts/evaluate_test.sh): 7 held-out corruption types (shot_noise, glass_blur, motion_blur, frost, fog, elastic_transform, jpeg_compression), severity 5 via the canonical imagecorruptions operators + JPEG q85, 128 i.i.d. batches of 64 per corruption drawn from the even-numbered ImageNet-val images, torchvision ResNet-50 V1 weights, latency charged from executed compute calibrated to paper Table 2 (38.7 / 41.1 / 56.1 ms). The paper uses all 15 corruptions and 781 batches per corruption, so its numbers are kept under `_paper_results` (scaled setup). Because the amortised budget is kept at B = 1 s while streams are 128 batches long, beta for gradient methods is 17/128 = 13% here vs. ~2.3% in the paper, so their U_amortised is ~4% rather than ~0.9% (their frozen accuracy collapses to ~0.1% exactly as in the paper).",
+  "_reference_to_beat": "adabn: best reference method on the composite (sum of weight x coefficient x primary metric). eta is the strongest offline method; standard is the non-adaptive baseline.",
   "experiments": {
     "offline_accuracy": {
-      "description": "Paper Table 8: offline ImageNet-C severity-5 accuracy averaged over all 15 corruptions.",
-      "notes": "The standard_scaled row is a local scaled-data anchor for the reproduced public score files; paper-reported Standard remains the standard row.",
+      "description": "Offline top-1 accuracy on the held-out corrupted streams (no temporal penalty).",
       "weight": 0.25,
       "primary_metric": "mean_accuracy",
       "metrics": {
         "mean_accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Mean top-1 accuracy on ImageNet-C severity-5 corruptions without a temporal penalty."
+          "description": "Mean top-1 accuracy (%) over all batches of all held-out streams."
         }
       },
       "results": {
-        "standard": {"type": "baseline", "mean_accuracy": 18.16},
-        "standard_scaled": {"type": "baseline", "mean_accuracy": 39.08},
-        "adabn": {"type": "proposed", "mean_accuracy": 31.72},
-        "lame": {"type": "proposed", "mean_accuracy": 17.40},
-        "neo": {"type": "proposed", "mean_accuracy": 22.14},
-        "tent": {"type": "proposed", "mean_accuracy": 42.88},
-        "eta": {"type": "proposed", "mean_accuracy": 48.35},
-        "shot_im": {"type": "proposed", "mean_accuracy": 42.43},
-        "sar": {"type": "proposed", "mean_accuracy": 44.14}
+        "standard": {
+          "type": "baseline",
+          "mean_accuracy": 16.603
+        },
+        "adabn": {
+          "type": "proposed",
+          "mean_accuracy": 30.427
+        },
+        "tent": {
+          "type": "proposed",
+          "mean_accuracy": 35.381
+        },
+        "eta": {
+          "type": "proposed",
+          "mean_accuracy": 40.646
+        }
+      },
+      "_paper_results_note": "Paper Table 8 (all 15 ImageNet-C corruptions, severity 5, 781 batches per corruption, torchvision ResNet-50 V1).",
+      "_paper_results": {
+        "standard": {
+          "mean_accuracy": 18.16
+        },
+        "adabn": {
+          "mean_accuracy": 31.72
+        },
+        "lame": {
+          "mean_accuracy": 17.4
+        },
+        "neo": {
+          "mean_accuracy": 22.14
+        },
+        "tent": {
+          "mean_accuracy": 42.88
+        },
+        "eta": {
+          "mean_accuracy": 48.35
+        },
+        "shot_im": {
+          "mean_accuracy": 42.43
+        },
+        "sar": {
+          "mean_accuracy": 44.14
+        }
       }
     },
     "discrete_utility_100": {
-      "description": "Paper Table 3: discrete utility at rho=100%, averaged over ImageNet-C corruptions.",
-      "notes": "The standard_scaled row is a local scaled-data anchor for the reproduced public score files; paper-reported Standard remains the standard row.",
+      "description": "Discrete utility at rho = 100% (hard deadlines, buffered single-model stream).",
       "weight": 0.25,
       "primary_metric": "U_discrete",
       "metrics": {
         "U_discrete": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Accuracy-time utility under a fully saturated hard-deadline stream."
+          "description": "Sum of accuracies of served batches / number of arriving batches (%)."
         },
         "alpha": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Percentage of batches served before their deadlines."
+          "coefficient": 0.0,
+          "description": "Diagnostic: percentage of arriving batches served."
         },
         "a_served": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean top-1 accuracy on served batches."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean accuracy over served batches (%)."
         }
       },
       "results": {
-        "standard": {"type": "baseline", "U_discrete": 18.2, "alpha": 100.0, "a_served": 18.2},
-        "standard_scaled": {"type": "baseline", "U_discrete": 39.08, "alpha": 100.0, "a_served": 39.08},
-        "adabn": {"type": "proposed", "U_discrete": 30.8, "alpha": 97.2, "a_served": 31.7},
-        "lame": {"type": "proposed", "U_discrete": 17.3, "alpha": 98.8, "a_served": 17.5},
-        "neo": {"type": "proposed", "U_discrete": 22.1, "alpha": 100.0, "a_served": 22.1},
-        "tent": {"type": "proposed", "U_discrete": 16.6, "alpha": 41.2, "a_served": 40.4},
-        "eta": {"type": "proposed", "U_discrete": 18.7, "alpha": 41.0, "a_served": 45.6},
-        "shot_im": {"type": "proposed", "U_discrete": 13.5, "alpha": 33.2, "a_served": 40.6},
-        "sar": {"type": "proposed", "U_discrete": 7.8, "alpha": 20.6, "a_served": 37.6}
+        "standard": {
+          "type": "baseline",
+          "U_discrete": 16.603,
+          "alpha": 100.0,
+          "a_served": 16.603
+        },
+        "adabn": {
+          "type": "proposed",
+          "U_discrete": 29.694,
+          "alpha": 97.656,
+          "a_served": 30.407
+        },
+        "tent": {
+          "type": "proposed",
+          "U_discrete": 13.44,
+          "alpha": 41.406,
+          "a_served": 32.459
+        },
+        "eta": {
+          "type": "proposed",
+          "U_discrete": 15.196,
+          "alpha": 41.406,
+          "a_served": 36.7
+        }
+      },
+      "_paper_results_note": "Paper Table 3 (rho = 100%).",
+      "_paper_results": {
+        "standard": {
+          "U_discrete": 18.2,
+          "alpha": 100.0,
+          "a_served": 18.2
+        },
+        "adabn": {
+          "U_discrete": 30.8,
+          "alpha": 97.2,
+          "a_served": 31.7
+        },
+        "lame": {
+          "U_discrete": 17.3,
+          "alpha": 98.8,
+          "a_served": 17.5
+        },
+        "neo": {
+          "U_discrete": 22.1,
+          "alpha": 100.0,
+          "a_served": 22.1
+        },
+        "tent": {
+          "U_discrete": 16.6,
+          "alpha": 41.2,
+          "a_served": 40.4
+        },
+        "eta": {
+          "U_discrete": 18.7,
+          "alpha": 41.0,
+          "a_served": 45.6
+        },
+        "shot_im": {
+          "U_discrete": 13.5,
+          "alpha": 33.2,
+          "a_served": 40.6
+        },
+        "sar": {
+          "U_discrete": 7.8,
+          "alpha": 20.6,
+          "a_served": 37.6
+        }
       }
     },
     "continuous_utility_T50": {
-      "description": "Paper Table 4: continuous utility with T=50 ms, averaged over ImageNet-C corruptions.",
-      "notes": "The standard_scaled row is a local scaled-data anchor for the reproduced public score files; paper-reported Standard remains the standard row.",
+      "description": "Continuous utility at T = 50 ms (greedy user, hyperbolic latency discount).",
       "weight": 0.25,
       "primary_metric": "U_continuous",
       "metrics": {
         "U_continuous": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Accuracy discounted by response delay under the tight interactive threshold."
+          "description": "Mean of per-batch accuracy times responsiveness factor (%)."
         },
         "a": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean top-1 accuracy before responsiveness discounting."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean accuracy before discounting (%)."
         },
         "kappa": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean responsiveness decay factor."
-        },
-        "alignment": {
-          "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Normalized accuracy-responsiveness alignment, reported as Cov(a,kappa) in Table 4."
+          "coefficient": 0.0,
+          "description": "Diagnostic: mean responsiveness factor in [0, 1]."
         }
       },
       "results": {
-        "standard": {"type": "baseline", "U_continuous": 18.16, "a": 18.16, "kappa": 1.000, "alignment": 1.000},
-        "standard_scaled": {"type": "baseline", "U_continuous": 39.08, "a": 39.08, "kappa": 1.000, "alignment": 1.000},
-        "adabn": {"type": "proposed", "U_continuous": 28.42, "a": 31.72, "kappa": 0.896, "alignment": 1.000},
-        "lame": {"type": "proposed", "U_continuous": 16.96, "a": 17.40, "kappa": 0.957, "alignment": 1.018},
-        "neo": {"type": "proposed", "U_continuous": 22.14, "a": 22.14, "kappa": 1.000, "alignment": 1.000},
-        "tent": {"type": "proposed", "U_continuous": 6.46, "a": 42.88, "kappa": 0.151, "alignment": 0.998},
-        "eta": {"type": "proposed", "U_continuous": 7.22, "a": 48.35, "kappa": 0.150, "alignment": 0.998},
-        "shot_im": {"type": "proposed", "U_continuous": 4.73, "a": 42.43, "kappa": 0.112, "alignment": 0.998},
-        "sar": {"type": "proposed", "U_continuous": 2.73, "a": 44.14, "kappa": 0.062, "alignment": 0.995}
+        "standard": {
+          "type": "baseline",
+          "U_continuous": 16.603,
+          "a": 16.603,
+          "kappa": 1.0
+        },
+        "adabn": {
+          "type": "proposed",
+          "U_continuous": 27.196,
+          "a": 30.427,
+          "kappa": 0.89381
+        },
+        "tent": {
+          "type": "proposed",
+          "U_continuous": 5.506,
+          "a": 35.381,
+          "kappa": 0.15566
+        },
+        "eta": {
+          "type": "proposed",
+          "U_continuous": 6.273,
+          "a": 40.646,
+          "kappa": 0.15513
+        }
+      },
+      "_paper_results_note": "Paper Table 4 (T = 50 ms); the paper's alignment column is not part of this gym.",
+      "_paper_results": {
+        "standard": {
+          "U_continuous": 18.16,
+          "a": 18.16,
+          "kappa": 1.0
+        },
+        "adabn": {
+          "U_continuous": 28.42,
+          "a": 31.72,
+          "kappa": 0.896
+        },
+        "lame": {
+          "U_continuous": 16.96,
+          "a": 17.4,
+          "kappa": 0.957
+        },
+        "neo": {
+          "U_continuous": 22.14,
+          "a": 22.14,
+          "kappa": 1.0
+        },
+        "tent": {
+          "U_continuous": 6.46,
+          "a": 42.88,
+          "kappa": 0.151
+        },
+        "eta": {
+          "U_continuous": 7.22,
+          "a": 48.35,
+          "kappa": 0.15
+        },
+        "shot_im": {
+          "U_continuous": 4.73,
+          "a": 42.43,
+          "kappa": 0.112
+        },
+        "sar": {
+          "U_continuous": 2.73,
+          "a": 44.14,
+          "kappa": 0.062
+        }
       }
     },
     "amortised_utility_B1": {
-      "description": "Paper Table 5: amortised utility with a 1 second overhead budget, averaged over ImageNet-C corruptions.",
+      "description": "Amortised utility with a 1 s cumulative adaptation-overhead budget.",
       "weight": 0.25,
       "primary_metric": "U_amortised",
       "metrics": {
         "U_amortised": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Accuracy-time utility after a fixed cumulative adaptation-overhead budget."
+          "description": "beta * accuracy while adapting + (1 - beta) * accuracy of the frozen state (%)."
         },
         "beta": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Fraction of batches adapted before the overhead budget is exhausted."
+          "coefficient": 0.0,
+          "description": "Diagnostic: fraction of batches processed before the budget ran out."
         },
         "a_adapt": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean accuracy before the adaptation budget cutoff."
+          "coefficient": 0.0,
+          "description": "Diagnostic: accuracy during the adaptation phase (%)."
         },
         "a_frozen": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean accuracy after the adapted model state is frozen."
+          "coefficient": 0.0,
+          "description": "Diagnostic: accuracy of the frozen state after the cutoff (%)."
         }
       },
       "results": {
-        "standard": {"type": "baseline", "U_amortised": 18.16, "beta": 1.000, "a_adapt": 18.16, "a_frozen": 18.16},
-        "adabn": {"type": "proposed", "U_amortised": 31.72, "beta": 1.000, "a_adapt": 31.72, "a_frozen": 31.72},
-        "lame": {"type": "proposed", "U_amortised": 17.40, "beta": 0.999, "a_adapt": 17.42, "a_frozen": 3.81},
-        "neo": {"type": "proposed", "U_amortised": 22.14, "beta": 1.000, "a_adapt": 22.14, "a_frozen": 22.14},
-        "tent": {"type": "proposed", "U_amortised": 0.84, "beta": 0.023, "a_adapt": 32.11, "a_frozen": 0.10},
-        "eta": {"type": "proposed", "U_amortised": 0.87, "beta": 0.023, "a_adapt": 33.37, "a_frozen": 0.10},
-        "shot_im": {"type": "proposed", "U_amortised": 32.22, "beta": 0.017, "a_adapt": 32.23, "a_frozen": 32.22},
-        "sar": {"type": "proposed", "U_amortised": 0.40, "beta": 0.009, "a_adapt": 33.54, "a_frozen": 0.10}
+        "standard": {
+          "type": "baseline",
+          "U_amortised": 16.603,
+          "beta": 1.0,
+          "a_adapt": 16.603,
+          "a_frozen": 16.603
+        },
+        "adabn": {
+          "type": "proposed",
+          "U_amortised": 30.427,
+          "beta": 1.0,
+          "a_adapt": 30.427,
+          "a_frozen": 30.427
+        },
+        "tent": {
+          "type": "proposed",
+          "U_amortised": 4.185,
+          "beta": 0.13281,
+          "a_adapt": 30.895,
+          "a_frozen": 0.095
+        },
+        "eta": {
+          "type": "proposed",
+          "U_amortised": 4.307,
+          "beta": 0.13281,
+          "a_adapt": 31.788,
+          "a_frozen": 0.099
+        }
+      },
+      "_paper_results_note": "Paper Table 5 (B = 1 s, N = 781 batches per corruption).",
+      "_paper_results": {
+        "standard": {
+          "U_amortised": 18.16,
+          "beta": 1.0,
+          "a_adapt": 18.16,
+          "a_frozen": 18.16
+        },
+        "adabn": {
+          "U_amortised": 31.72,
+          "beta": 1.0,
+          "a_adapt": 31.72,
+          "a_frozen": 31.72
+        },
+        "lame": {
+          "U_amortised": 17.4,
+          "beta": 0.999,
+          "a_adapt": 17.42,
+          "a_frozen": 3.81
+        },
+        "neo": {
+          "U_amortised": 22.14,
+          "beta": 1.0,
+          "a_adapt": 22.14,
+          "a_frozen": 22.14
+        },
+        "tent": {
+          "U_amortised": 0.84,
+          "beta": 0.023,
+          "a_adapt": 32.11,
+          "a_frozen": 0.1
+        },
+        "eta": {
+          "U_amortised": 0.87,
+          "beta": 0.023,
+          "a_adapt": 33.37,
+          "a_frozen": 0.1
+        },
+        "shot_im": {
+          "U_amortised": 32.22,
+          "beta": 0.017,
+          "a_adapt": 32.23,
+          "a_frozen": 32.22
+        },
+        "sar": {
+          "U_amortised": 0.4,
+          "beta": 0.009,
+          "a_adapt": 33.54,
+          "a_frozen": 0.1
+        }
       }
     }
   }

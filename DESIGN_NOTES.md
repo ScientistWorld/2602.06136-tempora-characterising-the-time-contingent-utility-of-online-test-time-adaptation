@@ -1,3 +1,5 @@
+> **Superseded (2026-12-11):** this note describes the earlier artifact-averaging evaluator and the `results/` pipeline, both of which have been removed. The current design is described in `HARDENING.md` and `briefing/evaluation.md`.
+
 # Train/Test Evaluation Design Notes
 
 ## Checked

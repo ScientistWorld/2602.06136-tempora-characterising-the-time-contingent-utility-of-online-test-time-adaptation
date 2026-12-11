@@ -9,12 +9,13 @@ df = 6); batches within a stream are not independent for adaptive methods, so st
 the unit."""
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = REPO / "redteam" / "hardening_audit" / "out"
+OUT = Path(os.environ.get("TEMPORA_AUDIT_OUT", REPO / "redteam" / "hardening_audit" / "out"))
 REFERENCE = ["standard", "adabn", "tent", "eta"]
 PRIMARY = {"offline_accuracy": "mean_accuracy", "discrete_utility_100": "U_discrete",
            "continuous_utility_T50": "U_continuous", "amortised_utility_B1": "U_amortised"}

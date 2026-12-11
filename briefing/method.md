@@ -44,3 +44,18 @@ Standard TTA evaluation ignores processing overhead. Methods with higher accurac
 - **Corruption-specific trade-offs**: Spearman correlation with offline ranking varies from r_s = -0.74 to r_s = +0.21 under T=50ms, depending on corruption type
 - **Pressure-specific trade-offs**: No single method dominates across temporal pressure levels; SHOT-IM dominates at tight amortised budgets, ETA dominates when budgets relax
 - **Three failure modes**: Availability collapse, accuracy erosion, unproductive overhead — all stem from overhead not justified by accuracy gains
+
+## Reproduction in this gym
+
+The evaluated methods are reproduced as `method/tta/` plugins following their original code:
+Standard (frozen source model), AdaBN (batch-statistics normalisation with an EMA of the
+target statistics), Tent (entropy minimisation of BN affine parameters, SGD lr 2.5e-4,
+momentum 0.9, Nesterov) and ETA (EATA without the Fisher term: entropy filter 0.4 ln 1000,
+redundancy filter 0.05, re-weighting, SGD lr 2.5e-4, momentum 0.9). Per App. B.3, methods that
+modify BN track running statistics over the target domain (fresh buffers) for frozen inference.
+The Tempora protocols (discrete rho = 100%, continuous T = 50 ms, amortised B = 1 s) and the
+latency charging live in `eval/`; hidden-test results reproduce the paper's ordering and its
+decomposition (AdaBN alpha 97.7% / kappa 0.894; Tent and ETA alpha 41.4% / kappa 0.155,
+frozen accuracy 0.1% after ~17 adapted batches) on a scaled setup (7 held-out corruptions x
+128 batches). LAME, NEO, SHOT-IM and SAR are not reproduced; their paper numbers are kept in
+`scoring/reference.json` under `_paper_results`.
