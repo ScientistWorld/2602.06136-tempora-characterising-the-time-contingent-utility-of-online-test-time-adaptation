@@ -27,6 +27,8 @@ Current milestone: **secondary_claims**. The full hardening record, including th
 | Tent | 35.38 (42.88) | 13.44 (16.6) | 5.51 (6.46) | 4.18 (0.84) |
 | ETA | 40.65 (48.35) | 15.20 (18.7) | 6.27 (7.22) | 4.31 (0.87) |
 
+Headroom check: two AdaBN variants that refresh statistics less often beat the AdaBN reference on the hidden test, by +0.91 and +1.48 composite (paired t = 5.3 and 7.3, 7/7 corruptions). See `HARDENING.md` §7.
+
 ## Not done
 
 - LAME, NEO, SHOT-IM and SAR are not reproduced.

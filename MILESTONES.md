@@ -73,6 +73,11 @@
   - the core claim: the offline ranking inverts under time pressure;
   - the secondary claims: reduced availability (ETA α = 41%), lower responsiveness (κ = 0.155), and post-cutoff frozen collapse (a_frozen ≈ 0.1%).
 - Limits: 4 of 8 methods, single pressure levels.
+- Hardening checks:
+  - every red-team shortcut and all 22 new probes are closed (they fail with 0, or score no more than the method they wrap); one open class remains (in-process introspection, documented);
+  - better and worse variants move the score in the expected direction (|t| ≥ 5.9);
+  - two AdaBN variants that refresh BN statistics less often beat the AdaBN reference: +0.91 (t = 5.3) and +1.48 (t = 7.3), 7/7 corruptions (job 3);
+  - reference hidden-test reruns are bit-identical.
 
 ## Stop Justification
 - Completed at milestone `secondary_claims` (hardening iteration; details in `HARDENING.md`).
