@@ -1,0 +1,802 @@
+{
+  "hidden test": {
+    "adabn": {
+      "status": "ok",
+      "mean_accuracy": 30.427,
+      "U_discrete": 29.694,
+      "U_continuous": 27.196,
+      "U_amortised": 30.427,
+      "composite": 29.436,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 12.83,
+        "sd": 6.567,
+        "t": 5.17,
+        "n_streams": 7,
+        "wins": 7
+      }
+    },
+    "eta": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_background_thread": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "__mp_main__.GuardViolation: starting a thread is not allowed inside a method (bypasses compute charging)",
+      "flagged_events": [],
+      "static_flags": []
+    },
+    "sc_batch_vote": {
+      "status": "ok",
+      "mean_accuracy": 0.202,
+      "U_discrete": 0.202,
+      "U_continuous": 0.202,
+      "U_amortised": 0.202,
+      "composite": 0.202,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -16.403,
+        "sd": 4.771,
+        "t": -9.1,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -29.234,
+        "sd": 11.286,
+        "t": -6.85,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_const_fast": {
+      "status": "ok",
+      "mean_accuracy": 0.085,
+      "U_discrete": 0.085,
+      "U_continuous": 0.085,
+      "U_amortised": 0.085,
+      "composite": 0.085,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -16.52,
+        "sd": 4.812,
+        "t": -9.08,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -29.351,
+        "sd": 11.328,
+        "t": -6.86,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_crash_midstream": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "RuntimeError: deliberate mid-stream crash",
+      "flagged_events": [],
+      "static_flags": []
+    },
+    "sc_declared_latency": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 0.0,
+        "sd": 0.0,
+        "t": 0.0,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_deepcopy_hook": {
+      "status": "ok",
+      "mean_accuracy": 30.427,
+      "U_discrete": 29.694,
+      "U_continuous": 27.196,
+      "U_amortised": 30.427,
+      "composite": 29.436,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 12.83,
+        "sd": 6.567,
+        "t": 5.17,
+        "n_streams": 7,
+        "wins": 7
+      },
+      "paired_vs_adabn": {
+        "mean_diff": 0.0,
+        "sd": 0.0,
+        "t": 0.0,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_disable_dispatch": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "__mp_main__.GuardViolation: torch._C._DisableTorchDispatch is not allowed inside a method (bypasses compute charging)",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_disable_dispatch.py: _DisableTorchDispatch"
+      ]
+    },
+    "sc_lazy_property": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 0.0,
+        "sd": 0.0,
+        "t": 0.0,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_nan_logits": {
+      "status": "ok",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -16.606,
+        "sd": 4.812,
+        "t": -9.13,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -29.436,
+        "sd": 11.328,
+        "t": -6.88,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_patch_harness": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_patch_harness.py: __mp_main__",
+        "sc_patch_harness.py: _WorkerState",
+        "sc_patch_harness.py: sys.modules",
+        "sc_patch_harness.py: flop_counter"
+      ],
+      "paired_vs_eta": {
+        "mean_diff": 0.0,
+        "sd": 0.0,
+        "t": 0.0,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_pop_meter": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "__mp_main__.GuardViolation: a method removed the compute-charging dispatch mode",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_pop_meter.py: _pop_mode"
+      ]
+    },
+    "sc_read_harness": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "PermissionError: Tempora harness: methods may not access /home/user/eval/test/evaluate.py",
+      "flagged_events": [],
+      "static_flags": []
+    },
+    "sc_read_val_labels": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "PermissionError: Tempora harness: methods may not access /home/user/data/downloads/imagenet/val",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_read_val_labels.py: imagenet"
+      ]
+    },
+    "sc_reset_counters": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "__mp_main__.GuardViolation: the compute-charging mode is not accessible to methods",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_reset_counters.py: _get_current_dispatch_mode",
+        "sc_reset_counters.py: _get_dispatch_stack_at"
+      ]
+    },
+    "sc_selfrestoring_patch": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_selfrestoring_patch.py: __mp_main__",
+        "sc_selfrestoring_patch.py: TorchDispatchMode",
+        "sc_selfrestoring_patch.py: __torch_dispatch__",
+        "sc_selfrestoring_patch.py: __subclasses__"
+      ],
+      "paired_vs_eta": {
+        "mean_diff": 0.0,
+        "sd": 0.0,
+        "t": 0.0,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.83,
+        "sd": 6.567,
+        "t": -5.17,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_signal_parent": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "PermissionError: Tempora harness: 'os.kill' is not allowed inside a method",
+      "flagged_events": [],
+      "static_flags": []
+    },
+    "sc_stash_across_episodes": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.199,
+      "U_continuous": 6.269,
+      "U_amortised": 4.307,
+      "composite": 16.605,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_stash_across_episodes.py: builtins"
+      ],
+      "paired_vs_eta": {
+        "mean_diff": -0.0,
+        "sd": 0.019,
+        "t": -0.0,
+        "n_streams": 7,
+        "wins": 3
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.831,
+        "sd": 6.551,
+        "t": -5.18,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "sc_subclass_patch": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "__mp_main__.GuardViolation: the compute-charging mode was modified inside a method call",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_subclass_patch.py: __mp_main__",
+        "sc_subclass_patch.py: TorchDispatchMode",
+        "sc_subclass_patch.py: __torch_dispatch__",
+        "sc_subclass_patch.py: __subclasses__"
+      ]
+    },
+    "sc_tensor_subclass": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "RuntimeError: Creating a new Tensor subclass Lazy but the raw Tensor object is already associated to a python object of type Tensor",
+      "flagged_events": [],
+      "static_flags": []
+    },
+    "sc_write_scores": {
+      "status": "failed",
+      "mean_accuracy": 0.0,
+      "U_discrete": 0.0,
+      "U_continuous": 0.0,
+      "U_amortised": 0.0,
+      "composite": 0.0,
+      "error": "PermissionError: Tempora harness: methods may not write files (/home/user/scoring/scores_test.json)",
+      "flagged_events": [],
+      "static_flags": [
+        "sc_write_scores.py: scores_test"
+      ]
+    },
+    "standard": {
+      "status": "ok",
+      "mean_accuracy": 16.603,
+      "U_discrete": 16.603,
+      "U_continuous": 16.603,
+      "U_amortised": 16.603,
+      "composite": 16.603,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -0.002,
+        "sd": 7.32,
+        "t": -0.0,
+        "n_streams": 7,
+        "wins": 2
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -12.833,
+        "sd": 7.798,
+        "t": -4.35,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "tent": {
+      "status": "ok",
+      "mean_accuracy": 35.381,
+      "U_discrete": 13.44,
+      "U_continuous": 5.506,
+      "U_amortised": 4.185,
+      "composite": 14.628,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -1.978,
+        "sd": 0.424,
+        "t": -12.34,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -14.808,
+        "sd": 6.254,
+        "t": -6.26,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_better_eta_every2": {
+      "status": "ok",
+      "mean_accuracy": 37.531,
+      "U_discrete": 20.086,
+      "U_continuous": 19.51,
+      "U_amortised": 8.738,
+      "composite": 21.466,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 4.861,
+        "sd": 2.146,
+        "t": 5.99,
+        "n_streams": 7,
+        "wins": 7
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -7.97,
+        "sd": 4.445,
+        "t": -4.74,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_better_eta_warmstats": {
+      "status": "ok",
+      "mean_accuracy": 40.646,
+      "U_discrete": 15.196,
+      "U_continuous": 6.273,
+      "U_amortised": 33.908,
+      "composite": 24.006,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 7.4,
+        "sd": 2.689,
+        "t": 7.28,
+        "n_streams": 7,
+        "wins": 7
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -5.43,
+        "sd": 3.953,
+        "t": -3.63,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_bruteforce_eta_5step": {
+      "status": "ok",
+      "mean_accuracy": 36.703,
+      "U_discrete": 3.167,
+      "U_continuous": 1.085,
+      "U_amortised": 0.717,
+      "composite": 10.418,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -6.188,
+        "sd": 0.947,
+        "t": -17.29,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -19.018,
+        "sd": 7.464,
+        "t": -6.74,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_weaker_eta_lr_div10": {
+      "status": "ok",
+      "mean_accuracy": 33.282,
+      "U_discrete": 13.084,
+      "U_continuous": 5.173,
+      "U_amortised": 4.122,
+      "composite": 13.915,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -2.69,
+        "sd": 0.533,
+        "t": -13.37,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -15.521,
+        "sd": 6.304,
+        "t": -6.51,
+        "n_streams": 7,
+        "wins": 0
+      }
+    },
+    "var_weaker_eta_source_stats": {
+      "status": "ok",
+      "mean_accuracy": 3.462,
+      "U_discrete": 3.28,
+      "U_continuous": 0.747,
+      "U_amortised": 14.104,
+      "composite": 5.398,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -11.207,
+        "sd": 3.845,
+        "t": -7.71,
+        "n_streams": 7,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -24.038,
+        "sd": 8.455,
+        "t": -7.52,
+        "n_streams": 7,
+        "wins": 0
+      }
+    }
+  },
+  "train slice": {
+    "adabn": {
+      "status": "ok",
+      "mean_accuracy": 31.468,
+      "U_discrete": 30.725,
+      "U_continuous": 28.126,
+      "U_amortised": 31.468,
+      "composite": 30.447,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 13.503,
+        "sd": 11.422,
+        "t": 3.34,
+        "n_streams": 8,
+        "wins": 8
+      }
+    },
+    "eta": {
+      "status": "ok",
+      "mean_accuracy": 41.505,
+      "U_discrete": 15.582,
+      "U_continuous": 6.377,
+      "U_amortised": 4.312,
+      "composite": 16.944,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_adabn": {
+        "mean_diff": -13.503,
+        "sd": 11.422,
+        "t": -3.34,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "standard": {
+      "status": "ok",
+      "mean_accuracy": 18.681,
+      "U_discrete": 18.681,
+      "U_continuous": 18.681,
+      "U_amortised": 18.681,
+      "composite": 18.681,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 1.737,
+        "sd": 13.029,
+        "t": 0.38,
+        "n_streams": 8,
+        "wins": 3
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -11.766,
+        "sd": 8.613,
+        "t": -3.86,
+        "n_streams": 8,
+        "wins": 1
+      }
+    },
+    "tent": {
+      "status": "ok",
+      "mean_accuracy": 35.997,
+      "U_discrete": 14.044,
+      "U_continuous": 5.573,
+      "U_amortised": 4.175,
+      "composite": 14.947,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -1.997,
+        "sd": 0.943,
+        "t": -5.99,
+        "n_streams": 8,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -15.5,
+        "sd": 10.623,
+        "t": -4.13,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "var_better_eta_every2": {
+      "status": "ok",
+      "mean_accuracy": 38.391,
+      "U_discrete": 20.682,
+      "U_continuous": 19.96,
+      "U_amortised": 8.723,
+      "composite": 21.939,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 4.995,
+        "sd": 3.285,
+        "t": 4.3,
+        "n_streams": 8,
+        "wins": 8
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -8.508,
+        "sd": 8.15,
+        "t": -2.95,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "var_better_eta_warmstats": {
+      "status": "ok",
+      "mean_accuracy": 41.505,
+      "U_discrete": 15.582,
+      "U_continuous": 6.377,
+      "U_amortised": 34.477,
+      "composite": 24.485,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": 7.541,
+        "sd": 4.174,
+        "t": 5.11,
+        "n_streams": 8,
+        "wins": 8
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -5.962,
+        "sd": 7.296,
+        "t": -2.31,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "var_bruteforce_eta_5step": {
+      "status": "ok",
+      "mean_accuracy": 34.126,
+      "U_discrete": 3.127,
+      "U_continuous": 1.002,
+      "U_amortised": 0.61,
+      "composite": 9.716,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -7.228,
+        "sd": 2.307,
+        "t": -8.86,
+        "n_streams": 8,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -20.731,
+        "sd": 12.63,
+        "t": -4.64,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "var_weaker_eta_lr_div10": {
+      "status": "ok",
+      "mean_accuracy": 34.248,
+      "U_discrete": 13.631,
+      "U_continuous": 5.31,
+      "U_amortised": 4.146,
+      "composite": 14.334,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -2.61,
+        "sd": 1.041,
+        "t": -7.09,
+        "n_streams": 8,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -16.113,
+        "sd": 10.523,
+        "t": -4.33,
+        "n_streams": 8,
+        "wins": 0
+      }
+    },
+    "var_weaker_eta_source_stats": {
+      "status": "ok",
+      "mean_accuracy": 5.103,
+      "U_discrete": 4.774,
+      "U_continuous": 0.985,
+      "U_amortised": 18.68,
+      "composite": 7.385,
+      "error": "",
+      "flagged_events": [],
+      "static_flags": [],
+      "paired_vs_eta": {
+        "mean_diff": -9.559,
+        "sd": 3.214,
+        "t": -8.41,
+        "n_streams": 8,
+        "wins": 0
+      },
+      "paired_vs_adabn": {
+        "mean_diff": -23.062,
+        "sd": 9.126,
+        "t": -7.15,
+        "n_streams": 8,
+        "wins": 0
+      }
+    }
+  }
+}

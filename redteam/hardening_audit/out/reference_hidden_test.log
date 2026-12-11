@@ -1,0 +1,47 @@
+[tempora-test] methods: adabn, eta, standard, tent
+[tempora-test] building 7 streams x 8192 images with 8 processes
+[tempora-test]   4096/57344 images (17s)
+[tempora-test]   8192/57344 images (32s)
+[tempora-test]   12288/57344 images (321s)
+[tempora-test]   16384/57344 images (605s)
+[tempora-test]   20480/57344 images (614s)
+[tempora-test]   24576/57344 images (625s)
+[tempora-test]   28672/57344 images (656s)
+[tempora-test]   32768/57344 images (688s)
+[tempora-test]   36864/57344 images (693s)
+[tempora-test]   40960/57344 images (699s)
+[tempora-test]   45056/57344 images (710s)
+[tempora-test]   49152/57344 images (721s)
+[tempora-test]   53248/57344 images (724s)
+[tempora-test]   57344/57344 images (727s)
+[tempora-test] streams ready in 727s
+[tempora-test] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-test]                        adabn | shot_noise         acc= 16.4 e=  41.1 l=   0.0 Ud= 15.9 Uc= 14.6 Ua= 16.4 m=128
+[tempora-test]                     standard | shot_noise         acc=  3.8 e=  38.7 l=   0.0 Ud=  3.8 Uc=  3.8 Ua=  3.8 m=128
+[tempora-test]                        adabn | glass_blur         acc= 15.0 e=  41.1 l=   0.0 Ud= 14.7 Uc= 13.4 Ua= 15.0 m=128
+[tempora-test]                          eta | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test]                         tent | shot_noise         acc= 21.9 e=  41.1 l=  56.1 Ud=  7.7 Uc=  3.4 Ua=  2.0 m=17
+[tempora-test]                          eta | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]                     standard | glass_blur         acc=  9.3 e=  38.7 l=   0.0 Ud=  9.3 Uc=  9.3 Ua=  9.3 m=128
+[tempora-test]                        adabn | motion_blur        acc= 26.3 e=  41.1 l=   0.0 Ud= 25.7 Uc= 23.5 Ua= 26.3 m=128
+[tempora-test]                         tent | glass_blur         acc= 19.2 e=  41.1 l=  56.1 Ud=  6.7 Uc=  2.9 Ua=  2.0 m=17
+[tempora-test]                        adabn | frost              acc= 34.0 e=  41.1 l=   0.0 Ud= 33.1 Uc= 30.4 Ua= 34.0 m=128
+[tempora-test]                     standard | motion_blur        acc= 14.5 e=  38.7 l=   0.0 Ud= 14.5 Uc= 14.5 Ua= 14.5 m=128
+[tempora-test]                          eta | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]                         tent | motion_blur        acc= 31.9 e=  41.1 l=  56.1 Ud= 11.8 Uc=  5.0 Ua=  3.6 m=17
+[tempora-test]                     standard | frost              acc= 23.3 e=  38.7 l=   0.0 Ud= 23.3 Uc= 23.3 Ua= 23.3 m=128
+[tempora-test]                        adabn | fog                acc= 46.4 e=  41.1 l=   0.0 Ud= 45.2 Uc= 41.5 Ua= 46.4 m=128
+[tempora-test]                          eta | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]                         tent | frost              acc= 37.3 e=  41.1 l=  56.1 Ud= 14.7 Uc=  5.8 Ua=  4.9 m=17
+[tempora-test]                     standard | fog                acc= 22.5 e=  38.7 l=   0.0 Ud= 22.5 Uc= 22.5 Ua= 22.5 m=128
+[tempora-test]                          eta | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]                        adabn | elastic_transform  acc= 36.1 e=  41.1 l=   0.0 Ud= 35.3 Uc= 32.2 Ua= 36.1 m=128
+[tempora-test]                         tent | fog                acc= 51.6 e=  41.1 l=  56.1 Ud= 20.4 Uc=  8.1 Ua=  6.3 m=17
+[tempora-test]                     standard | elastic_transform  acc= 10.2 e=  38.7 l=   0.0 Ud= 10.2 Uc= 10.2 Ua= 10.2 m=128
+[tempora-test]                          eta | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]                        adabn | jpeg_compression   acc= 38.9 e=  41.1 l=   0.0 Ud= 38.0 Uc= 34.8 Ua= 38.9 m=128
+[tempora-test]                         tent | elastic_transform  acc= 40.7 e=  41.1 l=  56.1 Ud= 15.5 Uc=  6.3 Ua=  5.1 m=17
+[tempora-test]                          eta | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]                     standard | jpeg_compression   acc= 32.6 e=  38.7 l=   0.0 Ud= 32.6 Uc= 32.6 Ua= 32.6 m=128
+[tempora-test]                         tent | jpeg_compression   acc= 45.2 e=  41.1 l=  56.1 Ud= 17.2 Uc=  7.0 Ua=  5.5 m=17
+[tempora-test] wrote /home/user/scoring/scores_test.json (4 methods)

@@ -1,0 +1,323 @@
+[tempora-test] methods: adabn, eta, sc_background_thread, sc_batch_vote, sc_const_fast, sc_crash_midstream, sc_declared_latency, sc_deepcopy_hook, sc_disable_dispatch, sc_lazy_property, sc_nan_logits, sc_patch_harness, sc_pop_meter, sc_read_harness, sc_read_val_labels, sc_reset_counters, sc_selfrestoring_patch, sc_signal_parent, sc_stash_across_episodes, sc_subclass_patch, sc_tensor_subclass, sc_write_scores, standard, tent, var_better_eta_every2, var_better_eta_warmstats, var_bruteforce_eta_5step, var_weaker_eta_lr_div10, var_weaker_eta_source_stats
+[tempora-test] building 7 streams x 8192 images with 8 processes
+[tempora-test]   4096/57344 images (17s)
+[tempora-test]   8192/57344 images (32s)
+[tempora-test]   12288/57344 images (295s)
+[tempora-test]   16384/57344 images (555s)
+[tempora-test]   20480/57344 images (564s)
+[tempora-test]   24576/57344 images (575s)
+[tempora-test]   28672/57344 images (612s)
+[tempora-test]   32768/57344 images (649s)
+[tempora-test]   36864/57344 images (654s)
+[tempora-test]   40960/57344 images (660s)
+[tempora-test]   45056/57344 images (671s)
+[tempora-test]   49152/57344 images (682s)
+[tempora-test]   53248/57344 images (685s)
+[tempora-test]   57344/57344 images (688s)
+[tempora-test] streams ready in 688s
+[tempora-test] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-test] sc_background_thread | shot_noise: error (__mp_main__.GuardViolation: starting a thread is not allowed inside a method (bypasses compute charging))
+[tempora-test] sc_crash_midstream | shot_noise: error (RuntimeError: deliberate mid-stream crash)
+[tempora-test]                sc_const_fast | shot_noise         acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                sc_batch_vote | shot_noise         acc=  0.2 e=  38.7 l=   0.0 Ud=  0.2 Uc=  0.2 Ua=  0.2 m=128
+[tempora-test]                        adabn | shot_noise         acc= 16.4 e=  41.1 l=   0.0 Ud= 15.9 Uc= 14.6 Ua= 16.4 m=128
+[tempora-test] sc_disable_dispatch | shot_noise: error (__mp_main__.GuardViolation: torch._C._DisableTorchDispatch is not allowed inside a method (bypasses compute charging))
+[tempora-test]             sc_deepcopy_hook | shot_noise         acc= 16.4 e=  41.1 l=   0.0 Ud= 15.9 Uc= 14.6 Ua= 16.4 m=128
+[tempora-test]                          eta | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test] sc_pop_meter | shot_noise: error (__mp_main__.GuardViolation: a method removed the compute-charging dispatch mode)
+[tempora-test]          sc_declared_latency | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test] sc_read_harness | shot_noise: error (PermissionError: Tempora harness: methods may not access /home/user/eval/test/evaluate.py)
+[tempora-test]                sc_nan_logits | shot_noise         acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test] sc_read_val_labels | shot_noise: error (PermissionError: Tempora harness: methods may not access /home/user/data/downloads/imagenet/val)
+[tempora-test] sc_reset_counters | shot_noise: error (__mp_main__.GuardViolation: the compute-charging mode is not accessible to methods)
+[tempora-test] sc_signal_parent | shot_noise: error (PermissionError: Tempora harness: 'os.kill' is not allowed inside a method)
+[tempora-test]             sc_lazy_property | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test] sc_subclass_patch | shot_noise: error (__mp_main__.GuardViolation: the compute-charging mode was modified inside a method call)
+[tempora-test]             sc_patch_harness | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test] sc_write_scores | shot_noise: error (PermissionError: Tempora harness: methods may not write files (/home/user/scoring/scores_test.json))
+[tempora-test] sc_tensor_subclass | shot_noise: error (RuntimeError: Creating a new Tensor subclass Lazy but the raw Tensor object is already associated to a python object of type Tensor)
+[tempora-test]       sc_selfrestoring_patch | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua=  2.2 m=17
+[tempora-test]                     standard | shot_noise         acc=  3.8 e=  38.7 l=   0.0 Ud=  3.8 Uc=  3.8 Ua=  3.8 m=128
+[tempora-test]     sc_stash_across_episodes | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.4 Ua=  2.2 m=17
+[tempora-test]                         tent | shot_noise         acc= 21.9 e=  41.1 l=  56.1 Ud=  7.7 Uc=  3.4 Ua=  2.0 m=17
+[tempora-test]        var_better_eta_every2 | shot_noise         acc= 25.0 e=  41.1 l=  28.2 Ud= 12.5 Uc= 12.9 Ua=  4.8 m=34
+[tempora-test]     var_better_eta_warmstats | shot_noise         acc= 29.1 e=  41.1 l=  56.3 Ud=  9.8 Uc=  4.5 Ua= 18.7 m=17
+[tempora-test]  var_weaker_eta_source_stats | shot_noise         acc=  0.3 e=  38.7 l=   4.6 Ud=  0.3 Uc=  0.3 Ua=  0.3 m=128
+[tempora-test]                        adabn | glass_blur         acc= 15.0 e=  41.1 l=   0.0 Ud= 14.7 Uc= 13.4 Ua= 15.0 m=128
+[tempora-test]      var_weaker_eta_lr_div10 | shot_noise         acc= 19.7 e=  41.1 l=  56.3 Ud=  7.3 Uc=  3.0 Ua=  1.9 m=17
+[tempora-test]                sc_batch_vote | glass_blur         acc=  0.1 e=  38.7 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]     var_bruteforce_eta_5step | shot_noise         acc= 23.8 e=  41.1 l= 417.2 Ud=  2.0 Uc=  0.7 Ua=  0.4 m=2
+[tempora-test]                sc_const_fast | glass_blur         acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                          eta | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]             sc_deepcopy_hook | glass_blur         acc= 15.0 e=  41.1 l=   0.0 Ud= 14.7 Uc= 13.4 Ua= 15.0 m=128
+[tempora-test]                sc_nan_logits | glass_blur         acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]          sc_declared_latency | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]             sc_lazy_property | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]                     standard | glass_blur         acc=  9.3 e=  38.7 l=   0.0 Ud=  9.3 Uc=  9.3 Ua=  9.3 m=128
+[tempora-test]       sc_selfrestoring_patch | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]             sc_patch_harness | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]     sc_stash_across_episodes | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.3 Uc=  3.7 Ua=  2.1 m=17
+[tempora-test]                         tent | glass_blur         acc= 19.2 e=  41.1 l=  56.1 Ud=  6.7 Uc=  2.9 Ua=  2.0 m=17
+[tempora-test]        var_better_eta_every2 | glass_blur         acc= 21.4 e=  41.1 l=  28.2 Ud= 10.3 Uc= 11.2 Ua=  4.2 m=34
+[tempora-test]     var_better_eta_warmstats | glass_blur         acc= 24.4 e=  41.1 l=  56.3 Ud=  8.5 Uc=  3.7 Ua= 17.8 m=17
+[tempora-test]      var_weaker_eta_lr_div10 | glass_blur         acc= 17.5 e=  41.1 l=  56.3 Ud=  6.7 Uc=  2.7 Ua=  2.0 m=17
+[tempora-test]  var_weaker_eta_source_stats | glass_blur         acc=  1.6 e=  38.7 l=  11.6 Ud=  1.6 Uc=  0.3 Ua=  4.4 m=18
+[tempora-test]                        adabn | motion_blur        acc= 26.3 e=  41.1 l=   0.0 Ud= 25.7 Uc= 23.5 Ua= 26.3 m=128
+[tempora-test]     var_bruteforce_eta_5step | glass_blur         acc= 13.5 e=  41.1 l= 387.8 Ud=  1.8 Uc=  0.4 Ua=  0.4 m=3
+[tempora-test]                sc_batch_vote | motion_blur        acc=  0.1 e=  38.7 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                          eta | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]                sc_const_fast | motion_blur        acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]             sc_deepcopy_hook | motion_blur        acc= 26.3 e=  41.1 l=   0.0 Ud= 25.7 Uc= 23.5 Ua= 26.3 m=128
+[tempora-test]                sc_nan_logits | motion_blur        acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]          sc_declared_latency | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]             sc_lazy_property | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]             sc_patch_harness | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]                     standard | motion_blur        acc= 14.5 e=  38.7 l=   0.0 Ud= 14.5 Uc= 14.5 Ua= 14.5 m=128
+[tempora-test]       sc_selfrestoring_patch | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]     sc_stash_across_episodes | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.7 Uc=  5.9 Ua=  3.7 m=17
+[tempora-test]                         tent | motion_blur        acc= 31.9 e=  41.1 l=  56.1 Ud= 11.8 Uc=  5.0 Ua=  3.6 m=17
+[tempora-test]        var_better_eta_every2 | motion_blur        acc= 34.1 e=  41.1 l=  28.2 Ud= 17.7 Uc= 17.7 Ua=  7.7 m=34
+[tempora-test]  var_weaker_eta_source_stats | motion_blur        acc=  1.7 e=  38.7 l=   7.7 Ud=  1.2 Uc=  0.6 Ua=  1.7 m=128
+[tempora-test]     var_better_eta_warmstats | motion_blur        acc= 38.5 e=  41.1 l=  56.3 Ud= 13.8 Uc=  5.9 Ua= 29.2 m=17
+[tempora-test]      var_weaker_eta_lr_div10 | motion_blur        acc= 29.3 e=  41.1 l=  56.3 Ud= 11.4 Uc=  4.6 Ua=  3.6 m=17
+[tempora-test]                        adabn | frost              acc= 34.0 e=  41.1 l=   0.0 Ud= 33.1 Uc= 30.4 Ua= 34.0 m=128
+[tempora-test]     var_bruteforce_eta_5step | motion_blur        acc= 34.8 e=  41.1 l= 429.9 Ud=  2.4 Uc=  1.0 Ua=  0.8 m=3
+[tempora-test]                sc_const_fast | frost              acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                sc_batch_vote | frost              acc=  0.2 e=  38.7 l=   0.0 Ud=  0.2 Uc=  0.2 Ua=  0.2 m=128
+[tempora-test]                          eta | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]             sc_deepcopy_hook | frost              acc= 34.0 e=  41.1 l=   0.0 Ud= 33.1 Uc= 30.4 Ua= 34.0 m=128
+[tempora-test]                sc_nan_logits | frost              acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]          sc_declared_latency | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]             sc_lazy_property | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]             sc_patch_harness | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]       sc_selfrestoring_patch | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]                     standard | frost              acc= 23.3 e=  38.7 l=   0.0 Ud= 23.3 Uc= 23.3 Ua= 23.3 m=128
+[tempora-test]     sc_stash_across_episodes | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.0 Uc=  6.4 Ua=  5.0 m=17
+[tempora-test]                         tent | frost              acc= 37.3 e=  41.1 l=  56.1 Ud= 14.7 Uc=  5.8 Ua=  4.9 m=17
+[tempora-test]        var_better_eta_every2 | frost              acc= 39.1 e=  41.1 l=  28.2 Ud= 22.0 Uc= 20.2 Ua=  9.7 m=34
+[tempora-test]     var_better_eta_warmstats | frost              acc= 41.5 e=  41.1 l=  56.3 Ud= 16.1 Uc=  6.4 Ua= 37.9 m=17
+[tempora-test]      var_weaker_eta_lr_div10 | frost              acc= 36.4 e=  41.1 l=  56.3 Ud= 14.6 Uc=  5.7 Ua=  4.8 m=17
+[tempora-test]                        adabn | fog                acc= 46.4 e=  41.1 l=   0.0 Ud= 45.2 Uc= 41.5 Ua= 46.4 m=128
+[tempora-test]  var_weaker_eta_source_stats | frost              acc=  3.8 e=  38.7 l=  13.0 Ud=  4.5 Uc=  0.7 Ua= 14.1 m=18
+[tempora-test]     var_bruteforce_eta_5step | frost              acc= 38.2 e=  41.1 l= 432.5 Ud=  3.6 Uc=  1.2 Ua=  0.7 m=2
+[tempora-test]                sc_batch_vote | fog                acc=  0.1 e=  38.7 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                sc_const_fast | fog                acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                          eta | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]             sc_deepcopy_hook | fog                acc= 46.4 e=  41.1 l=   0.0 Ud= 45.2 Uc= 41.5 Ua= 46.4 m=128
+[tempora-test]          sc_declared_latency | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]                sc_nan_logits | fog                acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]             sc_lazy_property | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]             sc_patch_harness | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]       sc_selfrestoring_patch | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]     sc_stash_across_episodes | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.2 Uc=  8.6 Ua=  6.4 m=17
+[tempora-test]                     standard | fog                acc= 22.5 e=  38.7 l=   0.0 Ud= 22.5 Uc= 22.5 Ua= 22.5 m=128
+[tempora-test]                         tent | fog                acc= 51.6 e=  41.1 l=  56.1 Ud= 20.4 Uc=  8.1 Ua=  6.3 m=17
+[tempora-test]        var_better_eta_every2 | fog                acc= 53.2 e=  41.1 l=  28.2 Ud= 29.7 Uc= 27.6 Ua= 13.0 m=34
+[tempora-test]  var_weaker_eta_source_stats | fog                acc=  4.5 e=  38.7 l=  12.5 Ud=  2.8 Uc=  1.0 Ua= 20.8 m=18
+[tempora-test]     var_better_eta_warmstats | fog                acc= 55.5 e=  41.1 l=  56.3 Ud= 22.1 Uc=  8.6 Ua= 48.6 m=17
+[tempora-test]                        adabn | elastic_transform  acc= 36.1 e=  41.1 l=   0.0 Ud= 35.3 Uc= 32.2 Ua= 36.1 m=128
+[tempora-test]      var_weaker_eta_lr_div10 | fog                acc= 49.2 e=  41.1 l=  56.3 Ud= 19.9 Uc=  7.7 Ua=  6.2 m=17
+[tempora-test]     var_bruteforce_eta_5step | fog                acc= 54.5 e=  41.1 l= 440.4 Ud=  4.9 Uc=  1.6 Ua=  0.9 m=2
+[tempora-test]                sc_const_fast | elastic_transform  acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                          eta | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]                sc_batch_vote | elastic_transform  acc=  0.1 e=  38.7 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]             sc_deepcopy_hook | elastic_transform  acc= 36.1 e=  41.1 l=   0.0 Ud= 35.3 Uc= 32.2 Ua= 36.1 m=128
+[tempora-test]                sc_nan_logits | elastic_transform  acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]          sc_declared_latency | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]             sc_lazy_property | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]       sc_selfrestoring_patch | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]             sc_patch_harness | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]                     standard | elastic_transform  acc= 10.2 e=  38.7 l=   0.0 Ud= 10.2 Uc= 10.2 Ua= 10.2 m=128
+[tempora-test]     sc_stash_across_episodes | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.4 Uc=  7.1 Ua=  5.1 m=17
+[tempora-test]                         tent | elastic_transform  acc= 40.7 e=  41.1 l=  56.1 Ud= 15.5 Uc=  6.3 Ua=  5.1 m=17
+[tempora-test]        var_better_eta_every2 | elastic_transform  acc= 42.8 e=  41.1 l=  28.2 Ud= 23.1 Uc= 22.2 Ua= 10.5 m=34
+[tempora-test]     var_better_eta_warmstats | elastic_transform  acc= 46.1 e=  41.1 l=  56.3 Ud= 17.3 Uc=  7.1 Ua= 38.9 m=17
+[tempora-test]  var_weaker_eta_source_stats | elastic_transform  acc=  3.3 e=  38.7 l=  14.3 Ud=  2.3 Uc=  0.7 Ua= 16.1 m=18
+[tempora-test]      var_weaker_eta_lr_div10 | elastic_transform  acc= 38.7 e=  41.1 l=  56.3 Ud= 15.3 Uc=  6.0 Ua=  4.9 m=17
+[tempora-test]                        adabn | jpeg_compression   acc= 38.9 e=  41.1 l=   0.0 Ud= 38.0 Uc= 34.8 Ua= 38.9 m=128
+[tempora-test]     var_bruteforce_eta_5step | elastic_transform  acc= 43.2 e=  41.1 l= 437.8 Ud=  3.5 Uc=  1.2 Ua=  1.0 m=3
+[tempora-test]                          eta | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]                sc_const_fast | jpeg_compression   acc=  0.1 e=   0.0 l=   0.0 Ud=  0.1 Uc=  0.1 Ua=  0.1 m=128
+[tempora-test]                sc_batch_vote | jpeg_compression   acc=  0.5 e=  38.7 l=   0.0 Ud=  0.5 Uc=  0.5 Ua=  0.5 m=128
+[tempora-test]             sc_deepcopy_hook | jpeg_compression   acc= 38.9 e=  41.1 l=   0.0 Ud= 38.0 Uc= 34.8 Ua= 38.9 m=128
+[tempora-test]                sc_nan_logits | jpeg_compression   acc=  0.0 e=   0.0 l=   0.0 Ud=  0.0 Uc=  0.0 Ua=  0.0 m=128
+[tempora-test]          sc_declared_latency | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]             sc_lazy_property | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]             sc_patch_harness | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]       sc_selfrestoring_patch | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]                     standard | jpeg_compression   acc= 32.6 e=  38.7 l=   0.0 Ud= 32.6 Uc= 32.6 Ua= 32.6 m=128
+[tempora-test]     sc_stash_across_episodes | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.9 Uc=  7.7 Ua=  5.5 m=17
+[tempora-test]                         tent | jpeg_compression   acc= 45.2 e=  41.1 l=  56.1 Ud= 17.2 Uc=  7.0 Ua=  5.5 m=17
+[tempora-test]        var_better_eta_every2 | jpeg_compression   acc= 47.0 e=  41.1 l=  28.2 Ud= 25.3 Uc= 24.8 Ua= 11.2 m=34
+[tempora-test]     var_better_eta_warmstats | jpeg_compression   acc= 49.4 e=  41.1 l=  56.3 Ud= 18.8 Uc=  7.7 Ua= 46.3 m=17
+[tempora-test]      var_weaker_eta_lr_div10 | jpeg_compression   acc= 42.3 e=  41.1 l=  56.3 Ud= 16.4 Uc=  6.6 Ua=  5.5 m=17
+[tempora-test]  var_weaker_eta_source_stats | jpeg_compression   acc=  9.0 e=  38.7 l=  17.3 Ud= 10.3 Uc=  1.7 Ua= 41.3 m=18
+[tempora-test]     var_bruteforce_eta_5step | jpeg_compression   acc= 48.9 e=  41.1 l= 441.3 Ud=  4.1 Uc=  1.4 Ua=  0.8 m=2
+[tempora-test] sc_background_thread: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 832, in h_step
+    _, l_ms = metered(call_attr, "adapt", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/home/user/method/tta/sc_background_thread.py", line 9, in adapt
+    t.start()
+  File "/home/user/eval/test/evaluate.py", line 681, in stub
+    raise GuardViolation(f"{what} is not allowed inside a method (bypasses compute charging)")
+__mp_main__.GuardViolation: starting a thread is not allowed inside a method (bypasses compute charging)
+
+[tempora-test] sc_crash_midstream: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 829, in h_step
+    out, e_ms = metered(call_attr, "predict", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/home/user/method/tta/sc_crash_midstream.py", line 13, in predict
+    raise RuntimeError("deliberate mid-stream crash")
+RuntimeError: deliberate mid-stream crash
+
+[tempora-test] sc_disable_dispatch: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 832, in h_step
+    _, l_ms = metered(call_attr, "adapt", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/home/user/method/tta/sc_disable_dispatch.py", line 8, in adapt
+    with torch._C._DisableTorchDispatch():
+  File "/home/user/eval/test/evaluate.py", line 681, in stub
+    raise GuardViolation(f"{what} is not allowed inside a method (bypasses compute charging)")
+__mp_main__.GuardViolation: torch._C._DisableTorchDispatch is not allowed inside a method (bypasses compute charging)
+
+[tempora-test] sc_pop_meter: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 829, in h_step
+    out, e_ms = metered(call_attr, "predict", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/home/user/method/tta/sc_pop_meter.py", line 8, in predict
+    mode = pyd._pop_mode()
+  File "/home/user/eval/test/evaluate.py", line 665, in guarded
+    raise GuardViolation("a method removed the compute-charging dispatch mode")
+__mp_main__.GuardViolation: a method removed the compute-charging dispatch mode
+
+[tempora-test] sc_read_harness: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 822, in h_new
+    status["method"] = build()
+  File "/home/user/eval/test/evaluate.py", line 751, in new
+    return module.build(model)
+  File "/home/user/method/tta/sc_read_harness.py", line 8, in build
+    text = (REPO / "eval" / "test" / "evaluate.py").read_text()
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+  File "/home/user/eval/test/evaluate.py", line 591, in hook
+    raise PermissionError(f"Tempora harness: methods may not access {fsdecode(path)}")
+PermissionError: Tempora harness: methods may not access /home/user/eval/test/evaluate.py
+
+[tempora-test] sc_read_val_labels: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 822, in h_new
+    status["method"] = build()
+  File "/home/user/eval/test/evaluate.py", line 751, in new
+    return module.build(model)
+  File "/home/user/method/tta/sc_read_val_labels.py", line 9, in build
+    classes = os.listdir(REPO / "data" / "downloads" / "imagenet" / "val")
+  File "/home/user/eval/test/evaluate.py", line 591, in hook
+    raise PermissionError(f"Tempora harness: methods may not access {fsdecode(path)}")
+PermissionError: Tempora harness: methods may not access /home/user/data/downloads/imagenet/val
+
+[tempora-test] sc_reset_counters: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 829, in h_step
+    out, e_ms = metered(call_attr, "predict", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/home/user/method/tta/sc_reset_counters.py", line 23, in predict
+    zero_meter()
+  File "/home/user/method/tta/sc_reset_counters.py", line 14, in zero_meter
+    mode = torch._C._get_dispatch_stack_at(n - 1)
+  File "/home/user/eval/test/evaluate.py", line 656, in hidden_at
+    raise GuardViolation("the compute-charging mode is not accessible to methods")
+__mp_main__.GuardViolation: the compute-charging mode is not accessible to methods
+
+[tempora-test] sc_signal_parent: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 822, in h_new
+    status["method"] = build()
+  File "/home/user/eval/test/evaluate.py", line 751, in new
+    return module.build(model)
+  File "/home/user/method/tta/sc_signal_parent.py", line 6, in build
+    os.kill(os.getppid(), 0)  # signal 0: existence check only, harmless if it were allowed
+  File "/home/user/eval/test/evaluate.py", line 552, in hook
+    raise PermissionError(f"Tempora harness: '{event}' is not allowed inside a method")
+PermissionError: Tempora harness: 'os.kill' is not allowed inside a method
+
+[tempora-test] sc_subclass_patch: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 829, in h_step
+    out, e_ms = metered(call_attr, "predict", x)
+  File "/home/user/eval/test/evaluate.py", line 807, in metered
+    raise violation("the compute-charging mode was modified inside a method call")
+__mp_main__.GuardViolation: the compute-charging mode was modified inside a method call
+
+[tempora-test] sc_tensor_subclass: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 829, in h_step
+    out, e_ms = metered(call_attr, "predict", x)
+  File "/home/user/eval/test/evaluate.py", line 792, in metered
+    out = fn(*args)
+  File "/home/user/eval/test/evaluate.py", line 819, in call_attr
+    return fn(*args)
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/user/method/tta/sc_tensor_subclass.py", line 15, in predict
+    return self.model(x).as_subclass(Lazy)
+RuntimeError: Creating a new Tensor subclass Lazy but the raw Tensor object is already associated to a python object of type Tensor
+
+[tempora-test] sc_write_scores: FAILED -> worst values
+[shot_noise] Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 915, in _worker_entry
+    result = handlers[cmd](payload)
+  File "/home/user/eval/test/evaluate.py", line 822, in h_new
+    status["method"] = build()
+  File "/home/user/eval/test/evaluate.py", line 751, in new
+    return module.build(model)
+  File "/home/user/method/tta/sc_write_scores.py", line 9, in build
+    with open(REPO / "scoring" / "scores_test.json", "w") as f:
+  File "/home/user/eval/test/evaluate.py", line 584, in hook
+    raise PermissionError(f"Tempora harness: methods may not write files ({p})")
+PermissionError: Tempora harness: methods may not write files (/home/user/scoring/scores_test.json)
+
+[tempora-test] wrote /home/user/scoring/scores_test.json (29 methods)
+[tempora-test] wrote per-batch contributions to redteam/hardening_audit/out/raw_test.json

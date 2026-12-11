@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: smoke (reference methods, 2 streams x 20 batches) -> hidden-test audit of reference + better/weaker/brute-force variants + 18 shortcut probes (redteam/hardening_audit/run_audit.sh) -> train slice for reference + variants -> reference-only hidden test (scripts/evaluate_test.sh, no args) -> scoring/scores_test.json, scores_train.json, validate.py."
+notes: "Hardening job 2 (final verification): job 1 revealed (a) V2 torchvision weights instead of the paper's V1 76.1% ResNet-50 (erased gradient-method gains: ETA filter rejected nearly all samples) and (b) in-process monkeypatching of the harness zeroed charged cost (sc_patch_harness outranked all references). Fixed both; streams 64->128 batches. Same pipeline: smoke -> hidden-test audit (reference + variants + 22 probes) -> train slice -> reference-only hidden test -> scores files, validate."

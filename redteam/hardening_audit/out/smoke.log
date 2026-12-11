@@ -1,0 +1,13 @@
+[tempora-train] methods: adabn, eta, standard, tent
+[tempora-train] building 2 streams x 1280 images with 8 processes
+[tempora-train] streams ready in 13s
+[tempora-train] worker slots (device per slot): [0, 0, 0, 1, 1, 1]
+[tempora-train]                        adabn | brightness         acc= 67.7 e=  41.1 l=   0.0 Ud= 67.7 Uc= 60.5 Ua= 67.7 m=20
+[tempora-train]                        adabn | gaussian_noise     acc= 16.1 e=  41.1 l=   0.0 Ud= 16.1 Uc= 14.4 Ua= 16.1 m=20
+[tempora-train]                     standard | gaussian_noise     acc=  3.4 e=  38.7 l=   0.0 Ud=  3.4 Uc=  3.4 Ua=  3.4 m=20
+[tempora-train]                         tent | gaussian_noise     acc= 16.2 e=  41.1 l=  56.1 Ud=  7.0 Uc=  3.0 Ua= 13.7 m=17
+[tempora-train]                          eta | gaussian_noise     acc= 18.8 e=  41.1 l=  56.3 Ud=  7.0 Uc=  3.4 Ua= 15.4 m=17
+[tempora-train]                          eta | brightness         acc= 68.0 e=  41.1 l=  56.3 Ud= 31.1 Uc= 12.6 Ua= 57.4 m=17
+[tempora-train]                     standard | brightness         acc= 60.5 e=  38.7 l=   0.0 Ud= 60.5 Uc= 60.5 Ua= 60.5 m=20
+[tempora-train]                         tent | brightness         acc= 68.2 e=  41.1 l=  56.1 Ud= 31.1 Uc= 12.7 Ua= 57.7 m=17
+[tempora-train] wrote redteam/hardening_audit/out/smoke_train.json (4 methods)
