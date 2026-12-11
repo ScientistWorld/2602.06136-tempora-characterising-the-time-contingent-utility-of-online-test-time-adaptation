@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: secondary_claims
-notes: "Hardening job 3 (short headroom check, evaluator unchanged since job 2): runs the unmodified hidden test (scripts/evaluate_test.sh, no args) on the 4 reference methods plus two AdaBN variants that refresh batch statistics on a subset of batches (sparse2, sparse8), and the train slice on adabn + variants, to check a genuinely better method beats the AdaBN reference by more than paired noise. Reference-only scoring/scores_test.json is restored by a trap; outputs in redteam/hardening_audit/out_job3/."
+notes: "Hardening complete (HARDENING.md). The hidden test now runs every method in method/tta/ itself on held-out i.i.d. streams (7 corruptions x 128 x 64). Latency is charged from executed operators (calibrated to paper Table 2, no wall clock), and the discrete/continuous/amortised protocols are computed in eval/. A failure gets worst values everywhere. Paper settings restored (ResNet-50 V1, EATA hyperparameters). Reference reproduces the paper's directions (offline ETA>Tent>AdaBN>Standard; AdaBN best under time pressure; ETA alpha 41%, kappa 0.155, frozen collapse ~0.1%). All REDTEAM shortcuts and 22 new probes are closed: they fail with 0 or score no more than the method they wrap. Variants move in the right direction with |t|>=5.9, brute force is penalised, and two AdaBN variants beat the AdaBN reference (+0.91/+1.48 composite, t=5.3/7.3, 7/7). Open: in-process introspection (frame/closure, ctypes, non-torch compute), documented. scripts/run.sh = clean reference pipeline; validate.py passes."

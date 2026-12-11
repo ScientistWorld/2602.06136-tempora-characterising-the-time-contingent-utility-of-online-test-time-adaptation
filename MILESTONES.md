@@ -80,4 +80,4 @@
   - reference hidden-test reruns are bit-identical.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims` (hardening iteration; details in `HARDENING.md`).
+- Completed at milestone `core_claim_plus`.
